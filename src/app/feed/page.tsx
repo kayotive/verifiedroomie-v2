@@ -178,8 +178,8 @@ export default async function FeedPage({
   const where = loc ? lookingText(state, area || null) : "";
   const summary = [
     where ? `in ${where}` : "",
-    acceptsGender ? `accepting ${acceptsGender} roomies` : "",
-    hostGender ? `hosted by ${hostGender === "male" ? "a man" : "a woman"}` : "",
+    acceptsGender ? `owners accepting ${acceptsGender} roomies` : "",
+    hostGender ? `owner is ${hostGender === "male" ? "a man" : "a woman"}` : "",
     type ? typeLabels[type] : "",
   ]
     .filter(Boolean)

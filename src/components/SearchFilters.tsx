@@ -91,7 +91,7 @@ export default function SearchFilters({
 
         <div className="lg:col-span-4">
           <label htmlFor="sf-pref" className={label}>
-            {mode === "feed" ? "Room accepts" : "Seeker wants a housemate who is"}
+            {mode === "feed" ? "Owners accepting" : "Seeker wants a housemate who is"}
           </label>
           <select id="sf-pref" name="pref" defaultValue={prefGender} className={field}>
             <option value="">Any</option>
@@ -102,7 +102,7 @@ export default function SearchFilters({
 
         <div className="lg:col-span-4">
           <label htmlFor="sf-is" className={label}>
-            {mode === "feed" ? "Host is" : "Seeker is"}
+            {mode === "feed" ? "Owner is" : "Seeker is"}
           </label>
           <select id="sf-is" name="is" defaultValue={isGender} className={field}>
             <option value="">Any</option>
