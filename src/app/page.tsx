@@ -54,7 +54,7 @@ const steps = [
   },
   {
     title: "Get verified",
-    body: "Upload a government ID and, if you host, photos and a walkthrough video of your space.",
+    body: "Upload a government ID and, if you are an owner, photos and a walkthrough video of your space.",
   },
   {
     title: "Discover matches",
@@ -75,7 +75,7 @@ const safety = [
   {
     icon: CameraIcon,
     title: "Real apartment media",
-    body: "Hosts upload photos, an optional walkthrough video and a map pin, so you know what to expect.",
+    body: "Owners upload photos, an optional walkthrough video and a map pin, so you know what to expect.",
   },
   {
     icon: EyeIcon,
@@ -256,7 +256,7 @@ export default async function HomePage() {
                 I don&apos;t have an apartment and need a housemate who has one.
               </h3>
               <p className="mt-2 leading-relaxed text-slate-600">
-                Browse verified spaces and connect with hosts looking for someone like you.
+                Browse verified spaces and connect with owners looking for someone like you.
               </p>
             </div>
             <div className="rounded-3xl border border-dashed border-slate-300 bg-white/60 p-7">
