@@ -7,6 +7,7 @@ import LogoutButton from "../dashboard/LogoutButton";
 import ProfileForm from "./ProfileForm";
 import DeleteAccount from "./DeleteAccount";
 import PauseProfile from "./PauseProfile";
+import SwitchRole from "./SwitchRole";
 import { lookingText } from "@/lib/locations";
 import { TYPE_OPTIONS } from "@/lib/apartmentTypes";
 
@@ -141,6 +142,8 @@ lookingTypes: p.looking_types ?? [],
           avatarUrl: p.avatar_url ?? "",
         }}
       />
+
+      <SwitchRole userType={p.user_type} />
 
       <section className="mt-8 flex flex-col items-center gap-3 border-t border-gray-200 pt-6">
         <Link href="/reset-password" className="font-semibold text-emerald-700">
