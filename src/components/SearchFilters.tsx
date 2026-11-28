@@ -9,7 +9,7 @@ const field =
 const label = "mb-1.5 block text-xs font-medium text-slate-500";
 
 /**
- * Location (city or town, then area) + gender + apartment type, in one form.
+ * Location (city or town, then area) + two gender filters + apartment type, in one form.
  * It is a normal GET form, so every choice lives in the address.
  * mode "feed"   = a seeker looking at listings
  * mode "people" = an owner looking at seekers (type = what the seeker is open to)
@@ -19,7 +19,8 @@ export default function SearchFilters({
   action,
   state,
   area,
-  gender,
+  isGender,
+  prefGender,
   type,
   sort,
 }: {
@@ -27,13 +28,16 @@ export default function SearchFilters({
   action: string;
   state: string;
   area: string;
-  gender: string;
+  /** feed: the host's own gender. people: the seeker's own gender. */
+  isGender: string;
+  /** feed: the roomie gender the room accepts. people: the housemate gender the seeker wants. */
+  prefGender: string;
   type: string;
   sort: string;
 }) {
   const [st, setSt] = useState(state);
   const loc = LOCATIONS.find((l) => l.state === st);
-  const active = [state, area, gender, type].filter(Boolean).length;
+  const active = [state, area, isGender, prefGender, type].filter(Boolean).length;
 
   return (
     <form
@@ -44,7 +48,7 @@ export default function SearchFilters({
       {sort && sort !== "recent" && <input type="hidden" name="sort" value={sort} />}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
-        <div className="lg:col-span-3">
+        <div className="lg:col-span-4">
           <label htmlFor="sf-state" className={label}>
             City or town
           </label>
@@ -64,7 +68,7 @@ export default function SearchFilters({
           </select>
         </div>
 
-        <div className="lg:col-span-3">
+        <div className="lg:col-span-4">
           <label htmlFor="sf-area" className={label}>
             Area
           </label>
@@ -85,40 +89,30 @@ export default function SearchFilters({
           </select>
         </div>
 
-        <div className="lg:col-span-2">
-          <label htmlFor="sf-gender" className={label}>
-            Gender
+        <div className="lg:col-span-4">
+          <label htmlFor="sf-pref" className={label}>
+            {mode === "feed" ? "Room accepts" : "Seeker wants a housemate who is"}
           </label>
-          <select id="sf-gender" name="gender" defaultValue={gender} className={field}>
-            <option value="">Any gender</option>
-            {mode === "feed" ? (
-              <>
-                <optgroup label="Rooms accepting">
-                  <option value="pref_male">Accepting male roomies</option>
-                  <option value="pref_female">Accepting female roomies</option>
-                </optgroup>
-                <optgroup label="Host is">
-                  <option value="is_male">Host is male</option>
-                  <option value="is_female">Host is female</option>
-                </optgroup>
-              </>
-            ) : (
-              <>
-                <optgroup label="Seeker is">
-                  <option value="is_male">Seeker is male</option>
-                  <option value="is_female">Seeker is female</option>
-                </optgroup>
-                <optgroup label="Seeker wants a housemate who is">
-                  <option value="pref_male">Wants a male housemate</option>
-                  <option value="pref_female">Wants a female housemate</option>
-                </optgroup>
-              </>
-            )}
+          <select id="sf-pref" name="pref" defaultValue={prefGender} className={field}>
+            <option value="">Any</option>
+            <option value="male">{mode === "feed" ? "Male roomies" : "Male"}</option>
+            <option value="female">{mode === "feed" ? "Female roomies" : "Female"}</option>
+          </select>
+        </div>
+
+        <div className="lg:col-span-4">
+          <label htmlFor="sf-is" className={label}>
+            {mode === "feed" ? "Host is" : "Seeker is"}
+          </label>
+          <select id="sf-is" name="is" defaultValue={isGender} className={field}>
+            <option value="">Any</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
           </select>
         </div>
 
         {(
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-4">
             <label htmlFor="sf-type" className={label}>
               Apartment type
             </label>
@@ -133,7 +127,7 @@ export default function SearchFilters({
           </div>
         )}
 
-        <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-2">
+        <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-4">
           <button
             type="submit"
             className="flex-1 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"

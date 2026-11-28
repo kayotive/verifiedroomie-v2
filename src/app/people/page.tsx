@@ -78,10 +78,9 @@ export default async function PeoplePage({
   const state = loc ? loc.state : "";
   const area = loc && loc.areas.includes(sp.area ?? "") ? (sp.area as string) : "";
   const sort = sortOptions.some((o) => o.value === sp.sort) ? (sp.sort as string) : "recent";
-  const gm = /^(is|pref)_(male|female)$/.exec(sp.gender ?? "");
-  const gender = gm ? (sp.gender as string) : "";
-  const gMode = gm ? gm[1] : "";
-  const gValue = gm ? gm[2] : "";
+  // Two separate gender filters: the seeker's own gender, and the housemate gender they want
+  const seekerGender = sp.is === "male" || sp.is === "female" ? sp.is : "";
+  const wantsGender = sp.pref === "male" || sp.pref === "female" ? sp.pref : "";
   const type = TYPE_OPTIONS.some((o) => o.value === sp.type) ? (sp.type as string) : "";
   const page = Math.max(1, parseInt(sp.page ?? "1") || 1);
   const from = (page - 1) * PAGE_SIZE;
@@ -101,7 +100,7 @@ export default async function PeoplePage({
   const nearHref = myLoc
     ? `/people?state=${encodeURIComponent(myLoc.state)}${
         myArea ? `&area=${encodeURIComponent(myArea)}` : ""
-      }${gender ? `&gender=${gender}` : ""}${type ? `&type=${type}` : ""}`
+      }${seekerGender ? `&is=${seekerGender}` : ""}${wantsGender ? `&pref=${wantsGender}` : ""}${type ? `&type=${type}` : ""}`
     : null;
   const nearLabel = myLoc ? lookingText(myLoc.state, myArea) : "";
 
@@ -129,11 +128,12 @@ export default async function PeoplePage({
     query = query.or([...areaConds, ...typeConds].join(","));
   }
 
-  // Gender: "is_" = the seeker's own gender, "pref_" = wants that gender (or any)
-  if (gMode === "is") {
-    query = query.eq("gender", gValue);
-  } else if (gMode === "pref") {
-    query = query.in("roomie_gender_preference", [gValue, "any"]);
+  // The seeker's own gender, and/or the housemate gender they want (or any)
+  if (seekerGender) {
+    query = query.eq("gender", seekerGender);
+  }
+  if (wantsGender) {
+    query = query.in("roomie_gender_preference", [wantsGender, "any"]);
   }
 
   // Hide anyone blocked in either direction
@@ -158,17 +158,12 @@ export default async function PeoplePage({
   const people = (data ?? []) as Person[];
   const total = count ?? people.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const filtered = !!(loc || gender || type);
+  const filtered = !!(loc || seekerGender || wantsGender || type);
   const where = loc ? lookingText(state, area || null) : "";
   const summary = [
     where ? `looking in ${where}` : "",
-    gender
-      ? gMode === "is"
-        ? gValue === "male"
-          ? "male"
-          : "female"
-        : `wanting a ${gValue} housemate (or any)`
-      : "",
+    seekerGender,
+    wantsGender ? `wanting a ${wantsGender} housemate (or any)` : "",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -179,7 +174,8 @@ export default async function PeoplePage({
     const params = new URLSearchParams();
     if (state) params.set("state", state);
     if (area) params.set("area", area);
-    if (gender) params.set("gender", gender);
+    if (seekerGender) params.set("is", seekerGender);
+    if (wantsGender) params.set("pref", wantsGender);
     if (type) params.set("type", type);
     const nextSort = overrides.sort ?? sort;
     if (nextSort !== "recent") params.set("sort", nextSort);
@@ -224,7 +220,8 @@ export default async function PeoplePage({
               action="/people"
               state={state}
               area={area}
-              gender={gender}
+              isGender={seekerGender}
+              prefGender={wantsGender}
               type={type}
               sort={sort}
             />

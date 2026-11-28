@@ -109,10 +109,9 @@ export default async function FeedPage({
   const state = loc ? loc.state : "";
   const area = loc && loc.areas.includes(sp.area ?? "") ? (sp.area as string) : "";
   const sort = sortOptions.some((o) => o.value === sp.sort) ? (sp.sort as string) : "recent";
-  const gm = /^(is|pref)_(male|female)$/.exec(sp.gender ?? "");
-  const gender = gm ? (sp.gender as string) : "";
-  const gMode = gm ? gm[1] : "";
-  const gValue = gm ? gm[2] : "";
+  // Two separate gender filters: the host's own gender, and the roomie gender the room accepts
+  const hostGender = sp.is === "male" || sp.is === "female" ? sp.is : "";
+  const acceptsGender = sp.pref === "male" || sp.pref === "female" ? sp.pref : "";
   const type = typeLabels[sp.type ?? ""] ? (sp.type as string) : "";
   const page = Math.max(1, parseInt(sp.page ?? "1") || 1);
   const from = (page - 1) * PAGE_SIZE;
@@ -134,11 +133,12 @@ export default async function FeedPage({
   if (loc) query = query.eq("state", loc.state);
   if (loc && area) query = query.eq("area", areaText(loc, area));
 
-  // Gender: "pref_" = rooms accepting that gender (or any), "is_" = the host's own gender
-  if (gMode === "pref") {
-    query = query.in("profiles.roomie_gender_preference", [gValue, "any"]);
-  } else if (gMode === "is") {
-    query = query.eq("profiles.gender", gValue);
+  // Rooms accepting that gender (or any), and/or the host's own gender
+  if (acceptsGender) {
+    query = query.in("profiles.roomie_gender_preference", [acceptsGender, "any"]);
+  }
+  if (hostGender) {
+    query = query.eq("profiles.gender", hostGender);
   }
   // Apartment type
   if (type) query = query.eq("apartment_type", type);
@@ -174,13 +174,12 @@ export default async function FeedPage({
 
   const total = count ?? listings.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const filtered = !!(loc || gender || type);
+  const filtered = !!(loc || hostGender || acceptsGender || type);
   const where = loc ? lookingText(state, area || null) : "";
   const summary = [
     where ? `in ${where}` : "",
-    gender
-      ? `${gMode === "pref" ? "accepting" : "hosted by"} ${gValue === "male" ? (gMode === "pref" ? "male roomies" : "a man") : gMode === "pref" ? "female roomies" : "a woman"}`
-      : "",
+    acceptsGender ? `accepting ${acceptsGender} roomies` : "",
+    hostGender ? `hosted by ${hostGender === "male" ? "a man" : "a woman"}` : "",
     type ? typeLabels[type] : "",
   ]
     .filter(Boolean)
@@ -190,7 +189,8 @@ export default async function FeedPage({
     const params = new URLSearchParams();
     if (state) params.set("state", state);
     if (area) params.set("area", area);
-    if (gender) params.set("gender", gender);
+    if (hostGender) params.set("is", hostGender);
+    if (acceptsGender) params.set("pref", acceptsGender);
     if (type) params.set("type", type);
     const nextSort = overrides.sort ?? sort;
     if (nextSort !== "recent") params.set("sort", nextSort);
@@ -246,7 +246,8 @@ export default async function FeedPage({
               action="/feed"
               state={state}
               area={area}
-              gender={gender}
+              isGender={hostGender}
+              prefGender={acceptsGender}
               type={type}
               sort={sort}
             />
@@ -255,7 +256,7 @@ export default async function FeedPage({
     <Link
       href={`/feed?state=${encodeURIComponent(me.looking_state)}${
         me.looking_area ? `&area=${encodeURIComponent(me.looking_area)}` : ""
-      }${gender ? `&gender=${gender}` : ""}${type ? `&type=${type}` : ""}`}
+      }${hostGender ? `&is=${hostGender}` : ""}${acceptsGender ? `&pref=${acceptsGender}` : ""}${type ? `&type=${type}` : ""}`}
       className="font-semibold text-brand-700 hover:text-brand-800"
     >
       📍 Show owners&apos; listings in{" "}
