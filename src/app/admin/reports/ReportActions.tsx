@@ -7,6 +7,19 @@ import { createClient } from "@/lib/supabase/client";
 const inputClass =
   "w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none";
 
+// Emails the person about a decision. A failed email never blocks the action itself.
+async function sendAccountEmail(userId: string, type: "suspended" | "reinstated" | "appeal_rejected") {
+  try {
+    await fetch("/api/admin/account-email", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId, type }),
+    });
+  } catch {
+    // ignore
+  }
+}
+
 export function ReportActions({
   reportIds,
   reportedUserId,
@@ -67,6 +80,7 @@ export function ReportActions({
         setError(`Suspended, but the reason was not saved: ${reasonError.message}`);
         return;
       }
+      await sendAccountEmail(reportedUserId, "suspended");
     }
 
     const closeError = await closeAll(kind === "dismissed" ? "dismissed" : "resolved");
@@ -132,6 +146,7 @@ export function ReinstateButton({ userId }: { userId: string }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [sent, setSent] = useState(false);
 
   async function reinstate() {
     setLoading(true);
@@ -140,23 +155,44 @@ export function ReinstateButton({ userId }: { userId: string }) {
       p_user: userId,
       p_value: false,
     });
-    setLoading(false);
     if (error) {
+      setLoading(false);
       setError(error.message);
       return;
     }
+    await sendAccountEmail(userId, "reinstated");
+    setLoading(false);
     router.refresh();
+  }
+
+  // Appeal rejected: the account stays suspended, the person is told by email
+  async function keepSuspended() {
+    if (!window.confirm("Reject the appeal and email the person that the account stays suspended?")) return;
+    setLoading(true);
+    setError("");
+    await sendAccountEmail(userId, "appeal_rejected");
+    setLoading(false);
+    setSent(true);
   }
 
   return (
     <div className="text-right">
-      <button
-        onClick={reinstate}
-        disabled={loading}
-        className="rounded-xl border border-emerald-600 px-3 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-60"
-      >
-        {loading ? "..." : "Reinstate"}
-      </button>
+      <div className="flex justify-end gap-2">
+        <button
+          onClick={keepSuspended}
+          disabled={loading || sent}
+          className="rounded-xl border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+        >
+          {sent ? "Rejection emailed" : "Reject appeal"}
+        </button>
+        <button
+          onClick={reinstate}
+          disabled={loading}
+          className="rounded-xl border border-emerald-600 px-3 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-60"
+        >
+          {loading ? "..." : "Reinstate"}
+        </button>
+      </div>
       {error && <p className="mt-1 text-xs text-red-700">{error}</p>}
     </div>
   );

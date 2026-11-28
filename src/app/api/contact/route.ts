@@ -133,17 +133,21 @@ export async function POST(request: Request) {
     .gte("created_at", sinceDay);
   const emailAllowed = (todayCount ?? 0) < DAILY_EMAIL_CAP;
 
-  const { error: insertError } = await admin.from("messages").insert({
-    kind,
-    topic: topicKey,
-    name: name || null,
-    email: email || null,
-    message,
-    user_id: user?.id ?? null,
-    page,
-    user_agent: userAgent || null,
-    ip,
-  });
+  const { data: saved, error: insertError } = await admin
+    .from("messages")
+    .insert({
+      kind,
+      topic: topicKey,
+      name: name || null,
+      email: email || null,
+      message,
+      user_id: user?.id ?? null,
+      page,
+      user_agent: userAgent || null,
+      ip,
+    })
+    .select("id")
+    .single();
   if (insertError) {
     console.error("contact: could not save message", insertError.message);
     return bad("Something went wrong. Please try again later.", 500);
@@ -194,6 +198,36 @@ ${rows
       if (!res.ok) console.error("contact: Resend error", res.status, await res.text());
     } catch (e) {
       console.error("contact: email failed", e);
+    }
+  }
+
+  // Acknowledge an appeal. The email goes only to the logged-in account's own address,
+  // so this form can never be used to send email to someone else.
+  if (apiKey && kind === "contact" && topicKey === "appeal" && user?.email) {
+    const ref = saved?.id ? String(saved.id).slice(0, 8).toUpperCase() : null;
+    const who = esc((name || "there").split(" ")[0]);
+    const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;font-size:15px;line-height:1.5;color:#0f172a">
+<h2 style="margin:0 0 12px">We have received your appeal</h2>
+<p>Hi ${who},</p>
+<p>Thank you for contacting VerifiedRoomie. We have received your appeal${ref ? ` (reference <strong>${esc(ref)}</strong>)` : ""} and it is now <strong>under review</strong> by our team.</p>
+<p>You do not need to send it again. We will email you at this address as soon as the review is finished, whatever the outcome.</p>
+<p style="color:#64748b;font-size:13px">If you did not send this appeal, you can ignore this email or reply to tell us.</p>
+</div>`;
+    try {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: FROM,
+          to: [user.email],
+          reply_to: TO,
+          subject: `We received your appeal${ref ? ` (ref ${ref})` : ""}`,
+          html,
+        }),
+      });
+      if (!res.ok) console.error("contact: appeal acknowledgement error", res.status, await res.text());
+    } catch (e) {
+      console.error("contact: appeal acknowledgement failed", e);
     }
   }
 
