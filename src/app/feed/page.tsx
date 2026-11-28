@@ -109,7 +109,7 @@ export default async function FeedPage({
   const state = loc ? loc.state : "";
   const area = loc && loc.areas.includes(sp.area ?? "") ? (sp.area as string) : "";
   const sort = sortOptions.some((o) => o.value === sp.sort) ? (sp.sort as string) : "recent";
-  // Two separate gender filters: the host's own gender, and the roomie gender the room accepts
+  // Two separate gender filters: the owner's own gender, and the roomie gender the room accepts
   const hostGender = sp.is === "male" || sp.is === "female" ? sp.is : "";
   const acceptsGender = sp.pref === "male" || sp.pref === "female" ? sp.pref : "";
   const type = typeLabels[sp.type ?? ""] ? (sp.type as string) : "";
@@ -133,7 +133,7 @@ export default async function FeedPage({
   if (loc) query = query.eq("state", loc.state);
   if (loc && area) query = query.eq("area", areaText(loc, area));
 
-  // Rooms accepting that gender (or any), and/or the host's own gender
+  // Rooms accepting that gender (or any), and/or the owner's own gender
   if (acceptsGender) {
     query = query.in("profiles.roomie_gender_preference", [acceptsGender, "any"]);
   }
@@ -220,7 +220,7 @@ export default async function FeedPage({
                 Find your room
               </h1>
               <p className="mt-1 text-slate-600">
-                Verified hosts with space to share. Pick a city or town, then an area, to see rooms near
+                Verified owners with space to share. Pick a city or town, then an area, to see rooms near
                 you.
               </p>
             </div>
@@ -320,7 +320,7 @@ export default async function FeedPage({
                     : null;
                   const p = l.profiles;
                   const age = p.birth_year ? year - p.birth_year : null;
-                  const firstName = p.full_name.split(" ")[0] || "Host";
+                  const firstName = p.full_name.split(" ")[0] || "Owner";
                   const moveIn = moveInLabel(l.move_in_date);
 
                   return (

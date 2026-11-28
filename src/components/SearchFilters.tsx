@@ -28,7 +28,7 @@ export default function SearchFilters({
   action: string;
   state: string;
   area: string;
-  /** feed: the host's own gender. people: the seeker's own gender. */
+  /** feed: the owner's own gender. people: the seeker's own gender. */
   isGender: string;
   /** feed: the roomie gender the room accepts. people: the housemate gender the seeker wants. */
   prefGender: string;
