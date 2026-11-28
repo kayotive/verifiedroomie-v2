@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -12,15 +12,27 @@ export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+  const [canResend, setCanResend] = useState(linkFailed);
+  const [notice, setNotice] = useState("");
   const [error, setError] = useState(
     linkFailed
-      ? "We couldn't sign you in from that link. If you already clicked it, your email is probably verified. Just log in below."
+      ? "That verification link has expired or was already used. If you already verified, just log in below. If not, type your email and tap “Resend verification email”."
       : ""
   );
+
+  // Counts down the "wait before sending again" timer
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = window.setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => window.clearTimeout(t);
+  }, [cooldown]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setNotice("");
     setLoading(true);
 
     const { error } = await supabase.auth.signInWithPassword({
@@ -30,16 +42,48 @@ export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
     setLoading(false);
 
     if (error) {
-      setError(
-        error.message === "Email not confirmed"
-          ? "Please verify your email first. Check your inbox for the verification link."
-          : error.message
-      );
+      if (error.message === "Email not confirmed") {
+        setCanResend(true);
+        setError(
+          "Please verify your email first. Check your inbox (and spam folder) for the verification link. The link doesn't last long, so if it has expired, tap “Resend verification email” below."
+        );
+      } else {
+        setError(error.message);
+      }
       return;
     }
 
     router.push("/dashboard");
     router.refresh();
+  }
+
+  async function resend() {
+    setError("");
+    setNotice("");
+    if (!email.trim()) {
+      setError("Type your email address above first, then tap “Resend verification email”.");
+      return;
+    }
+    setResending(true);
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: email.trim(),
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+    });
+    setResending(false);
+
+    if (error) {
+      setError(
+        /rate|second|too many|limit/i.test(error.message)
+          ? "Please wait a minute before asking for another email."
+          : "We couldn't send the email right now. Please try again in a moment."
+      );
+      return;
+    }
+    setNotice(
+      "If that address is waiting for verification, a new link is on its way. Check your inbox and spam folder, and open the link soon after it arrives."
+    );
+    setCooldown(60);
   }
 
   return (
@@ -73,6 +117,22 @@ export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
         </div>
 
         {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+        {notice && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
+
+        {canResend && (
+          <button
+            type="button"
+            onClick={resend}
+            disabled={resending || cooldown > 0}
+            className="rounded-xl border border-emerald-600 px-6 py-3 font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-60"
+          >
+            {resending
+              ? "Sending..."
+              : cooldown > 0
+                ? `Send again in ${cooldown}s`
+                : "Resend verification email"}
+          </button>
+        )}
 
         <button
           type="submit"
