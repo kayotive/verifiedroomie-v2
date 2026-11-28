@@ -58,7 +58,7 @@ const steps = [
   },
   {
     title: "Discover matches",
-    body: "Search by area and filter by gender, age, religion and smoking.",
+    body: "Search by city and area, and filter by gender and apartment type.",
   },
   {
     title: "Connect safely",
@@ -361,8 +361,8 @@ export default async function HomePage() {
               Simple, one-time packages
             </h2>
             <p className="mt-3 text-lg text-slate-600">
-              Creating a profile and browsing is free. Every new account starts with 5 free
-              Connect Points, and you only spend one when you want to connect.
+              Creating a profile and browsing is free. Every new account starts with 1 free
+              Connect Point, and you only spend one when you want to connect.
             </p>
           </div>
 
