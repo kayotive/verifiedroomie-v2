@@ -47,7 +47,7 @@ export default function SwitchRole({ userType }: { userType: string }) {
           : "Switch to a seeker account and look for a place or a roomie. Delete your listing first. You keep your account, photo and Connect Points."}
       </p>
       <p className="mt-1 text-xs text-gray-500">
-        You need to have no waiting requests. You can switch once every 30 days.
+        Requests you sent must be cancelled first (under Requests). Requests sent to you are cleared automatically. You can switch once every 30 days.
       </p>
 
       {!open ? (
