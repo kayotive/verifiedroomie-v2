@@ -1,8 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Record "last active" at most once a minute per person (drives the green "online" dot)
-const ACTIVE_REFRESH_MS = 60 * 1000;
+// Record "last active" at most once every 10 minutes per person
+const ACTIVE_REFRESH_MS = 10 * 60 * 1000;
 
 // If the person has been away longer than this (same 3 minutes as the idle logout,
 // plus 1 minute of safety for phone clocks), they are signed out when they come back.
@@ -11,7 +11,7 @@ const LAST_ACTIVE_COOKIE = "vr_last_active";
 
 export async function proxy(request: NextRequest) {
   // The email webhook is called by Supabase, not by a logged-in person
-  if (request.nextUrl.pathname === "/api/notify-email") return NextResponse.next();
+  if (request.nextUrl.pathname.startsWith("/api/notify-email")) return NextResponse.next();
 
   let response = NextResponse.next({ request });
 
