@@ -19,6 +19,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   /* config options here */
+  // Do not tell visitors which framework the site uses
+  poweredByHeader: false,
   turbopack: {
     rules: {
       "*.css": {
@@ -26,6 +28,18 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async redirects() {
+    return [
+      {
+        // Anyone arriving on the old vercel.app address is sent to the real domain.
+        // The notification webhook path is left alone so it never gets redirected.
+        source: "/:path((?!api/notify-email).*)",
+        has: [{ type: "host", value: "verifiedroomie-v2.vercel.app" }],
+        destination: "https://verifiedroomie.com/:path",
+        permanent: true,
+      },
+    ];
   },
   async headers() {
     return [
