@@ -7,9 +7,9 @@
  *
  * Login, sign-up and password-reset links already use the address the person
  * is actually on, so they work on any domain you add. This value is for
- * things that need a fixed address, such as page previews and, later, the
- * links inside notification emails.
+ * things that need a fixed address, such as page previews and the links
+ * inside notification emails.
  */
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://verifiefroomie.com"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://verifiedroomie.com"
 ).replace(/\/$/, "");
