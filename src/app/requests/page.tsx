@@ -5,6 +5,7 @@ import { whatsappLink } from "@/lib/phone";
 import { Avatar, EmptyState, Pill } from "@/components/ui";
 import { SearchIcon, UsersIcon } from "@/components/icons";
 import RequestActions from "./RequestActions";
+import CancelRequest from "./CancelRequest";
 import { lookingText } from "@/lib/locations";
 
 const genderLabels: Record<string, string> = { male: "Male", female: "Female", other: "Other" };
@@ -226,7 +227,10 @@ export default async function RequestsPage() {
               >
                 <PersonLine p={r.receiver} />
                 {r.status === "pending" ? (
-                  <Pill tone="amber">Waiting</Pill>
+                  <div className="flex shrink-0 flex-col items-end gap-2">
+                    <Pill tone="amber">Waiting</Pill>
+                    <CancelRequest id={r.id} />
+                  </div>
                 ) : (
                   <Pill>Declined</Pill>
                 )}
