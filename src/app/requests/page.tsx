@@ -18,6 +18,17 @@ const occupationLabels: Record<string, string> = {
 const prefLabels: Record<string, string> = { male: "Male roomie", female: "Female roomie", any: "Any gender" };
 const smokingLabels: Record<string, string> = { non_smoker: "Non-smoker", smoker: "Smoker" };
 
+// Must match the 7 days in the database function public.expire_requests()
+const REQUEST_DAYS = 7;
+
+function expiryText(createdAt: string) {
+  const left = new Date(createdAt).getTime() + REQUEST_DAYS * 86400000 - Date.now();
+  if (left <= 0) return "Expiring soon";
+  if (left < 86400000) return "Expires in less than a day";
+  const days = Math.ceil(left / 86400000);
+  return `Expires in ${days} ${days === 1 ? "day" : "days"}`;
+}
+
 type Person = {
   full_name: string;
   avatar_url: string | null;
@@ -29,11 +40,12 @@ type Person = {
   bio: string | null;
   roomie_gender_preference: string | null;
   looking_state: string | null;
-looking_area: string | null;
+  looking_area: string | null;
 };
 type Row = {
   id: string;
   status: string;
+  created_at: string;
   requester_id: string;
   receiver_id: string;
   requester: Person;
@@ -61,13 +73,13 @@ function PersonLine({ p, size = 56 }: { p: Person; size?: number }) {
         </p>
         {details && <p className="truncate text-sm text-slate-600">{details}</p>}
         <p className="truncate text-xs font-semibold text-brand-700">
-  Looking for: {prefLabels[p.roomie_gender_preference ?? "any"]}
-</p>
-{p.looking_state && (
-  <p className="truncate text-xs font-semibold text-brand-700">
-    📍 {lookingText(p.looking_state, p.looking_area)}
-  </p>
-)}
+          Looking for: {prefLabels[p.roomie_gender_preference ?? "any"]}
+        </p>
+        {p.looking_state && (
+          <p className="truncate text-xs font-semibold text-brand-700">
+            📍 {lookingText(p.looking_state, p.looking_area)}
+          </p>
+        )}
       </div>
     </div>
   );
@@ -102,7 +114,7 @@ export default async function RequestsPage() {
   const { data } = await supabase
     .from("connections")
     .select(
-      `id, status, requester_id, receiver_id,
+      `id, status, created_at, requester_id, receiver_id,
        requester:profiles!connections_requester_id_fkey(${personFields}),
        receiver:profiles!connections_receiver_id_fkey(${personFields})`
     )
@@ -143,12 +155,15 @@ export default async function RequestsPage() {
               <li key={r.id} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
                 <PersonLine p={r.requester} size={64} />
                 {r.requester.bio && (
-  <div className="mt-4 rounded-2xl bg-slate-50 p-4">
-    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">About</p>
-    <p className="mt-1 whitespace-pre-line text-sm text-slate-700">{r.requester.bio}</p>
-  </div>
-)}
-<RequestActions id={r.id} />
+                  <div className="mt-4 rounded-2xl bg-slate-50 p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">About</p>
+                    <p className="mt-1 whitespace-pre-line text-sm text-slate-700">{r.requester.bio}</p>
+                  </div>
+                )}
+                <p className="mt-4 text-xs font-semibold text-amber-700">
+                  {expiryText(r.created_at)}. Answer before then, or the request is removed.
+                </p>
+                <RequestActions id={r.id} />
               </li>
             ))}
           </ul>
@@ -229,6 +244,7 @@ export default async function RequestsPage() {
                 {r.status === "pending" ? (
                   <div className="flex shrink-0 flex-col items-end gap-2">
                     <Pill tone="amber">Waiting</Pill>
+                    <p className="text-xs text-slate-500">{expiryText(r.created_at)}</p>
                     <CancelRequest id={r.id} />
                   </div>
                 ) : (
@@ -245,9 +261,9 @@ export default async function RequestsPage() {
           Blocked users
         </Link>
         <span className="mx-3 text-slate-300">·</span>
-<Link href="/safety" className="text-sm font-semibold text-slate-500 hover:text-slate-700">
-  Safety tips
-</Link>
+        <Link href="/safety" className="text-sm font-semibold text-slate-500 hover:text-slate-700">
+          Safety tips
+        </Link>
       </div>
     </main>
   );
