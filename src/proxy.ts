@@ -63,8 +63,42 @@ export async function proxy(request: NextRequest) {
     path === "/safety" ||
     path === "/faq" ||
     path === "/contact" ||
+    path === "/terms" ||
+    path === "/privacy" ||
     path === "/api/contact" ||
     path.startsWith("/auth/");
+
+  // The homepage, login, sign-up and forgot-password pages are only for people who are NOT
+  // logged in. A logged-in person who lands there (for example with the browser's Back button)
+  // is sent straight to their own landing page instead.
+  // "/?home=1" lets a logged-in person open the homepage on purpose (not used yet).
+  const authOnly =
+    path === "/login" ||
+    path === "/register" ||
+    path === "/forgot-password" ||
+    (path === "/" && request.nextUrl.searchParams.get("home") !== "1");
+  if (user && authOnly) {
+    const { data: me } = await supabase
+      .from("profiles")
+      .select("user_type, is_suspended")
+      .eq("id", user.id)
+      .single();
+    const url = request.nextUrl.clone();
+    url.search = "";
+    url.pathname = me?.is_suspended
+      ? "/suspended"
+      : me?.user_type === "owner"
+        ? "/dashboard"
+        : me?.user_type === "seeker"
+          ? "/feed"
+          : "/onboarding";
+    const redirect = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    return redirect;
+  }
+  // Do not let the browser keep these pages in its "back" memory for logged-out visitors,
+  // so pressing Back always asks the server again.
+  if (authOnly) response.headers.set("Cache-Control", "no-store");
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
