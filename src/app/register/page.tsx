@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import PasswordInput from "@/components/PasswordInput";
+import TurnstileBox, { TURNSTILE_ENABLED } from "@/components/TurnstileBox";
 import { checkBio } from "@/lib/bioCheck";
 import { checkFullName, checkEmail } from "@/lib/validators";
 import { checkPhone } from "@/lib/phoneCheck";
@@ -37,9 +38,11 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaReset, setCaptchaReset] = useState(0);
 
   function update(
-     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
@@ -53,52 +56,58 @@ export default function RegisterPage() {
       return;
     }
 
-     const nameCheck = checkFullName(form.fullName);
-   if (!nameCheck.ok) {
-     setError(nameCheck.message);
-     return;
-   }
+    const nameCheck = checkFullName(form.fullName);
+    if (!nameCheck.ok) {
+      setError(nameCheck.message);
+      return;
+    }
 
-   const emailCheck = checkEmail(form.email);
-   if (!emailCheck.ok) {
-     setError(emailCheck.message);
-     return;
-   }
-   if (!form.bio.trim()) {
-  setError("Please write a short bio about yourself.");
-  return;
-}
-const bioCheck = checkBio(form.bio);
-if (!bioCheck.ok) {
-  setError(bioCheck.message);
-  return;
-}
-const phoneCheck = checkPhone(form.phone);
-if (!phoneCheck.ok) {
-  setError(phoneCheck.message);
-  return;
-}
-setLoading(true);
-const { data: taken, error: phoneErr } = await supabase.rpc("phone_exists", {
-  p_phone: phoneCheck.phone,
-});
-if (phoneErr) {
-  setLoading(false);
-  setError("Could not check the phone number. Please try again.");
-  return;
-}
-if (taken) {
-  setLoading(false);
-  setError("Phone number already exists. If this is your number, please contact support.");
-  return;
-}
+    const emailCheck = checkEmail(form.email);
+    if (!emailCheck.ok) {
+      setError(emailCheck.message);
+      return;
+    }
+    if (!form.bio.trim()) {
+      setError("Please write a short bio about yourself.");
+      return;
+    }
+    const bioCheck = checkBio(form.bio);
+    if (!bioCheck.ok) {
+      setError(bioCheck.message);
+      return;
+    }
+    const phoneCheck = checkPhone(form.phone);
+    if (!phoneCheck.ok) {
+      setError(phoneCheck.message);
+      return;
+    }
+    if (TURNSTILE_ENABLED && !captchaToken) {
+      setError("Please wait a moment for the security check to finish, then try again.");
+      return;
+    }
+
+    setLoading(true);
+    const { data: taken, error: phoneErr } = await supabase.rpc("phone_exists", {
+      p_phone: phoneCheck.phone,
+    });
+    if (phoneErr) {
+      setLoading(false);
+      setError("Could not check the phone number. Please try again.");
+      return;
+    }
+    if (taken) {
+      setLoading(false);
+      setError("Phone number already exists. If this is your number, please contact support.");
+      return;
+    }
     const { data, error } = await supabase.auth.signUp({
-       email: form.email.trim().toLowerCase(),
+      email: form.email.trim().toLowerCase(),
       password: form.password,
       options: {
+        captchaToken: captchaToken || undefined,
         emailRedirectTo: `${window.location.origin}/auth/confirm`,
         data: {
-           full_name: form.fullName.trim().replace(/\s+/g, " "),
+          full_name: form.fullName.trim().replace(/\s+/g, " "),
           phone: phoneCheck.phone,
           date_of_birth: form.dateOfBirth,
           gender: form.gender,
@@ -106,11 +115,15 @@ if (taken) {
           religion: form.religion,
           smoking: form.smoking,
           bio: form.bio.trim(),
-           roomie_gender_preference: form.roomiePreference,
+          roomie_gender_preference: form.roomiePreference,
         },
       },
     });
     setLoading(false);
+
+    // A check works only once, so ask for a fresh one after every attempt.
+    setCaptchaToken("");
+    setCaptchaReset((n) => n + 1);
 
     if (error) {
       setError(error.message);
@@ -183,18 +196,19 @@ if (taken) {
         </div>
 
         <div>
-     <label className={labelClass}>Roomie gender preference</label>
-     <select name="roomiePreference" required value={form.roomiePreference} onChange={update} className={inputClass}>
-       <option value="">Select...</option>
-       <option value="male">Male</option>
-       <option value="female">Female</option>
-       <option value="any">No preference</option>
-     </select>
-     <p className="mt-1 text-xs text-gray-500">
-       Who you&apos;d like to live with. Anyone can still send you a request, and you choose who to accept.
-     </p>
-   </div>
-   <div>
+          <label className={labelClass}>Roomie gender preference</label>
+          <select name="roomiePreference" required value={form.roomiePreference} onChange={update} className={inputClass}>
+            <option value="">Select...</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="any">No preference</option>
+          </select>
+          <p className="mt-1 text-xs text-gray-500">
+            Who you&apos;d like to live with. Anyone can still send you a request, and you choose who to accept.
+          </p>
+        </div>
+
+        <div>
           <label className={labelClass}>Occupation</label>
           <select name="occupation" required value={form.occupation} onChange={update} className={inputClass}>
             <option value="">Select...</option>
@@ -225,30 +239,37 @@ if (taken) {
         </div>
 
         <div>
-  <label className={labelClass}>About me</label>
-  <textarea
-    name="bio"
-    required
-    rows={4}
-    maxLength={300}
-    placeholder="Tell people a little about yourself: your routine, what you're like to live with..."
-    value={form.bio}
-    onChange={update}
-    className={inputClass}
-  />
-  <p className="mt-1 flex justify-between text-xs text-gray-500">
-    <span>People read this before accepting your request.</span>
-    <span>{form.bio.length}/300</span>
-  </p>
-</div>
-{error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+          <label className={labelClass}>About me</label>
+          <textarea
+            name="bio"
+            required
+            rows={4}
+            maxLength={300}
+            placeholder="Tell people a little about yourself: your routine, what you're like to live with..."
+            value={form.bio}
+            onChange={update}
+            className={inputClass}
+          />
+          <p className="mt-1 flex justify-between text-xs text-gray-500">
+            <span>People read this before accepting your request.</span>
+            <span>{form.bio.length}/300</span>
+          </p>
+        </div>
+
+        <TurnstileBox onToken={setCaptchaToken} resetKey={captchaReset} />
+
+        {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || (TURNSTILE_ENABLED && !captchaToken)}
           className="rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
         >
-          {loading ? "Creating account..." : "Create Account"}
+          {loading
+            ? "Creating account..."
+            : TURNSTILE_ENABLED && !captchaToken
+              ? "Running security check..."
+              : "Create Account"}
         </button>
 
         <p className="text-center text-sm text-gray-600">

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import TurnstileBox, { TURNSTILE_ENABLED } from "@/components/TurnstileBox";
 
 export default function ForgotPasswordPage() {
   const supabase = createClient();
@@ -10,15 +11,29 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaReset, setCaptchaReset] = useState(0);
+
+  const waitingForCheck = TURNSTILE_ENABLED && !captchaToken;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    if (waitingForCheck) {
+      setError("Please wait a moment for the security check to finish, then try again.");
+      return;
+    }
     setLoading(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      captchaToken: captchaToken || undefined,
       redirectTo: `${window.location.origin}/auth/confirm?next=/reset-password`,
     });
     setLoading(false);
+
+    // A check works only once, so ask for a fresh one after every attempt.
+    setCaptchaToken("");
+    setCaptchaReset((n) => n + 1);
+
     if (error) {
       setError(error.message);
       return;
@@ -58,14 +73,16 @@ export default function ForgotPasswordPage() {
           className="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 focus:border-emerald-600 focus:outline-none"
         />
 
+        <TurnstileBox onToken={setCaptchaToken} resetKey={captchaReset} />
+
         {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || waitingForCheck}
           className="rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
         >
-          {loading ? "Sending..." : "Send reset link"}
+          {loading ? "Sending..." : waitingForCheck ? "Running security check..." : "Send reset link"}
         </button>
 
         <Link href="/login" className="text-center text-sm font-semibold text-emerald-700">

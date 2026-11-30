@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import PasswordInput from "@/components/PasswordInput";
+import TurnstileBox, { TURNSTILE_ENABLED } from "@/components/TurnstileBox";
 
 export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
   const router = useRouter();
@@ -16,11 +17,15 @@ export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
   const [cooldown, setCooldown] = useState(0);
   const [canResend, setCanResend] = useState(linkFailed);
   const [notice, setNotice] = useState("");
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaReset, setCaptchaReset] = useState(0);
   const [error, setError] = useState(
     linkFailed
       ? "That verification link has expired or was already used. If you already verified, just log in below. If not, type your email and tap “Resend verification email”."
       : ""
   );
+
+  const waitingForCheck = TURNSTILE_ENABLED && !captchaToken;
 
   // Counts down the "wait before sending again" timer
   useEffect(() => {
@@ -29,19 +34,31 @@ export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
     return () => window.clearTimeout(t);
   }, [cooldown]);
 
+  function freshCheck() {
+    // A check works only once, so ask for a new one after every attempt.
+    setCaptchaToken("");
+    setCaptchaReset((n) => n + 1);
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     setNotice("");
+    if (waitingForCheck) {
+      setError("Please wait a moment for the security check to finish, then try again.");
+      return;
+    }
     setLoading(true);
 
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password,
+      options: { captchaToken: captchaToken || undefined },
     });
     setLoading(false);
 
     if (error) {
+      freshCheck();
       if (error.message === "Email not confirmed") {
         setCanResend(true);
         setError(
@@ -64,13 +81,21 @@ export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
       setError("Type your email address above first, then tap “Resend verification email”.");
       return;
     }
+    if (waitingForCheck) {
+      setError("Please wait a moment for the security check to finish, then try again.");
+      return;
+    }
     setResending(true);
     const { error } = await supabase.auth.resend({
       type: "signup",
       email: email.trim(),
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      options: {
+        captchaToken: captchaToken || undefined,
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+      },
     });
     setResending(false);
+    freshCheck();
 
     if (error) {
       setError(
@@ -116,6 +141,8 @@ export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
           </Link>
         </div>
 
+        <TurnstileBox onToken={setCaptchaToken} resetKey={captchaReset} />
+
         {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         {notice && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
 
@@ -123,7 +150,7 @@ export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
           <button
             type="button"
             onClick={resend}
-            disabled={resending || cooldown > 0}
+            disabled={resending || cooldown > 0 || waitingForCheck}
             className="rounded-xl border border-emerald-600 px-6 py-3 font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-60"
           >
             {resending
@@ -136,10 +163,10 @@ export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || waitingForCheck}
           className="rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
         >
-          {loading ? "Logging in..." : "Login"}
+          {loading ? "Logging in..." : waitingForCheck ? "Running security check..." : "Login"}
         </button>
 
         <p className="text-center text-sm text-gray-600">
