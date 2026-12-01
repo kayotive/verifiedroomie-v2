@@ -74,11 +74,20 @@ export default function DeleteAccount({ isAdmin }: { isAdmin: boolean }) {
     }
     await supabase.storage.from("avatars").remove([`${user.id}/avatar`]);
 
-    // 3. Delete the account itself
-    const { error: deleteError } = await supabase.rpc("delete_my_account");
-    if (deleteError) {
+    // 3. Delete the account itself (the server also emails a confirmation)
+    let deleteMessage = "";
+    try {
+      const res = await fetch("/api/account/delete", { method: "POST" });
+      if (!res.ok) {
+        const result = await res.json().catch(() => null);
+        deleteMessage = result?.error ?? "We could not delete your account. Please try again.";
+      }
+    } catch {
+      deleteMessage = "We could not reach the server. Please check your connection and try again.";
+    }
+    if (deleteMessage) {
       setLoading(false);
-      setError(deleteError.message);
+      setError(deleteMessage);
       return;
     }
 

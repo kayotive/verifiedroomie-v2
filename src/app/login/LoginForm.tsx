@@ -17,6 +17,7 @@ export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
   const [cooldown, setCooldown] = useState(0);
   const [canResend, setCanResend] = useState(linkFailed);
   const [notice, setNotice] = useState("");
+  const [badLogin, setBadLogin] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
   const [captchaReset, setCaptchaReset] = useState(0);
   const [error, setError] = useState(
@@ -44,6 +45,7 @@ export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
     e.preventDefault();
     setError("");
     setNotice("");
+    setBadLogin(false);
     if (waitingForCheck) {
       setError("Please wait a moment for the security check to finish, then try again.");
       return;
@@ -64,6 +66,10 @@ export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
         setError(
           "Please verify your email first. Check your inbox (and spam folder) for the verification link. The link doesn't last long, so if it has expired, tap “Resend verification email” below."
         );
+      } else if (error.message === "Invalid login credentials") {
+        // Kept the same for a wrong email and a wrong password, so nobody can find out
+        // which email addresses have an account.
+        setBadLogin(true);
       } else {
         setError(error.message);
       }
@@ -77,6 +83,7 @@ export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
   async function resend() {
     setError("");
     setNotice("");
+    setBadLogin(false);
     if (!email.trim()) {
       setError("Type your email address above first, then tap “Resend verification email”.");
       return;
@@ -143,6 +150,16 @@ export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
 
         <TurnstileBox onToken={setCaptchaToken} resetKey={captchaReset} />
 
+        {badLogin && (
+          <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+            We couldn&apos;t log you in. Check that your email and password are correct. If you&apos;re new,
+            or you deleted your account before,{" "}
+            <Link href="/register" className="font-semibold underline">
+              create an account
+            </Link>
+            .
+          </p>
+        )}
         {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         {notice && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
 
