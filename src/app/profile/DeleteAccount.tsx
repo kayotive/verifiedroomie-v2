@@ -14,9 +14,10 @@ export default function DeleteAccount({ isAdmin }: { isAdmin: boolean }) {
 
   if (isAdmin) {
     return (
-      <p className="text-center text-xs text-gray-500">
-        Admin accounts can&apos;t be deleted from here.
-      </p>
+      <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4 text-center">
+        <p className="text-sm font-semibold text-gray-700">This is an admin account.</p>
+        <p className="mt-1 text-sm text-gray-600">It can&apos;t be deleted from here.</p>
+      </div>
     );
   }
 
