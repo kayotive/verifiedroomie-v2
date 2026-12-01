@@ -2,13 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import PasswordInput from "@/components/PasswordInput";
 import TurnstileBox, { TURNSTILE_ENABLED } from "@/components/TurnstileBox";
 
 export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
-  const router = useRouter();
   const supabase = createClient();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -57,9 +55,9 @@ export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
       password,
       options: { captchaToken: captchaToken || undefined },
     });
-    setLoading(false);
 
     if (error) {
+      setLoading(false);
       freshCheck();
       if (error.message === "Email not confirmed") {
         setCanResend(true);
@@ -76,8 +74,9 @@ export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
       return;
     }
 
-    router.push("/dashboard");
-    router.refresh();
+    // Success. Keep the button busy and open the next page as a full page load, so the
+    // browser shows its own loading sign on the tab and the menu picks up the login.
+    window.location.assign("/dashboard");
   }
 
   async function resend() {
@@ -167,7 +166,7 @@ export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
           <button
             type="button"
             onClick={resend}
-            disabled={resending || cooldown > 0 || waitingForCheck}
+            disabled={resending || cooldown > 0 || waitingForCheck || loading}
             className="rounded-xl border border-emerald-600 px-6 py-3 font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-60"
           >
             {resending
@@ -181,8 +180,14 @@ export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
         <button
           type="submit"
           disabled={loading || waitingForCheck}
-          className="rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+          className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
         >
+          {loading && (
+            <svg className="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+            </svg>
+          )}
           {loading ? "Logging in..." : waitingForCheck ? "Running security check..." : "Login"}
         </button>
 
