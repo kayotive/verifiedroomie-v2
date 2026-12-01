@@ -64,7 +64,7 @@ function PersonLine({ p, size = 56 }: { p: Person; size?: number }) {
     .join(" · ");
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex min-w-0 items-center gap-3">
       <Avatar src={p.avatar_url} name={p.full_name} size={size} />
       <div className="min-w-0">
         <p className="truncate font-bold text-slate-900">
@@ -152,7 +152,7 @@ export default async function RequestsPage() {
         ) : (
           <ul className="grid gap-4 md:grid-cols-2">
             {incoming.map((r) => (
-              <li key={r.id} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+              <li key={r.id} className="min-w-0 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
                 <PersonLine p={r.requester} size={64} />
                 {r.requester.bio && (
                   <div className="mt-4 rounded-2xl bg-slate-50 p-4">
@@ -196,7 +196,7 @@ export default async function RequestsPage() {
               return (
                 <li
                   key={r.id}
-                  className="rounded-3xl border border-brand-200 bg-brand-50/60 p-5"
+                  className="min-w-0 rounded-3xl border border-brand-200 bg-brand-50/60 p-5"
                 >
                   <PersonLine p={other} size={64} />
                   {phone ? (
@@ -238,17 +238,21 @@ export default async function RequestsPage() {
             {sent.map((r) => (
               <li
                 key={r.id}
-                className="flex items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white p-5"
+                className="min-w-0 rounded-3xl border border-slate-200 bg-white p-5"
               >
                 <PersonLine p={r.receiver} />
                 {r.status === "pending" ? (
-                  <div className="flex shrink-0 flex-col items-end gap-2">
+                  <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
                     <Pill tone="amber">Waiting</Pill>
-                    <p className="text-xs text-slate-500">{expiryText(r.created_at)}</p>
-                    <CancelRequest id={r.id} />
+                    <p className="text-xs font-semibold text-amber-700">{expiryText(r.created_at)}</p>
+                    <div className="sm:ml-auto">
+                      <CancelRequest id={r.id} />
+                    </div>
                   </div>
                 ) : (
-                  <Pill>Declined</Pill>
+                  <div className="mt-4">
+                    <Pill>Declined</Pill>
+                  </div>
                 )}
               </li>
             ))}
