@@ -65,6 +65,7 @@ export async function proxy(request: NextRequest) {
     path === "/contact" ||
     path === "/terms" ||
     path === "/privacy" ||
+    path === "/community-guidelines" ||
     path === "/api/contact" ||
     path === "/api/account/delete" ||
     path.startsWith("/auth/");

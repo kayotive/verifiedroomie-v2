@@ -451,6 +451,19 @@ export default async function HomePage() {
           </nav>
         </div>
         <div className="border-t border-slate-100">
+          <nav
+            className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-2 px-5 py-5 text-sm font-medium text-slate-600 sm:px-8"
+            aria-label="Legal and help"
+          >
+            <Link href="/terms" className="hover:text-brand-700">Terms &amp; Conditions</Link>
+            <Link href="/privacy" className="hover:text-brand-700">Privacy Policy</Link>
+            <Link href="/community-guidelines" className="hover:text-brand-700">Community Guidelines</Link>
+            <Link href="/safety" className="hover:text-brand-700">Safety tips</Link>
+            <Link href="/faq" className="hover:text-brand-700">FAQ</Link>
+            <Link href="/contact" className="hover:text-brand-700">Contact us</Link>
+          </nav>
+        </div>
+        <div className="border-t border-slate-100">
           <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
             <ContactLinks />
           </div>

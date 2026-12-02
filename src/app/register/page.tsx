@@ -8,6 +8,7 @@ import TurnstileBox, { TURNSTILE_ENABLED } from "@/components/TurnstileBox";
 import { checkBio } from "@/lib/bioCheck";
 import { checkFullName, checkEmail } from "@/lib/validators";
 import { checkPhone } from "@/lib/phoneCheck";
+import { LEGAL_VERSION } from "@/lib/legal";
 
 const inputClass =
   "w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 focus:border-emerald-600 focus:outline-none";
@@ -38,6 +39,7 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
   const [captchaReset, setCaptchaReset] = useState(0);
 
@@ -53,6 +55,10 @@ export default function RegisterPage() {
 
     if (!isAdult(form.dateOfBirth)) {
       setError("You must be at least 18 years old to register.");
+      return;
+    }
+    if (!agreed) {
+      setError("Please tick the box to confirm you agree to the Terms & Conditions and Privacy Policy.");
       return;
     }
 
@@ -116,6 +122,9 @@ export default function RegisterPage() {
           smoking: form.smoking,
           bio: form.bio.trim(),
           roomie_gender_preference: form.roomiePreference,
+          // A record of what they agreed to, and when
+          accepted_terms_at: new Date().toISOString(),
+          accepted_terms_version: LEGAL_VERSION,
         },
       },
     });
@@ -256,13 +265,42 @@ export default function RegisterPage() {
           </p>
         </div>
 
+        <label className="flex items-start gap-3 text-sm text-gray-700">
+          <input
+            type="checkbox"
+            checked={agreed}
+            onChange={(e) => setAgreed(e.target.checked)}
+            required
+            className="mt-0.5 h-5 w-5 shrink-0 rounded border-gray-300 accent-emerald-600"
+          />
+          <span>
+            I am 18 or older, and I agree to the{" "}
+            <Link href="/terms" target="_blank" className="font-semibold text-emerald-700 underline">
+              Terms &amp; Conditions
+            </Link>
+            ,{" "}
+            <Link href="/privacy" target="_blank" className="font-semibold text-emerald-700 underline">
+              Privacy Policy
+            </Link>{" "}
+            and{" "}
+            <Link
+              href="/community-guidelines"
+              target="_blank"
+              className="font-semibold text-emerald-700 underline"
+            >
+              Community Guidelines
+            </Link>
+            .
+          </span>
+        </label>
+
         <TurnstileBox onToken={setCaptchaToken} resetKey={captchaReset} />
 
-        {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+        {error &&<p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
         <button
           type="submit"
-          disabled={loading || (TURNSTILE_ENABLED && !captchaToken)}
+          disabled={loading || !agreed || (TURNSTILE_ENABLED && !captchaToken)}
           className="rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
         >
           {loading
