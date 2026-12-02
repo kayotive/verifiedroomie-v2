@@ -106,7 +106,10 @@ export default async function PersonPage({
           {firstName}
           {age ? `, ${age}` : ""}
         </h1>
-        <p className="text-gray-600">
+        <span className="mt-1 inline-flex items-center rounded-md bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+          Seeker
+        </span>
+        <p className="mt-1 text-gray-600">
           {person.gender ? genderLabels[person.gender] : ""}
           {person.occupation ? ` · ${occupationLabels[person.occupation]}` : ""}
         </p>

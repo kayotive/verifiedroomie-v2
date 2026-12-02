@@ -254,7 +254,10 @@ export default async function ListingDetailsPage({
             {age ? `, ${age}` : ""}
             {p.gender ? ` · ${genderLabels[p.gender]}` : ""}
           </p>
-          <p className="text-sm text-gray-600">
+          <span className="mt-0.5 inline-flex items-center rounded-md bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">
+            Owner
+          </span>
+          <p className="mt-0.5 text-sm text-gray-600">
             {p.occupation ? occupationLabels[p.occupation] : ""}
             {p.religion ? ` · ${p.religion}` : ""}
             {p.smoking ? ` · ${smokingLabels[p.smoking]}` : ""}
