@@ -6,6 +6,7 @@ import { Avatar, EmptyState, Pill } from "@/components/ui";
 import { SearchIcon, UsersIcon } from "@/components/icons";
 import RequestActions from "./RequestActions";
 import CancelRequest from "./CancelRequest";
+import RemoveConnection from "./RemoveConnection";
 import { lookingText } from "@/lib/locations";
 
 const genderLabels: Record<string, string> = { male: "Male", female: "Female", other: "Other" };
@@ -48,6 +49,8 @@ type Row = {
   created_at: string;
   requester_id: string;
   receiver_id: string;
+  hidden_by_requester: boolean;
+  hidden_by_receiver: boolean;
   requester: Person;
   receiver: Person;
 };
@@ -114,7 +117,7 @@ export default async function RequestsPage() {
   const { data } = await supabase
     .from("connections")
     .select(
-      `id, status, created_at, requester_id, receiver_id,
+      `id, status, created_at, requester_id, receiver_id, hidden_by_requester, hidden_by_receiver,
        requester:profiles!connections_requester_id_fkey(${personFields}),
        receiver:profiles!connections_receiver_id_fkey(${personFields})`
     )
@@ -123,7 +126,12 @@ export default async function RequestsPage() {
   // Skip rows where the other person is no longer visible (for example suspended)
   const rows = ((data ?? []) as unknown as Row[]).filter((r) => r.requester && r.receiver);
   const incoming = rows.filter((r) => r.receiver_id === user.id && r.status === "pending");
-  const accepted = rows.filter((r) => r.status === "accepted");
+  // Accepted connections the person has removed from their own list stay hidden
+  const accepted = rows.filter(
+    (r) =>
+      r.status === "accepted" &&
+      !(r.requester_id === user.id ? r.hidden_by_requester : r.hidden_by_receiver)
+  );
   const sent = rows.filter((r) => r.requester_id === user.id && r.status !== "accepted");
 
   const phones = new Map<string, string | null>();
@@ -198,7 +206,10 @@ export default async function RequestsPage() {
                   key={r.id}
                   className="min-w-0 rounded-3xl border border-brand-200 bg-brand-50/60 p-5"
                 >
-                  <PersonLine p={other} size={64} />
+                  <div className="flex items-start justify-between gap-2">
+                    <PersonLine p={other} size={64} />
+                    <RemoveConnection id={r.id} kind="connection" />
+                  </div>
                   {phone ? (
                     <div className="mt-4 rounded-2xl bg-white p-4 ring-1 ring-brand-100">
                       <p className="text-xs font-medium text-slate-500">Phone number</p>
@@ -240,7 +251,10 @@ export default async function RequestsPage() {
                 key={r.id}
                 className="min-w-0 rounded-3xl border border-slate-200 bg-white p-5"
               >
-                <PersonLine p={r.receiver} />
+                <div className="flex items-start justify-between gap-2">
+                  <PersonLine p={r.receiver} />
+                  {r.status !== "pending" && <RemoveConnection id={r.id} kind="declined" />}
+                </div>
                 {r.status === "pending" ? (
                   <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
                     <Pill tone="amber">Waiting</Pill>
