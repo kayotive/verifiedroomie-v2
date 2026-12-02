@@ -89,6 +89,26 @@ const safety = [
   },
 ];
 
+// A simple banknote icon for the package cards
+function MoneyIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="2.5" y="6" width="19" height="12" rx="2" />
+      <circle cx="12" cy="12" r="2.6" />
+      <path d="M6 9.5v.01M18 14.5v.01" />
+    </svg>
+  );
+}
+
 const plans = [
   {
     name: "Starter",
@@ -361,7 +381,13 @@ export default async function HomePage() {
 
           <div className="mx-auto mt-8 flex max-w-2xl items-start gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-800">
             <InfoIcon className="mt-0.5 h-5 w-5 shrink-0" />
-            <p>These are proposed packages. Payments are not active yet and no money can be charged.</p>
+            <p>
+              These are the various Connect Point packages. Please read and understand our{" "}
+              <Link href="/terms" className="font-semibold underline hover:text-brand-900">
+                Terms and Conditions
+              </Link>{" "}
+              below. If you wish to proceed, register an account and explore the platform.
+            </p>
           </div>
 
           <div className="mt-12 mx-auto grid max-w-4xl gap-6 lg:grid-cols-2">
@@ -381,8 +407,12 @@ export default async function HomePage() {
                 )}
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-bold text-slate-900">{p.name}</h3>
-                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
-                    Proposed
+                  <span
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-50 text-brand-600"
+                    aria-label="Paid package"
+                    title="Paid package"
+                  >
+                    <MoneyIcon className="h-5 w-5" />
                   </span>
                 </div>
                 <p className="mt-1 text-sm text-slate-600">{p.blurb}</p>
@@ -396,12 +426,12 @@ export default async function HomePage() {
                     </li>
                   ))}
                 </ul>
-                <button
-                  disabled
-                  className="mt-6 w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-5 py-3 font-semibold text-slate-400"
+                <Link
+                  href="/register"
+                  className="mt-6 w-full rounded-xl bg-brand-600 px-5 py-3 text-center font-semibold text-white shadow-sm transition hover:bg-brand-700 hover:shadow-md"
                 >
-                  Coming soon
-                </button>
+                  Explore
+                </Link>
               </div>
             ))}
           </div>
