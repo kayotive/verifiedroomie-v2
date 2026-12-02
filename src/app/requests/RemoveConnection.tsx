@@ -40,9 +40,20 @@ export default function RemoveConnection({
         disabled={loading}
         aria-label="Remove from my list"
         title="Remove from my list"
-        className="flex h-8 w-8 items-center justify-center rounded-full text-lg leading-none text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-60"
+        className="flex h-9 items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-red-300 hover:bg-red-50 hover:text-red-600 active:scale-95 disabled:opacity-60"
       >
-        {loading ? "…" : "×"}
+        <svg
+          viewBox="0 0 24 24"
+          className="h-4 w-4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.75}
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+        <span>{loading ? "Removing..." : "Remove"}</span>
       </button>
       {error && <p className="mt-1 max-w-[12rem] text-xs text-red-700">{error}</p>}
     </div>
