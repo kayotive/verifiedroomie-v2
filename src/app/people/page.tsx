@@ -304,7 +304,10 @@ export default async function PeoplePage({
                               </p>
                               {isNew(p.created_at) && <Pill tone="solid">New member</Pill>}
                             </div>
-                            <p className="text-sm text-slate-600">
+                            <span className="mt-1 inline-flex items-center rounded-md bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+                              Seeker
+                            </span>
+                            <p className="mt-1 text-sm text-slate-600">
                               {[
                                 p.gender ? genderLabels[p.gender] : null,
                                 p.occupation ? occupationLabels[p.occupation] : null,
