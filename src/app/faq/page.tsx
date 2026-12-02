@@ -23,7 +23,7 @@ const groups: Group[] = [
       },
       {
         q: "Is it free to join?",
-        a: "Yes. Creating a profile and browsing are free. Every new account also starts with 5 Connect Points.",
+        a: "Yes. Creating a profile and browsing are free. You only use a Connect Point when you send a connection request, and you can buy points when you need them.",
       },
       {
         q: "How do I sign up?",

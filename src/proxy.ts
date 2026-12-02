@@ -12,6 +12,8 @@ const LAST_ACTIVE_COOKIE = "vr_last_active";
 export async function proxy(request: NextRequest) {
   // The email webhook is called by Supabase, not by a logged-in person
   if (request.nextUrl.pathname.startsWith("/api/notify-email")) return NextResponse.next();
+  // The payment webhook is called by Squad, not by a logged-in person (it checks its own signature)
+  if (request.nextUrl.pathname === "/api/payments/webhook") return NextResponse.next();
 
   let response = NextResponse.next({ request });
 

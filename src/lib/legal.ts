@@ -147,7 +147,7 @@ export const terms: LegalDoc = {
       heading: "Connect points and requests",
       bullets: [
         "A seeker uses one connect point to send a request to an owner.",
-        "New accounts get a starter amount of free connect points. We may change this amount for future sign-ups.",
+        "New accounts start with no connect points. Points are bought in packages and do not expire. We may change the packages and prices.",
         "The point is not returned if the owner declines the request, or if you cancel it yourself.",
         "The point is returned if the request is not answered within 7 days and expires, if the listing is deleted, if the owner deletes their account, or if the owner switches to a seeker account.",
         "When a request is accepted, each person's phone number is shown to the other.",

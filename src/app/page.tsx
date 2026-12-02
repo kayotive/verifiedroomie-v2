@@ -104,13 +104,6 @@ const plans = [
     connections: "7 connections",
     popular: true,
   },
-  {
-    name: "Unlimited",
-    blurb: "Connect with as many housemates as you need.",
-    price: "₦5,000",
-    connections: "Unlimited connections",
-    popular: false,
-  },
 ];
 
 const planFeatures = [
@@ -361,8 +354,8 @@ export default async function HomePage() {
               Simple, one-time packages
             </h2>
             <p className="mt-3 text-lg text-slate-600">
-              Creating a profile and browsing is free. Every new account starts with 1 free
-              Connect Point, and you only spend one when you want to connect.
+              Creating a profile and browsing is free. You only use a Connect Point when you want to
+              connect.
             </p>
           </div>
 
@@ -371,7 +364,7 @@ export default async function HomePage() {
             <p>These are proposed packages. Payments are not active yet and no money can be charged.</p>
           </div>
 
-          <div className="mt-12 grid gap-6 lg:grid-cols-3">
+          <div className="mt-12 mx-auto grid max-w-4xl gap-6 lg:grid-cols-2">
             {plans.map((p) => (
               <div
                 key={p.name}

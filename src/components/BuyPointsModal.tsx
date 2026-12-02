@@ -10,7 +10,8 @@ export default function BuyPointsModal({
   open: boolean;
   onClose: () => void;
 }) {
-  const [chosen, setChosen] = useState<Plan | null>(null);
+  const [paying, setPaying] = useState<string | null>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (!open) return;
@@ -24,14 +25,32 @@ export default function BuyPointsModal({
   if (!open) return null;
 
   function close() {
-    setChosen(null);
+    setError("");
+    setPaying(null);
     onClose();
   }
 
-  // Payments are not active yet. When Paystack is connected, start the checkout here
-  // and credit the points only after Paystack confirms the payment.
-  function choose(plan: Plan) {
-    setChosen(plan);
+  // Opens Squad's secure payment page. Points are added only after Squad confirms the payment.
+  async function choose(plan: Plan) {
+    setError("");
+    setPaying(plan.id);
+    try {
+      const res = await fetch("/api/payments/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ planId: plan.id }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.url) {
+        setError(json.error || "Something went wrong. Please try again.");
+        setPaying(null);
+        return;
+      }
+      window.location.href = json.url;
+    } catch {
+      setError("Network problem. Please check your connection and try again.");
+      setPaying(null);
+    }
   }
 
   return (
@@ -64,12 +83,7 @@ export default function BuyPointsModal({
           and your credits never expire.
         </p>
 
-        <div className="mt-4 rounded-2xl border border-brand-200 bg-brand-50 p-3 text-sm text-brand-800">
-          Payments aren&apos;t active yet, so no money can be charged. You can preview the packages
-          below.
-        </div>
-
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {PLANS.map((plan) => (
             <div
               key={plan.id}
@@ -100,25 +114,23 @@ export default function BuyPointsModal({
               <button
                 type="button"
                 onClick={() => choose(plan)}
-                className={`mt-4 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
+                disabled={paying !== null}
+                className={`mt-4 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-60 ${
                   plan.popular
                     ? "bg-brand-600 text-white hover:bg-brand-700"
                     : "border border-slate-200 text-slate-800 hover:bg-slate-50"
                 }`}
               >
-                Choose {plan.name}
+                {paying === plan.id ? "Opening payment..." : `Choose ${plan.name}`}
               </button>
             </div>
           ))}
         </div>
 
-        {chosen && (
-          <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-            You chose <span className="font-semibold">{chosen.name}</span> (
-            {chosen.connections} connections for ₦{chosen.price.toLocaleString("en-NG")}). Online
-            payment is coming soon. Once it&apos;s live, your points will be added to your account
-            automatically after you pay.
-          </div>
+        {error && (
+          <p className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            {error}
+          </p>
         )}
 
         <div className="mt-6 text-center">

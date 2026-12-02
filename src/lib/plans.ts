@@ -24,13 +24,6 @@ export const PLANS: Plan[] = [
     blurb: "Best for most people actively searching this month.",
     popular: true,
   },
-  {
-    id: "plus",
-    name: "Plus",
-    price: 5000,
-    connections: 15,
-    blurb: "For a thorough search with plenty of connections.",
-  },
 ];
 
 export function perConnection(plan: Plan) {
