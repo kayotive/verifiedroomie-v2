@@ -279,8 +279,11 @@ export default async function FeedPage({
           <>
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm font-medium text-slate-600">
-                {total} listing{total === 1 ? "" : "s"}{" "}
-                {filtered ? `match your search${summary ? ` (${summary})` : ""}` : "available right now"}
+                {filtered
+                  ? `${total} listing${total === 1 ? "" : "s"} match your search${summary ? ` (${summary})` : ""}`
+                  : total === 1
+                    ? "1 owner's listing available right now"
+                    : `${total} owners' listings available right now`}
               </p>
               <SortTabs
                 options={sortOptions}
