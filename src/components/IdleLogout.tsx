@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { goOffline } from "@/lib/presence";
 
-const IDLE_MS = 3 * 60 * 1000; // log out after 3 minutes of no activity
+const IDLE_MS = 5 * 60 * 1000; // log out after 5 minutes of no activity
 const WARN_MS = 30 * 1000; // show a warning for the last 30 seconds
 const KEY = "vr:lastActive";
 

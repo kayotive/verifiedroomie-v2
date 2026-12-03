@@ -4,9 +4,9 @@ import { NextResponse, type NextRequest } from "next/server";
 // Record "last active" at most once every 10 minutes per person
 const ACTIVE_REFRESH_MS = 10 * 60 * 1000;
 
-// If the person has been away longer than this (same 3 minutes as the idle logout,
+// If the person has been away longer than this (same 5 minutes as the idle logout,
 // plus 1 minute of safety for phone clocks), they are signed out when they come back.
-const AWAY_MS = 3 * 60 * 1000 + 60 * 1000;
+const AWAY_MS = 5 * 60 * 1000 + 60 * 1000;
 const LAST_ACTIVE_COOKIE = "vr_last_active";
 
 export async function proxy(request: NextRequest) {

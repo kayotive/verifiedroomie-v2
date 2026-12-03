@@ -248,13 +248,15 @@ export default function RegisterPage() {
         </div>
 
         <div>
-          <label className={labelClass}>About me</label>
+          <label className="mb-2 block rounded-lg bg-gray-200 px-3 py-2 font-bold text-gray-900">
+            About me and what brought me here
+          </label>
           <textarea
             name="bio"
             required
             rows={4}
             maxLength={300}
-            placeholder="Tell people a little about yourself: your routine, what you're like to live with..."
+            placeholder="Example: I'm Kelvin. I'm here to look for a roommate because I already have an apartment in Abuja. I'm neat, quiet and work 9 to 5."
             value={form.bio}
             onChange={update}
             className={inputClass}
