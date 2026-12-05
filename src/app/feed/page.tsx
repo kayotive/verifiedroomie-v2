@@ -405,7 +405,7 @@ export default async function FeedPage({
                           <p className="mt-3 text-xs font-semibold text-brand-700">
                             Accepting: {prefLabels[p.roomie_gender_preference ?? "any"]}
                           </p>
-                          <p className="mt-0.5 text-xs text-slate-600">I already have an apartment</p>
+                          <p className="mt-0.5 text-xs font-semibold text-slate-700">I already have an apartment</p>
                           {p.bio && (
                             <p className="mt-3 line-clamp-3 whitespace-pre-line text-sm text-slate-600">
                               {p.bio}

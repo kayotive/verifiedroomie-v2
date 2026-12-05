@@ -265,7 +265,7 @@ export default async function ListingDetailsPage({
           <p className="mt-1 text-sm font-medium text-gray-800">
   🏠 Accepting: {prefLabels[p.roomie_gender_preference ?? "any"]}
 </p>
-<p className="text-sm text-gray-600">I already have an apartment</p>
+<p className="text-sm font-semibold text-gray-800">I already have an apartment</p>
 {!isMine && (
   <p className="mt-1">
     <ActivityBadge iso={l.last_active_at} className="text-xs text-gray-600" />

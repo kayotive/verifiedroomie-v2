@@ -331,7 +331,7 @@ export default async function PeoplePage({
                         <p className="mt-1 text-xs font-semibold text-brand-700">
                           Looking for: {prefLabels[p.roomie_gender_preference ?? "any"]}
                         </p>
-                        <p className="mt-0.5 text-xs text-slate-600">With an apartment already</p>
+                        <p className="mt-0.5 text-xs font-semibold text-slate-700">With an apartment already</p>
                         <p className="mt-4 line-clamp-3 flex-1 text-sm leading-relaxed text-slate-600">
                           {p.bio || "This member hasn't written a bio yet."}
                         </p>

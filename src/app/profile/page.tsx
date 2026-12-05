@@ -97,7 +97,7 @@ export default async function ProfilePage() {
         <p className="mt-3 text-sm font-medium text-gray-800">
   🏠 {p.user_type === "owner" ? "Accepting" : "Looking for"}: {prefLabels[p.roomie_gender_preference ?? "any"]}
 </p>
-<p className="text-sm text-gray-600">{p.user_type === "owner" ? "I already have an apartment" : "With an apartment already"}</p>
+<p className="text-sm font-semibold text-gray-800">{p.user_type === "owner" ? "I already have an apartment" : "With an apartment already"}</p>
 {p.user_type === "seeker" && p.looking_state && (
   <p className="mt-1 text-sm font-medium text-gray-800">
     📍 Looking in: {lookingText(p.looking_state, p.looking_area)}
