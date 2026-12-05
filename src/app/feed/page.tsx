@@ -124,12 +124,12 @@ export default async function FeedPage({
   const { data: relRows } = await supabase
     .from("connections")
     .select("listing_id, status")
-    .in("status", ["declined", "accepted"])
+    .in("status", ["rejected", "accepted"])
     .or(`requester_id.eq.${user.id},receiver_id.eq.${user.id}`);
   const leaveOutIds = Array.from(
     new Set(
       (relRows ?? [])
-        .filter((r) => r.status === "declined" || hideConnected)
+        .filter((r) => r.status === "rejected" || hideConnected)
         .map((r) => r.listing_id as string)
     )
   );

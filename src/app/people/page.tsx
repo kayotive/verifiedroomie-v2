@@ -147,10 +147,10 @@ export default async function PeoplePage({
   const { data: relRows } = await supabase
     .from("connections")
     .select("requester_id, receiver_id, status")
-    .in("status", ["declined", "accepted"])
+    .in("status", ["rejected", "accepted"])
     .or(`requester_id.eq.${user.id},receiver_id.eq.${user.id}`);
   const leaveOut = (relRows ?? [])
-    .filter((r) => r.status === "declined" || hideConnected)
+    .filter((r) => r.status === "rejected" || hideConnected)
     .map((r) => (r.requester_id === user.id ? r.receiver_id : r.requester_id) as string);
   const hidden = Array.from(new Set([...blocked, ...leaveOut]));
   if (hidden.length > 0) {
