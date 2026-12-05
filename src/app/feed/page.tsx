@@ -172,6 +172,18 @@ export default async function FeedPage({
     (acceptedRows ?? []).map((r) => r.listing_id as string)
   );
 
+  // Listings where a request is still waiting: one this seeker sent, or one an owner sent to them
+  const { data: pendingRows } = await supabase
+    .from("connections")
+    .select("listing_id, requester_id")
+    .eq("status", "pending")
+    .or(`requester_id.eq.${user.id},receiver_id.eq.${user.id}`);
+  const sentListingIds = new Set<string>();
+  const receivedListingIds = new Set<string>();
+  for (const r of pendingRows ?? []) {
+    (r.requester_id === user.id ? sentListingIds : receivedListingIds).add(r.listing_id as string);
+  }
+
   const total = count ?? listings.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const filtered = !!(loc || hostGender || acceptsGender || type);
@@ -329,6 +341,16 @@ export default async function FeedPage({
                   return (
                     <li key={l.id} className="relative">
                       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 aspect-[4/3]">
+                        {!connectedListingIds.has(l.id) && sentListingIds.has(l.id) && (
+                          <span className="absolute bottom-3 left-3 rounded-md bg-white px-2.5 py-1 text-xs font-bold text-slate-800 shadow-md">
+                            Request sent
+                          </span>
+                        )}
+                        {!connectedListingIds.has(l.id) && !sentListingIds.has(l.id) && receivedListingIds.has(l.id) && (
+                          <span className="absolute bottom-3 left-3 rounded-md bg-amber-300 px-2.5 py-1 text-xs font-bold text-amber-950 shadow-md">
+                            Wants to connect
+                          </span>
+                        )}
                         {connectedListingIds.has(l.id) ? (
                           <span className="absolute bottom-3 right-3 rounded-md bg-green-600 px-2.5 py-1 text-xs font-bold text-white shadow-md">
                             Connected ✓
