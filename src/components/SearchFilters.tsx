@@ -127,7 +127,9 @@ export default function SearchFilters({
           </div>
         )}
 
-        <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-4">
+        <div
+          className={`flex items-center gap-2 sm:col-span-2 ${mode === "people" ? "lg:col-span-8" : "lg:col-span-4"}`}
+        >
           <button
             type="submit"
             className="flex-1 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
