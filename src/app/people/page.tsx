@@ -157,6 +157,20 @@ export default async function PeoplePage({
 
   const { data, error, count } = await query.range(from, from + PAGE_SIZE - 1);
   const people = (data ?? []) as Person[];
+
+  // Who this owner has already linked with (accepted) or has a waiting request with
+  const { data: connRows } = await supabase
+    .from("connections")
+    .select("requester_id, receiver_id, status")
+    .or(`requester_id.eq.${user.id},receiver_id.eq.${user.id}`)
+    .in("status", ["accepted", "pending"]);
+  const connectionWith = new Map<string, "accepted" | "sent" | "received">();
+  for (const r of connRows ?? []) {
+    const mine = r.requester_id === user.id;
+    const other = (mine ? r.receiver_id : r.requester_id) as string;
+    if (r.status === "accepted") connectionWith.set(other, "accepted");
+    else if (connectionWith.get(other) !== "accepted") connectionWith.set(other, mine ? "sent" : "received");
+  }
   const total = count ?? people.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const filtered = !!(loc || seekerGender || wantsGender || type);
@@ -332,6 +346,21 @@ export default async function PeoplePage({
                           Looking for: {prefLabels[p.roomie_gender_preference ?? "any"]}
                         </p>
                         <p className="mt-0.5 text-xs font-semibold text-slate-700">With an apartment already</p>
+                        {connectionWith.get(p.id) === "accepted" && (
+                          <span className="mt-3 inline-flex self-start rounded-md bg-green-600 px-2.5 py-1 text-xs font-bold text-white shadow-sm">
+                            Connected ✓
+                          </span>
+                        )}
+                        {connectionWith.get(p.id) === "sent" && (
+                          <span className="mt-3 inline-flex self-start rounded-md bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
+                            Request sent
+                          </span>
+                        )}
+                        {connectionWith.get(p.id) === "received" && (
+                          <span className="mt-3 inline-flex self-start rounded-md bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">
+                            Wants to connect
+                          </span>
+                        )}
                         <p className="mt-4 line-clamp-3 flex-1 text-sm leading-relaxed text-slate-600">
                           {p.bio || "This member hasn't written a bio yet."}
                         </p>

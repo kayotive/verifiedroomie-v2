@@ -330,7 +330,7 @@ export default async function FeedPage({
                     <li key={l.id} className="relative">
                       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 aspect-[4/3]">
                         {connectedListingIds.has(l.id) ? (
-                          <span className="absolute bottom-3 right-3 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white shadow-md">
+                          <span className="absolute bottom-3 right-3 rounded-md bg-green-600 px-2.5 py-1 text-xs font-bold text-white shadow-md">
                             Connected ✓
                           </span>
                         ) : (
