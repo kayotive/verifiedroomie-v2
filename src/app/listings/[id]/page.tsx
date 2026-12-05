@@ -263,7 +263,7 @@ export default async function ListingDetailsPage({
             {p.smoking ? ` · ${smokingLabels[p.smoking]}` : ""}
           </p>
           <p className="mt-1 text-sm font-medium text-gray-800">
-  🏠 Looking for: {prefLabels[p.roomie_gender_preference ?? "any"]}
+  🏠 Accepting: {prefLabels[p.roomie_gender_preference ?? "any"]}
 </p>
 {!isMine && (
   <p className="mt-1">

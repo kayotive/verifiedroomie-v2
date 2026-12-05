@@ -403,7 +403,7 @@ export default async function FeedPage({
                           </div>
 
                           <p className="mt-3 text-xs font-semibold text-brand-700">
-                            Looking for: {prefLabels[p.roomie_gender_preference ?? "any"]}
+                            Accepting: {prefLabels[p.roomie_gender_preference ?? "any"]}
                           </p>
                           {p.bio && (
                             <p className="mt-3 line-clamp-3 whitespace-pre-line text-sm text-slate-600">

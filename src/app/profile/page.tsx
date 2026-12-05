@@ -95,7 +95,7 @@ export default async function ProfilePage() {
           {p.bio || "You haven't written anything about yourself yet. Add it below."}
         </p>
         <p className="mt-3 text-sm font-medium text-gray-800">
-  🏠 Looking for: {prefLabels[p.roomie_gender_preference ?? "any"]}
+  🏠 {p.user_type === "owner" ? "Accepting" : "Looking for"}: {prefLabels[p.roomie_gender_preference ?? "any"]}
 </p>
 {p.user_type === "seeker" && p.looking_state && (
   <p className="mt-1 text-sm font-medium text-gray-800">
