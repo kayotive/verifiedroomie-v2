@@ -361,7 +361,7 @@ export default async function FeedPage({
                             </div>
                           )}
                           {isNew(l.created_at) && (
-                            <span className="absolute left-3 top-3 rounded-full bg-brand-600 px-2.5 py-1 text-xs font-bold text-white shadow">
+                            <span className="absolute left-3 top-3 rounded-md bg-amber-300 px-2.5 py-1 text-xs font-bold text-amber-950 shadow-md">
                               New listing
                             </span>
                           )}
