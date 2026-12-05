@@ -365,7 +365,7 @@ export default async function FeedPage({
                               New listing
                             </span>
                           )}
-                          <span className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur">
+                          <span className="absolute right-3 top-3 rounded-md bg-brand-600 px-2.5 py-1 text-xs font-bold text-white shadow-md">
                             {typeLabels[l.apartment_type ?? "other"]}
                           </span>
                         </div>

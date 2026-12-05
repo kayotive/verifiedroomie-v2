@@ -205,8 +205,11 @@ export default async function ListingDetailsPage({
         ₦{l.contribution_amount?.toLocaleString("en-NG")}{" "}
         <span className="text-base font-normal text-gray-500">per year</span>
       </p>
-      <p className="text-gray-800">
-        {typeLabels[l.apartment_type ?? "other"]} · 📍 {l.area}
+      <p className="mt-1 flex flex-wrap items-center gap-2 text-gray-800">
+        <span className="inline-flex items-center rounded-md bg-brand-100 px-2 py-0.5 text-sm font-bold text-brand-800">
+          {typeLabels[l.apartment_type ?? "other"]}
+        </span>
+        <span>📍 {l.area}</span>
       </p>
       {l.move_in_date && (
         <p className="text-sm text-gray-600">
