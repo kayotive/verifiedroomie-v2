@@ -123,6 +123,7 @@ export default async function PersonPage({
         <p className="mt-1 text-sm font-medium text-gray-800">
   🏠 Looking for: {prefLabels[person.roomie_gender_preference ?? "any"]}
 </p>
+<p className="text-sm text-gray-600">With an apartment already</p>
 {person.looking_state && (
   <p className="mt-1 text-sm font-medium text-gray-800">
     📍 Looking in: {lookingText(person.looking_state, person.looking_area)}
