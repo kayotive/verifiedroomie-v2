@@ -8,7 +8,6 @@ import ConnectButton from "../../listings/[id]/ConnectButton";
 import ReportBlock from "@/components/ReportBlock";
 import { lookingText } from "@/lib/locations";
 import { ActivityBadge } from "@/components/ui";
-import { TYPE_OPTIONS } from "@/lib/apartmentTypes";
 
 const genderLabels: Record<string, string> = { male: "Male", female: "Female", other: "Other" };
 const occupationLabels: Record<string, string> = {
@@ -129,14 +128,6 @@ export default async function PersonPage({
     📍 Looking in: {lookingText(person.looking_state, person.looking_area)}
   </p>
 )}
-<p className="mt-1 text-sm font-medium text-gray-800">
-  🏢 Apartment type:{" "}
-  {(person.looking_types ?? []).length
-    ? TYPE_OPTIONS.filter((o) => (person.looking_types ?? []).includes(o.value))
-        .map((o) => o.label)
-        .join(", ")
-    : "Any"}
-</p>
 <div className="mt-2 flex flex-wrap justify-center gap-1">
           {badges.map((b) => (
             <span key={b} className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700">

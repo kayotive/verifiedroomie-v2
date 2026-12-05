@@ -327,14 +327,6 @@ export default async function PeoplePage({
                             📍 Looking in: {lookingText(p.looking_state, p.looking_area)}
                           </p>
                         )}
-                        {(p.looking_types ?? []).length > 0 && (
-                          <p className="mt-1 text-xs font-semibold text-brand-700">
-                            🏢 Open to:{" "}
-                            {TYPE_OPTIONS.filter((o) => (p.looking_types ?? []).includes(o.value))
-                              .map((o) => o.label)
-                              .join(", ")}
-                          </p>
-                        )}
                         <p className="mt-1 text-xs font-semibold text-brand-700">
                           Looking for: {prefLabels[p.roomie_gender_preference ?? "any"]}
                         </p>
