@@ -12,7 +12,7 @@ const label = "mb-1.5 block text-xs font-medium text-slate-500";
  * Location (city or town, then area) + two gender filters + apartment type, in one form.
  * It is a normal GET form, so every choice lives in the address.
  * mode "feed"   = a seeker looking at listings
- * mode "people" = an owner looking at seekers (type = what the seeker is open to)
+ * mode "people" = an owner looking at seekers (no apartment type filter: owners should not rule seekers out by house size)
  */
 export default function SearchFilters({
   mode,
@@ -111,7 +111,7 @@ export default function SearchFilters({
           </select>
         </div>
 
-        {(
+        {mode === "feed" && (
           <div className="lg:col-span-4">
             <label htmlFor="sf-type" className={label}>
               Apartment type

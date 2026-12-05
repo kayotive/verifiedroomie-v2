@@ -81,7 +81,8 @@ export default async function PeoplePage({
   // Two separate gender filters: the seeker's own gender, and the housemate gender they want
   const seekerGender = sp.is === "male" || sp.is === "female" ? sp.is : "";
   const wantsGender = sp.pref === "male" || sp.pref === "female" ? sp.pref : "";
-  const type = TYPE_OPTIONS.some((o) => o.value === sp.type) ? (sp.type as string) : "";
+  // Owners cannot filter seekers by apartment type (it is not shown on seeker cards either)
+  const type = "";
   const page = Math.max(1, parseInt(sp.page ?? "1") || 1);
   const from = (page - 1) * PAGE_SIZE;
   const year = new Date().getFullYear();
