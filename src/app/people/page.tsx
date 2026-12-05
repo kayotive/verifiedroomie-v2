@@ -139,7 +139,20 @@ export default async function PeoplePage({
 
   // Hide anyone blocked in either direction
   const { data: hiddenData } = await supabase.rpc("hidden_user_ids");
-  const hidden = (hiddenData ?? []) as string[];
+  const blocked = (hiddenData ?? []) as string[];
+
+  // Also leave out seekers where a request was declined (either way), and, if the box is ticked,
+  // seekers this owner is already connected with. A new listing is a fresh start, so they show again.
+  const hideConnected = sp.hideConnected === "1";
+  const { data: relRows } = await supabase
+    .from("connections")
+    .select("requester_id, receiver_id, status")
+    .in("status", ["declined", "accepted"])
+    .or(`requester_id.eq.${user.id},receiver_id.eq.${user.id}`);
+  const leaveOut = (relRows ?? [])
+    .filter((r) => r.status === "declined" || hideConnected)
+    .map((r) => (r.requester_id === user.id ? r.receiver_id : r.requester_id) as string);
+  const hidden = Array.from(new Set([...blocked, ...leaveOut]));
   if (hidden.length > 0) {
     query = query.not("id", "in", `(${hidden.join(",")})`);
   }
@@ -173,7 +186,7 @@ export default async function PeoplePage({
   }
   const total = count ?? people.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const filtered = !!(loc || seekerGender || wantsGender || type);
+  const filtered = !!(loc || seekerGender || wantsGender || type || hideConnected);
   const where = loc ? lookingText(state, area || null) : "";
   const summary = [
     where ? `looking in ${where}` : "",
@@ -192,6 +205,7 @@ export default async function PeoplePage({
     if (seekerGender) params.set("is", seekerGender);
     if (wantsGender) params.set("pref", wantsGender);
     if (type) params.set("type", type);
+    if (hideConnected) params.set("hideConnected", "1");
     const nextSort = overrides.sort ?? sort;
     if (nextSort !== "recent") params.set("sort", nextSort);
     if (overrides.page && overrides.page > 1) params.set("page", String(overrides.page));
@@ -239,6 +253,7 @@ export default async function PeoplePage({
               prefGender={wantsGender}
               type={type}
               sort={sort}
+              hideConnected={hideConnected}
             />
           </div>
           {!loc && nearHref && (

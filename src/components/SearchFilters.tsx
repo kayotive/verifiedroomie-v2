@@ -23,6 +23,7 @@ export default function SearchFilters({
   prefGender,
   type,
   sort,
+  hideConnected = false,
 }: {
   mode: "feed" | "people";
   action: string;
@@ -34,10 +35,12 @@ export default function SearchFilters({
   prefGender: string;
   type: string;
   sort: string;
+  /** Tick box: leave out people (or listings) this person is already connected with. */
+  hideConnected?: boolean;
 }) {
   const [st, setSt] = useState(state);
   const loc = LOCATIONS.find((l) => l.state === st);
-  const active = [state, area, isGender, prefGender, type].filter(Boolean).length;
+  const active = [state, area, isGender, prefGender, type, hideConnected].filter(Boolean).length;
 
   return (
     <form
@@ -145,6 +148,19 @@ export default function SearchFilters({
             </Link>
           )}
         </div>
+
+        <label className="flex items-center gap-2 text-sm font-medium text-slate-700 sm:col-span-2 lg:col-span-12">
+          <input
+            type="checkbox"
+            name="hideConnected"
+            value="1"
+            defaultChecked={hideConnected}
+            className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+          />
+          {mode === "feed"
+            ? "Hide listings I've already connected with"
+            : "Hide people I've already connected with"}
+        </label>
       </div>
     </form>
   );

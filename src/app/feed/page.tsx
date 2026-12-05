@@ -118,6 +118,22 @@ export default async function FeedPage({
   const year = new Date().getFullYear();
   const staleCutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
 
+  // Listings to leave out: ones where a request was declined (either way), and, if the box is
+  // ticked, ones this seeker is already connected with. A new listing is a new row, so it shows again.
+  const hideConnected = sp.hideConnected === "1";
+  const { data: relRows } = await supabase
+    .from("connections")
+    .select("listing_id, status")
+    .in("status", ["declined", "accepted"])
+    .or(`requester_id.eq.${user.id},receiver_id.eq.${user.id}`);
+  const leaveOutIds = Array.from(
+    new Set(
+      (relRows ?? [])
+        .filter((r) => r.status === "declined" || hideConnected)
+        .map((r) => r.listing_id as string)
+    )
+  );
+
   let query = supabase
     .from("listings")
     .select(
@@ -129,6 +145,8 @@ export default async function FeedPage({
     .eq("status", "published")
     .eq("room_available", true)
     .gte("last_confirmed_at", staleCutoff);
+
+  if (leaveOutIds.length > 0) query = query.not("id", "in", `(${leaveOutIds.join(",")})`);
 
   if (loc) query = query.eq("state", loc.state);
   if (loc && area) query = query.eq("area", areaText(loc, area));
@@ -186,7 +204,7 @@ export default async function FeedPage({
 
   const total = count ?? listings.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const filtered = !!(loc || hostGender || acceptsGender || type);
+  const filtered = !!(loc || hostGender || acceptsGender || type || hideConnected);
   const where = loc ? lookingText(state, area || null) : "";
   const summary = [
     where ? `in ${where}` : "",
@@ -204,6 +222,7 @@ export default async function FeedPage({
     if (hostGender) params.set("is", hostGender);
     if (acceptsGender) params.set("pref", acceptsGender);
     if (type) params.set("type", type);
+    if (hideConnected) params.set("hideConnected", "1");
     const nextSort = overrides.sort ?? sort;
     if (nextSort !== "recent") params.set("sort", nextSort);
     if (overrides.page && overrides.page > 1) params.set("page", String(overrides.page));
@@ -262,6 +281,7 @@ export default async function FeedPage({
               prefGender={acceptsGender}
               type={type}
               sort={sort}
+              hideConnected={hideConnected}
             />
             {!loc && me.looking_state && (
   <p className="mt-3 text-sm">
