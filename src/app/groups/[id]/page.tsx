@@ -1,0 +1,391 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { Avatar, Pill, timeAgo } from "@/components/ui";
+import RpcButton from "@/components/RpcButton";
+import {
+  GROUP_STATUS_LABELS,
+  GROUP_TYPE_LABELS,
+  genderWord,
+  groupPlace,
+  naira,
+} from "@/lib/groups";
+import EditGroup from "./EditGroup";
+import GroupReport from "./GroupReport";
+
+const occupationLabels: Record<string, string> = {
+  student: "Student",
+  nysc_corper: "NYSC Corper",
+  professional: "Professional",
+  other: "Other",
+};
+const smokingLabels: Record<string, string> = { non_smoker: "Non-smoker", smoker: "Smoker" };
+
+const REQUEST_DAYS = 7;
+function expiryText(createdAt: string) {
+  const left = new Date(createdAt).getTime() + REQUEST_DAYS * 86400000 - Date.now();
+  if (left <= 0) return "Expiring soon";
+  if (left < 86400000) return "Expires in less than a day";
+  const days = Math.ceil(left / 86400000);
+  return `Expires in ${days} ${days === 1 ? "day" : "days"}`;
+}
+
+type Person = {
+  user_id: string;
+  first_name: string;
+  age: number | null;
+  gender: string | null;
+  occupation: string | null;
+  religion: string | null;
+  smoking: string | null;
+  avatar_url: string | null;
+  bio: string | null;
+};
+type Member = Person & { role: "owner" | "member" };
+type Request = Person & { request_id: string; created_at: string };
+type Detail = {
+  id: string;
+  owner_id: string;
+  state: string;
+  area: string | null;
+  apartment_type: string;
+  total_rent: number;
+  per_person: number;
+  people_needed: number;
+  member_count: number;
+  slots_left: number;
+  gender: string;
+  about: string;
+  status: "open" | "full" | "paused" | "housed" | "closed";
+  admin_hidden: boolean;
+  created_at: string;
+  my_role: "owner" | "member" | null;
+  my_request: "pending" | "accepted" | "rejected" | null;
+  members: Member[];
+  requests: Request[] | null;
+  link: string | null;
+  viewer_is_admin: boolean;
+};
+
+function PersonLine({ p }: { p: Person }) {
+  const bits = [
+    p.gender ? genderWord[p.gender] : null,
+    p.occupation ? occupationLabels[p.occupation] : null,
+    p.smoking ? smokingLabels[p.smoking] : null,
+  ].filter(Boolean);
+  return (
+    <div className="flex min-w-0 items-start gap-3">
+      <Avatar src={p.avatar_url} name={p.first_name} size={48} />
+      <div className="min-w-0">
+        <p className="font-bold text-slate-900">
+          {p.first_name}
+          {p.age ? `, ${p.age}` : ""}
+        </p>
+        {bits.length > 0 && <p className="text-xs text-slate-500">{bits.join(" · ")}</p>}
+        {p.bio && <p className="mt-1 line-clamp-3 text-sm text-slate-600">{p.bio}</p>}
+      </div>
+    </div>
+  );
+}
+
+export default async function GroupPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const { data: me } = await supabase
+    .from("profiles")
+    .select("user_type, connect_points, photo_status")
+    .eq("id", user.id)
+    .single();
+  if (!me?.user_type) redirect("/onboarding");
+
+  const { data } = await supabase.rpc("get_group_detail", { p_group: id });
+  const g = (data ?? null) as Detail | null;
+
+  if (!g) {
+    return (
+      <main className="mx-auto max-w-xl px-5 py-16 text-center sm:px-8">
+        <h1 className="text-2xl font-extrabold text-slate-900">This group is not available</h1>
+        <p className="mt-2 text-slate-600">
+          It may be full, closed, or no longer open to you. There are more groups waiting.
+        </p>
+        <Link
+          href="/groups"
+          className="mt-6 inline-block rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
+        >
+          See all groups
+        </Link>
+      </main>
+    );
+  }
+
+  const isOwner = g.my_role === "owner";
+  const isMember = g.my_role === "member";
+  const inside = isOwner || isMember;
+  const requests = g.requests ?? [];
+  const live = g.status === "open" || g.status === "full" || g.status === "paused";
+  const owner = g.members.find((m) => m.role === "owner");
+  const canAsk = !inside && g.status === "open" && !g.my_request && me.user_type === "seeker";
+
+  return (
+    <main className="mx-auto max-w-3xl px-5 py-8 sm:px-8">
+      <Link href="/groups" className="text-sm font-semibold text-brand-700 hover:text-brand-800">
+        ← All groups
+      </Link>
+
+      {g.viewer_is_admin && (
+        <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-900">
+          Admin view. {g.admin_hidden ? "This group is hidden from members. " : ""}
+          <Link href="/admin/groups" className="font-bold underline">
+            Open the groups admin
+          </Link>
+        </p>
+      )}
+
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <Pill tone={g.status === "open" ? "green" : g.status === "paused" ? "amber" : "slate"}>
+          {GROUP_STATUS_LABELS[g.status] ?? g.status}
+        </Pill>
+        <Pill tone="brand">{GROUP_TYPE_LABELS[g.apartment_type] ?? g.apartment_type}</Pill>
+        <Pill>📍 {groupPlace(g.state, g.area)}</Pill>
+        <Pill>{g.gender === "other" ? "Other" : g.gender === "male" ? "Men only" : "Women only"}</Pill>
+      </div>
+
+      <div className="mt-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-card sm:p-6">
+        <p className="text-3xl font-extrabold text-slate-900">
+          {naira(g.per_person)}
+          <span className="text-base font-semibold text-slate-500"> / year each</span>
+        </p>
+        <p className="mt-1 text-sm text-slate-600">
+          {naira(g.total_rent)} a year, shared by {g.people_needed} people.
+        </p>
+
+        <div className="mt-4">
+          <p className="text-sm font-semibold text-slate-700">
+            {g.member_count} of {g.people_needed} places taken
+            {g.slots_left > 0 && (
+              <span className="font-normal text-slate-500">
+                {" "}
+                · {g.slots_left} {g.slots_left === 1 ? "place" : "places"} left
+              </span>
+            )}
+          </p>
+          <div className="mt-2 flex gap-1.5" aria-hidden="true">
+            {Array.from({ length: g.people_needed }).map((_, i) => (
+              <span
+                key={i}
+                className={`h-2 flex-1 rounded-full ${i < g.member_count ? "bg-brand-600" : "bg-slate-200"}`}
+              />
+            ))}
+          </div>
+        </div>
+
+        <p className="mt-5 whitespace-pre-line text-slate-800">{g.about}</p>
+        <p className="mt-3 text-xs text-slate-500">Started {timeAgo(g.created_at)}</p>
+      </div>
+
+      {/* WhatsApp: only people inside the group (and admins) ever receive the link */}
+      {g.link && (
+        <div className="mt-5 rounded-3xl border border-green-200 bg-green-50 p-5">
+          <p className="font-bold text-green-900">Your group&apos;s WhatsApp chat</p>
+          <p className="mt-1 text-sm text-green-900">
+            Use it to get to know each other and plan together. Only people in this group can see this link.
+          </p>
+          <a
+            href={g.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-block rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-green-700"
+          >
+            Open the WhatsApp group
+          </a>
+        </div>
+      )}
+
+      {/* Someone who is not in the group yet */}
+      {!inside && (
+        <div className="mt-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-card">
+          {g.my_request === "pending" ? (
+            <>
+              <p className="font-bold text-slate-900">Request sent</p>
+              <p className="mt-1 text-sm text-slate-600">
+                The group owner will accept or decline. If nobody answers, the request ends after{" "}
+                {REQUEST_DAYS} days and your Connect Point comes back.
+              </p>
+              <RpcButton
+                fn="cancel_join_request"
+                args={{ p_group: g.id }}
+                tone="soft"
+                confirm="Cancel your request? Your Connect Point will not be returned."
+                className="mt-3 max-w-xs"
+              >
+                Cancel my request
+              </RpcButton>
+            </>
+          ) : canAsk ? (
+            <>
+              <p className="font-bold text-slate-900">Want to join this group?</p>
+              <p className="mt-1 text-sm text-slate-600">
+                Asking to join costs 1 Connect Point. You have {me.connect_points}.
+                {me.photo_status !== "approved" && " Your profile photo must be approved first."}
+              </p>
+              <RpcButton fn="request_join" args={{ p_group: g.id }} className="mt-3 max-w-xs">
+                Ask to join
+              </RpcButton>
+            </>
+          ) : (
+            <p className="text-sm text-slate-600">
+              {g.status === "open"
+                ? "Only people looking for an apartment can join a group."
+                : "This group is not taking new people right now."}
+            </p>
+          )}
+        </div>
+      )}
+
+      <section className="mt-6">
+        <h2 className="text-lg font-bold text-slate-900">
+          People in this group ({g.member_count})
+        </h2>
+        <ul className="mt-3 flex flex-col gap-3">
+          {g.members.map((m) => (
+            <li key={m.user_id} className="rounded-2xl border border-slate-200 bg-white p-4">
+              <div className="flex items-start justify-between gap-3">
+                <PersonLine p={m} />
+                <div className="flex shrink-0 flex-col items-end gap-2">
+                  {m.role === "owner" && <Pill tone="solid">Started it</Pill>}
+                  {isOwner && m.role === "member" && (
+                    <RpcButton
+                      fn="remove_member"
+                      args={{ p_group: g.id, p_user: m.user_id }}
+                      tone="danger"
+                      confirm={`Remove ${m.first_name} from the group? They cannot ask to join again.`}
+                    >
+                      Remove
+                    </RpcButton>
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Waiting requests: only the owner (and admins) ever see this */}
+      {(isOwner || g.viewer_is_admin) && requests.length > 0 && (
+        <section className="mt-6">
+          <h2 className="text-lg font-bold text-slate-900">Waiting to join ({requests.length})</h2>
+          <ul className="mt-3 flex flex-col gap-3">
+            {requests.map((r) => (
+              <li key={r.request_id} className="rounded-2xl border border-brand-200 bg-brand-50/40 p-4">
+                <PersonLine p={r} />
+                <p className="mt-2 text-xs text-slate-500">
+                  Asked {timeAgo(r.created_at)} · {expiryText(r.created_at)}
+                </p>
+                {isOwner && (
+                  <div className="mt-3 flex gap-2">
+                    <RpcButton
+                      fn="respond_join"
+                      args={{ p_request: r.request_id, p_accept: true }}
+                      tone="green"
+                      className="flex-1"
+                    >
+                      Accept
+                    </RpcButton>
+                    <RpcButton
+                      fn="respond_join"
+                      args={{ p_request: r.request_id, p_accept: false }}
+                      tone="soft"
+                      confirm={`Decline ${r.first_name}?`}
+                      className="flex-1"
+                    >
+                      Decline
+                    </RpcButton>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Owner controls */}
+      {isOwner && live && (
+        <section className="mt-8 rounded-3xl border border-slate-200 bg-white p-5 shadow-card">
+          <h2 className="text-lg font-bold text-slate-900">Manage your group</h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {g.status === "paused" ? (
+              <RpcButton fn="set_group_paused" args={{ p_group: g.id, p_paused: false }}>
+                Open my group again
+              </RpcButton>
+            ) : (
+              <RpcButton
+                fn="set_group_paused"
+                args={{ p_group: g.id, p_paused: true }}
+                tone="soft"
+                confirm="Pause your group? It will be hidden until you open it again."
+              >
+                Pause my group
+              </RpcButton>
+            )}
+            <RpcButton
+              fn="close_group"
+              args={{ p_group: g.id, p_status: "housed" }}
+              tone="green"
+              confirm="Mark your group as housed? It will close, and waiting requests get their Connect Points back."
+            >
+              We found a place 🎉
+            </RpcButton>
+            <RpcButton
+              fn="close_group"
+              args={{ p_group: g.id, p_status: "closed" }}
+              tone="danger"
+              confirm="Close your group? It will be removed from the list, and waiting requests get their Connect Points back."
+              className="sm:col-span-2"
+            >
+              Close my group
+            </RpcButton>
+          </div>
+          <EditGroup
+            groupId={g.id}
+            type={g.apartment_type}
+            rent={Number(g.total_rent)}
+            people={g.people_needed}
+            members={g.member_count}
+            about={g.about}
+            link={g.link ?? ""}
+          />
+        </section>
+      )}
+
+      {isOwner && !live && (
+        <p className="mt-8 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
+          This group is {g.status === "housed" ? "housed" : "closed"}. You can start a new group any time.{" "}
+          <Link href="/groups/new" className="font-semibold text-brand-700">
+            Start a new group
+          </Link>
+        </p>
+      )}
+
+      {isMember && (
+        <div className="mt-8 max-w-xs">
+          <RpcButton
+            fn="leave_group"
+            args={{ p_group: g.id }}
+            tone="danger"
+            confirm="Leave this group? You can look for other groups afterwards."
+            redirectTo="/groups"
+          >
+            Leave this group
+          </RpcButton>
+        </div>
+      )}
+
+      {!isOwner && owner && <GroupReport groupId={g.id} ownerId={owner.user_id} />}
+    </main>
+  );
+}

@@ -73,6 +73,78 @@ function build(n: Notification) {
       url: absoluteLink(n.link, "/feed"),
     };
   }
+  if (kind === "group_request_received") {
+    return {
+      subject: "Someone wants to join your group",
+      headline: message,
+      extra: "Log in to see who it is and to accept or decline.",
+      buttonText: "View my group",
+      url: absoluteLink(n.link, "/groups"),
+    };
+  }
+  if (kind === "group_request_accepted") {
+    return {
+      subject: "You have been accepted into a group",
+      headline: message,
+      extra: "Open the group to find the WhatsApp chat and meet the people you will be looking with.",
+      buttonText: "Open the group",
+      url: absoluteLink(n.link, "/groups"),
+    };
+  }
+  if (kind === "group_request_declined") {
+    return {
+      subject: "Update on your group request",
+      headline: message,
+      extra: "Don't be discouraged. There are more groups waiting for you.",
+      buttonText: "See other groups",
+      url: absoluteLink(n.link, "/groups"),
+    };
+  }
+  if (kind === "group_request_reminder") {
+    return {
+      subject: "A group request is waiting for your answer",
+      headline: message,
+      extra: "Requests that are not answered end after 7 days.",
+      buttonText: "Answer the request",
+      url: absoluteLink(n.link, "/groups"),
+    };
+  }
+  if (kind === "group_full") {
+    return {
+      subject: "Your group is complete",
+      headline: message,
+      extra: "Congratulations. Use your WhatsApp group to plan the next steps together.",
+      buttonText: "Open the group",
+      url: absoluteLink(n.link, "/groups"),
+    };
+  }
+  if (kind === "group_member_left") {
+    return {
+      subject: "Someone left your group",
+      headline: message,
+      extra: "Your group has a free place again and is open for new people.",
+      buttonText: "Open the group",
+      url: absoluteLink(n.link, "/groups"),
+    };
+  }
+  if (kind === "group_removed" || kind === "group_closed") {
+    return {
+      subject: kind === "group_removed" ? "You were removed from a group" : "A group was closed",
+      headline: message,
+      extra: "You can look for another group any time.",
+      buttonText: "See groups",
+      url: absoluteLink(n.link, "/groups"),
+    };
+  }
+  if (kind === "group_paused" || kind === "group_hidden") {
+    return {
+      subject: kind === "group_paused" ? "Your group was paused" : "Your group was hidden",
+      headline: message,
+      extra: kind === "group_paused" ? "Open it again whenever you are ready." : "",
+      buttonText: "Open my group",
+      url: absoluteLink(n.link, "/groups"),
+    };
+  }
   if (kind === "id_verified") {
     return {
       subject: "Your ID has been verified",

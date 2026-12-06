@@ -23,6 +23,16 @@ const icons: Record<string, string> = {
   id_verified: "✅",
   id_rejected: "⚠️",
   photo_flagged: "📷",
+  group_request_received: "👥",
+  group_request_accepted: "🎉",
+  group_request_declined: "🚫",
+  group_request_reminder: "⏰",
+  group_full: "🏡",
+  group_member_left: "👋",
+  group_removed: "⚠️",
+  group_closed: "🔒",
+  group_paused: "⏸️",
+  group_hidden: "⚠️",
 };
 
 export default function NotificationList({ items }: { items: NotificationItem[] }) {

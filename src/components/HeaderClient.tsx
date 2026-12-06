@@ -88,6 +88,7 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
   } else if (!limited) {
     links = [
       { href: "/feed", label: "Listings" },
+      { href: "/groups", label: "Groups" },
       { href: "/saved", label: "Saved" },
       { href: "/requests", label: "Requests", badge: viewer.pendingRequests },
       { href: "/safety", label: "Safety tips" },
@@ -270,6 +271,9 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
                         </Link>
                         <Link href="/admin/photos" onClick={close} className={itemClass}>
                           Admin: photos
+                        </Link>
+                        <Link href="/admin/groups" onClick={close} className={itemClass}>
+                          Admin: groups
                         </Link>
                       </>
                     )}
