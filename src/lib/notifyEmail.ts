@@ -118,6 +118,15 @@ function build(n: Notification) {
       url: absoluteLink(n.link, "/groups"),
     };
   }
+  if (kind === "group_full_reminder") {
+    return {
+      subject: "Is your group still looking?",
+      headline: message,
+      extra: "Marking your group as housed or closing it takes one tap.",
+      buttonText: "Open my group",
+      url: absoluteLink(n.link, "/groups"),
+    };
+  }
   if (kind === "group_member_left") {
     return {
       subject: "Someone left your group",

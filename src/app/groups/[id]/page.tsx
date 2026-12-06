@@ -88,8 +88,15 @@ function PersonLine({ p }: { p: Person }) {
   );
 }
 
-export default async function GroupPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function GroupPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
   const { id } = await params;
+  const sp = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -123,6 +130,18 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
     );
   }
 
+  // Where "Back" and the X lead. Only admins who came from the admin screens get this.
+  const tab = ["live", "full", "ended"].includes(sp.tab ?? "") ? (sp.tab as string) : "live";
+  const backHref = !g.viewer_is_admin
+    ? null
+    : sp.from === "admin"
+      ? `/admin/groups?tab=${tab}`
+      : sp.from === "reports"
+        ? "/admin/reports"
+        : null;
+  const backText = sp.from === "reports" ? "← Back to the report" : "← Back to groups admin";
+  const ended = g.status === "closed" || g.status === "housed";
+
   const isOwner = g.my_role === "owner";
   const isMember = g.my_role === "member";
   const inside = isOwner || isMember;
@@ -133,15 +152,30 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
 
   return (
     <main className="mx-auto max-w-3xl px-5 py-8 sm:px-8">
-      <Link href="/groups" className="text-sm font-semibold text-brand-700 hover:text-brand-800">
-        ← All groups
-      </Link>
+      <div className="flex items-center justify-between gap-3">
+        <Link
+          href={backHref ?? "/groups"}
+          className="text-sm font-semibold text-brand-700 hover:text-brand-800"
+        >
+          {backHref ? backText : "← All groups"}
+        </Link>
+        {backHref && (
+          <Link
+            href={backHref}
+            aria-label="Close and go back"
+            className="rounded-full p-2 text-xl leading-none text-slate-500 hover:bg-slate-100"
+          >
+            ✕
+          </Link>
+        )}
+      </div>
 
       {g.viewer_is_admin && (
         <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-900">
           Admin view. {g.admin_hidden ? "This group is hidden from members. " : ""}
-          <Link href="/admin/groups" className="font-bold underline">
-            Open the groups admin
+          {ended ? "This group has ended. " : ""}
+          <Link href={backHref ?? "/admin/groups"} className="font-bold underline">
+            {backHref ? "Back to where you came from" : "Open the groups admin"}
           </Link>
         </p>
       )}
@@ -191,9 +225,13 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
       {/* WhatsApp: only people inside the group (and admins) ever receive the link */}
       {g.link && (
         <div className="mt-5 rounded-3xl border border-green-200 bg-green-50 p-5">
-          <p className="font-bold text-green-900">Your group&apos;s WhatsApp chat</p>
+          <p className="font-bold text-green-900">
+            {inside ? "Your group's WhatsApp chat" : "The group's WhatsApp chat"}
+          </p>
           <p className="mt-1 text-sm text-green-900">
-            Use it to get to know each other and plan together. Only people in this group can see this link.
+            {inside
+              ? "Use it to get to know each other and plan together. Only people in this group can see this link."
+              : "Only people in this group and admins can see this link."}
           </p>
           <a
             href={g.link}
@@ -207,7 +245,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
       )}
 
       {/* Someone who is not in the group yet */}
-      {!inside && (
+      {!inside && !g.viewer_is_admin && (
         <div className="mt-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-card">
           {g.my_request === "pending" ? (
             <>
@@ -251,6 +289,13 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
         <h2 className="text-lg font-bold text-slate-900">
           People in this group ({g.member_count})
         </h2>
+        {g.members.length === 0 && (
+          <p className="mt-3 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
+            {ended
+              ? "This group has ended, so its members were released and are no longer listed."
+              : "Nobody has joined yet."}
+          </p>
+        )}
         <ul className="mt-3 flex flex-col gap-3">
           {g.members.map((m) => (
             <li key={m.user_id} className="rounded-2xl border border-slate-200 bg-white p-4">

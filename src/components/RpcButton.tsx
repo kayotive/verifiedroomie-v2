@@ -20,6 +20,7 @@ export default function RpcButton({
   tone = "primary",
   redirectTo,
   onDone,
+  successText,
   className = "",
 }: {
   fn: string;
@@ -31,22 +32,27 @@ export default function RpcButton({
   redirectTo?: string;
   /** Runs after the database call worked (for example, to reload a pop-up). */
   onDone?: () => void;
+  /** A short green line shown after it worked. */
+  successText?: string;
   className?: string;
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
 
   async function run() {
     if (confirm && !window.confirm(confirm)) return;
     setLoading(true);
     setError("");
+    setDone(false);
     const { error } = await createClient().rpc(fn, args);
     setLoading(false);
     if (error) {
       setError(error.message);
       return;
     }
+    setDone(true);
     if (redirectTo) router.push(redirectTo);
     router.refresh();
     onDone?.();
@@ -62,6 +68,9 @@ export default function RpcButton({
       >
         {loading ? "Please wait..." : children}
       </button>
+      {done && successText && (
+        <p className="mt-2 rounded-lg bg-green-50 p-2.5 text-sm font-medium text-green-800">{successText}</p>
+      )}
       {error && (
         <p role="alert" className="mt-2 rounded-lg bg-red-50 p-2.5 text-sm text-red-700">
           {error}

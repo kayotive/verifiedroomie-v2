@@ -209,7 +209,7 @@ export default function ReportedGroup({ groupId }: { groupId: string }) {
                 {ended && <p className="text-slate-500">This group has ended.</p>}
 
                 <Link
-                  href={`/groups/${d.id}`}
+                  href={`/groups/${d.id}?from=reports`}
                   className="text-center text-xs font-semibold text-slate-500 hover:text-slate-700"
                 >
                   Open the full group page

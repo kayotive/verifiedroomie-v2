@@ -28,6 +28,7 @@ const icons: Record<string, string> = {
   group_request_declined: "🚫",
   group_request_reminder: "⏰",
   group_full: "🏡",
+  group_full_reminder: "⏰",
   group_member_left: "👋",
   group_removed: "⚠️",
   group_closed: "🔒",
