@@ -125,10 +125,16 @@ export default function OnboardingPage() {
       <div className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold text-gray-900">What best describes you?</h2>
         <button type="button" onClick={() => setStatus("owner")} className={optionClass(status === "owner")}>
-          🏠 I Have an Apartment
+          <span className="block">🏠 I have an apartment</span>
+          <span className="mt-1 block text-sm font-normal text-gray-600">
+            I am looking for a roommate to share it with me.
+          </span>
         </button>
         <button type="button" onClick={() => setStatus("seeker")} className={optionClass(status === "seeker")}>
-          🔍 I&apos;m Looking for an Apartment / Roommate
+          <span className="block">🔍 I need an apartment</span>
+          <span className="mt-1 block text-sm font-normal text-gray-600">
+            I don&apos;t have one yet. I am looking for a roommate who already has an apartment.
+          </span>
         </button>
       </div>
 
