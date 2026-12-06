@@ -45,11 +45,12 @@ export async function POST() {
         month: "long",
         year: "numeric",
       });
-      const greeting = fullName ? `Dear ${esc(fullName)},` : "Hello,";
+      const firstName = fullName.split(" ")[0];
+      const greeting = firstName ? `Hi ${esc(firstName)},` : "Hi,";
       const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;font-size:15px;line-height:1.6;color:#0f172a">
 <h2 style="margin:0 0 12px">Your account has been deleted</h2>
 <p>${greeting}</p>
-<p>This is to confirm that your VerifiedRoomie account was <strong>permanently deleted on ${esc(when)}</strong>, as you requested.</p>
+<p>This is to inform you that you have deleted your VerifiedRoomie account. Every piece of information and record concerning your profile and listings has been deleted from our system, effective immediately (${esc(when)}).</p>
 <p><strong>What has been removed</strong></p>
 <ul style="padding-left:20px;margin:0 0 12px">
 <li>Your profile and contact details</li>
@@ -60,10 +61,9 @@ export async function POST() {
 </ul>
 <p>A few copies, such as email delivery logs kept by our email provider and system backups, are cleared automatically after a short time.</p>
 <p><strong>If you did not ask for this</strong>, please contact us straight away at <a href="mailto:${SUPPORT}" style="color:#1f6bf0">${SUPPORT}</a> so we can look into it.</p>
-<p>You are always welcome back. You can create a new account at any time.</p>
+<p>Should you wish to use our platform again, you are welcome to register again.</p>
 <p><a href="${esc(SITE_URL)}/register" style="display:inline-block;background:#1f6bf0;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:10px">Create a new account</a></p>
-<p>Thank you for being part of VerifiedRoomie. We wish you all the best.</p>
-<p style="margin-top:20px">Warm regards,<br>The VerifiedRoomie Team</p>
+<p style="margin-top:20px">Thanks,<br>The VerifiedRoomie Team</p>
 </div>`;
 
       const res = await fetch("https://api.resend.com/emails", {

@@ -114,6 +114,7 @@ export default function RegisterPage() {
         emailRedirectTo: `${window.location.origin}/auth/confirm`,
         data: {
           full_name: form.fullName.trim().replace(/\s+/g, " "),
+          first_name: form.fullName.trim().split(/\s+/)[0],
           phone: phoneCheck.phone,
           date_of_birth: form.dateOfBirth,
           gender: form.gender,
