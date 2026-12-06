@@ -43,4 +43,16 @@ export function groupPlace(state: string | null | undefined, area: string | null
   return stateLabel(loc);
 }
 
+/** Groups have no typed name. This is their name everywhere: "Yaba, Lagos · 2 Bedroom · Women's group of 3" */
+export function groupLabel(g: {
+  state: string;
+  area: string | null;
+  apartment_type: string;
+  gender: string;
+  people_needed: number;
+}) {
+  const who = g.gender === "female" ? "Women's" : g.gender === "male" ? "Men's" : "Mixed";
+  return `${groupPlace(g.state, g.area)} · ${GROUP_TYPE_LABELS[g.apartment_type] ?? g.apartment_type} · ${who} group of ${g.people_needed}`;
+}
+
 export const genderWord: Record<string, string> = { male: "Male", female: "Female", other: "Other" };

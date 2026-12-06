@@ -231,6 +231,12 @@ export default async function DashboardPage() {
               title="Admin: photos"
               body="Review profile photos and flag the ones that break the rules."
             />
+            <Tile
+              href="/admin/groups"
+              icon={UsersIcon}
+              title="Admin: groups"
+              body="See every group. Hide one or close it for good."
+            />
           </>
         )}
       </section>

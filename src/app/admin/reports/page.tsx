@@ -2,6 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ReportActions, ReinstateButton } from "./ReportActions";
+import ReportedGroup from "./ReportedGroup";
+
+// Reports about a group start with "[Group <id>]"
+const GROUP_TAG = /^\[Group ([0-9a-fA-F-]{36})\]\s*/;
 
 const typeLabels: Record<string, string> = {
   fake_listing: "Fake listing",
@@ -100,9 +104,18 @@ export default async function AdminReportsPage() {
                           · by {r.reporter?.full_name || "User"}
                         </span>
                       </p>
-                      {r.details && (
-                        <p className="mt-1 whitespace-pre-line text-sm text-gray-700">{r.details}</p>
-                      )}
+                      {(() => {
+                        const m = r.details ? GROUP_TAG.exec(r.details) : null;
+                        const text = m ? r.details!.slice(m[0].length) : r.details;
+                        return (
+                          <>
+                            {m && <ReportedGroup groupId={m[1]} />}
+                            {text && (
+                              <p className="mt-1 whitespace-pre-line text-sm text-gray-700">{text}</p>
+                            )}
+                          </>
+                        );
+                      })()}
                       {r.listing_id && (
                         <Link
                           href={`/listings/${r.listing_id}`}

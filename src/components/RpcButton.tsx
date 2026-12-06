@@ -19,6 +19,7 @@ export default function RpcButton({
   confirm,
   tone = "primary",
   redirectTo,
+  onDone,
   className = "",
 }: {
   fn: string;
@@ -28,6 +29,8 @@ export default function RpcButton({
   confirm?: string;
   tone?: keyof typeof tones;
   redirectTo?: string;
+  /** Runs after the database call worked (for example, to reload a pop-up). */
+  onDone?: () => void;
   className?: string;
 }) {
   const router = useRouter();
@@ -46,6 +49,7 @@ export default function RpcButton({
     }
     if (redirectTo) router.push(redirectTo);
     router.refresh();
+    onDone?.();
   }
 
   return (
