@@ -215,6 +215,13 @@ export default async function FeedPage({
     .filter(Boolean)
     .join(" · ");
 
+  // Seeker reminder: where they said they want a roomie who already has an apartment
+  const seekerPlace = me.looking_state
+    ? me.looking_area || /^(anywhere|all|any)\b/i.test(lookingText(me.looking_state, null))
+      ? lookingText(me.looking_state, me.looking_area)
+      : `anywhere in ${lookingText(me.looking_state, null)}`
+    : "";
+
   function hrefWith(overrides: { page?: number; sort?: string }) {
     const params = new URLSearchParams();
     if (state) params.set("state", state);
@@ -270,6 +277,17 @@ export default async function FeedPage({
               )}
             </div>
           </div>
+
+          {seekerPlace && (
+            <div className="vr-rise mt-5 flex items-start gap-3 rounded-xl bg-brand-600 px-4 py-3 text-sm font-medium leading-snug text-white shadow-sm sm:items-center sm:text-[15px]">
+              <span aria-hidden="true" className="shrink-0 text-base leading-snug">📍</span>
+              <p>
+                You are looking for a roomie who already has an apartment in{" "}
+                <strong className="font-extrabold">{seekerPlace}</strong>. You can change this anytime from
+                your profile.
+              </p>
+            </div>
+          )}
 
           <div className="mt-6">
             <SearchFilters

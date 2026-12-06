@@ -104,6 +104,12 @@ export default async function PeoplePage({
       }${seekerGender ? `&is=${seekerGender}` : ""}${wantsGender ? `&pref=${wantsGender}` : ""}${type ? `&type=${type}` : ""}`
     : null;
   const nearLabel = myLoc ? lookingText(myLoc.state, myArea) : "";
+  // Owner reminder: where their apartment is (this cannot be changed)
+  const ownPlace = myLoc
+    ? myArea
+      ? `${myArea}, ${myLoc.display ?? myLoc.state}`
+      : (myLoc.display ?? myLoc.state)
+    : "";
 
   let query = supabase
     .from("profiles")
@@ -242,6 +248,16 @@ export default async function PeoplePage({
               )}
             </div>
           </div>
+
+          {ownPlace && (
+            <div className="vr-rise mt-5 flex items-start gap-3 rounded-xl bg-brand-600 px-4 py-3 text-sm font-medium leading-snug text-white shadow-sm sm:items-center sm:text-[15px]">
+              <span aria-hidden="true" className="shrink-0 text-base leading-snug">📍</span>
+              <p>
+                You are an apartment owner looking for a roomie to join you. Your apartment location is{" "}
+                <strong className="font-extrabold">{ownPlace}</strong>. It cannot be changed on your profile.
+              </p>
+            </div>
+          )}
 
           <div className="mt-6">
             <SearchFilters
