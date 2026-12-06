@@ -118,6 +118,15 @@ function build(n: Notification) {
       url: absoluteLink(n.link, "/groups"),
     };
   }
+  if (kind === "group_housed") {
+    return {
+      subject: "Congratulations, your group found a place",
+      headline: message,
+      extra: "From everyone at VerifiedRoomie: we wish you all the best in your new home.",
+      buttonText: "See my past group",
+      url: absoluteLink(n.link, "/groups"),
+    };
+  }
   if (kind === "group_full_reminder") {
     return {
       subject: "Is your group still looking?",

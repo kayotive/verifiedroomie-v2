@@ -47,6 +47,7 @@ const occupationLabels: Record<string, string> = {
 export default function ReportedGroup({ groupId }: { groupId: string }) {
   const [open, setOpen] = useState(false);
   const [d, setD] = useState<Detail | null>(null);
+  const [past, setPast] = useState<Person[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -57,7 +58,12 @@ export default function ReportedGroup({ groupId }: { groupId: string }) {
     setLoading(false);
     if (error) return setError(error.message);
     if (!data) return setError("This group could not be found. It may have been deleted.");
-    setD(data as Detail);
+    const detail = data as Detail;
+    setD(detail);
+    if (detail.status === "closed" || detail.status === "housed") {
+      const { data: hist } = await createClient().rpc("admin_group_history", { p_group: groupId });
+      setPast(Array.isArray(hist) ? (hist as Person[]) : []);
+    }
   }, [groupId]);
 
   useEffect(() => {
@@ -135,9 +141,11 @@ export default function ReportedGroup({ groupId }: { groupId: string }) {
                 </p>
 
                 <div>
-                  <p className="font-semibold text-slate-900">People in the group</p>
+                  <p className="font-semibold text-slate-900">
+                    {ended ? "People who were in the group when it ended" : "People in the group"}
+                  </p>
                   <ul className="mt-2 flex flex-col gap-2">
-                    {d.members.map((m) => {
+                    {(d.members.length > 0 ? d.members : past).map((m) => {
                       const bits = [
                         m.gender ? genderWord[m.gender] : null,
                         m.occupation ? occupationLabels[m.occupation] : null,

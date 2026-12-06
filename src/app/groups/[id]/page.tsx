@@ -141,6 +141,20 @@ export default async function GroupPage({
         : null;
   const backText = sp.from === "reports" ? "← Back to the report" : "← Back to groups admin";
   const ended = g.status === "closed" || g.status === "housed";
+  type Past = {
+    user_id: string;
+    role: "owner" | "member";
+    full_name: string;
+    age: number | null;
+    gender: string | null;
+    occupation: string | null;
+    avatar_url: string | null;
+  };
+  let pastPeople: Past[] = [];
+  if (g.viewer_is_admin && ended) {
+    const { data: hist } = await supabase.rpc("admin_group_history", { p_group: g.id });
+    pastPeople = (Array.isArray(hist) ? hist : []) as Past[];
+  }
 
   const isOwner = g.my_role === "owner";
   const isMember = g.my_role === "member";
@@ -287,14 +301,46 @@ export default async function GroupPage({
 
       <section className="mt-6">
         <h2 className="text-lg font-bold text-slate-900">
-          People in this group ({g.member_count})
+          {ended && g.viewer_is_admin
+            ? `People who were in this group (${pastPeople.length})`
+            : `People in this group (${g.member_count})`}
         </h2>
-        {g.members.length === 0 && (
+        {g.members.length === 0 && pastPeople.length === 0 && (
           <p className="mt-3 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
             {ended
               ? "This group has ended, so its members were released and are no longer listed."
               : "Nobody has joined yet."}
           </p>
+        )}
+        {g.members.length === 0 && pastPeople.length > 0 && (
+          <div className="mt-3">
+            <p className="rounded-2xl bg-amber-50 p-3 text-sm font-medium text-amber-900">
+              Record for admins: these people were in the group when it ended.
+            </p>
+            <ul className="mt-3 flex flex-col gap-3">
+              {pastPeople.map((p) => (
+                <li key={p.user_id} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+                  <Avatar src={p.avatar_url} name={p.full_name} size={48} />
+                  <div className="min-w-0">
+                    <p className="font-bold text-slate-900">
+                      {p.full_name}
+                      {p.age ? `, ${p.age}` : ""}
+                      {p.role === "owner" && (
+                        <span className="ml-2 rounded-full bg-brand-600 px-2 py-0.5 text-xs font-bold text-white">
+                          Started it
+                        </span>
+                      )}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {[p.gender ? genderWord[p.gender] : null, p.occupation ? occupationLabels[p.occupation] : null]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
         <ul className="mt-3 flex flex-col gap-3">
           {g.members.map((m) => (

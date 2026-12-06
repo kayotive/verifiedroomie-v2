@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import GroupFilters from "@/components/GroupFilters";
 import { Avatar, EmptyState, Pill, SortTabs, isNew, timeAgo } from "@/components/ui";
 import { UsersIcon } from "@/components/icons";
+import PastGroupCard, { type PastGroup } from "@/components/PastGroupCard";
 import {
   GROUP_LOCATIONS,
   GROUP_TYPE_LABELS,
@@ -58,6 +59,8 @@ export default async function GroupsPage({
   if (me.user_type === "owner") redirect("/dashboard");
 
   const { data: myGroupId } = await supabase.rpc("my_group_id");
+  const { data: pastData } = await supabase.rpc("my_past_groups");
+  const pastGroups = (Array.isArray(pastData) ? pastData : []) as PastGroup[];
 
   const loc = GROUP_LOCATIONS.find((l) => l.state === sp.state);
   const state = loc ? loc.state : "";
@@ -151,6 +154,14 @@ export default async function GroupsPage({
           </div>
         </div>
       </section>
+
+      {pastGroups.length > 0 && (
+        <section className="mx-auto flex max-w-7xl flex-col gap-4 px-5 pt-8 sm:px-8">
+          {pastGroups.map((p) => (
+            <PastGroupCard key={p.id} g={p} />
+          ))}
+        </section>
+      )}
 
       <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
         {myGroupId ? (
