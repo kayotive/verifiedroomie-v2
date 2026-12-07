@@ -6,47 +6,12 @@ import { createClient } from "@/lib/supabase/client";
 import { compressImage } from "@/lib/compressImage";
 import { GROUP_LOCATIONS, GROUP_TYPE_LABELS } from "@/lib/groups";
 import { OTHER_AREA, stateLabel } from "@/lib/locations";
+import { slotsFor } from "@/lib/vacant";
 
 const field =
   "w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100 disabled:bg-slate-50 disabled:text-slate-400";
 const label = "mb-1.5 block text-sm font-semibold text-slate-800";
 const MAX_PHOTO = 10 * 1024 * 1024;
-
-type Slot = { key: string; label: string; required: boolean };
-
-// The photo boxes change with the apartment type. A living room, a bedroom, a bathroom and a kitchen
-// are always asked for (a self-contained room has no living room). The extra rooms are optional.
-function slotsFor(type: string): Slot[] {
-  if (!type) return [];
-  const bed = (n: number, req: boolean): Slot => ({ key: `bedroom_${n}`, label: `Bedroom ${n}`, required: req });
-  const bath = (n: number, req: boolean): Slot => ({ key: `bathroom_${n}`, label: `Bathroom or toilet ${n}`, required: req });
-  const living: Slot = { key: "living_room", label: "Living room", required: true };
-  const kitchen: Slot = { key: "kitchen", label: "Kitchen", required: true };
-  const compound: Slot = { key: "compound", label: "Compound or outside", required: false };
-
-  if (type === "self_contained") {
-    return [
-      { key: "bedroom_1", label: "The room", required: true },
-      { key: "bathroom_1", label: "Bathroom or toilet", required: true },
-      kitchen,
-      { key: "living_room", label: "Sitting area (if there is one)", required: false },
-      compound,
-    ];
-  }
-  if (type === "1_bedroom") return [living, bed(1, true), bath(1, true), kitchen, compound];
-  if (type === "2_bedroom") return [living, bed(1, true), bed(2, false), bath(1, true), bath(2, false), kitchen, compound];
-  return [
-    living,
-    bed(1, true),
-    bed(2, false),
-    bed(3, false),
-    bath(1, true),
-    bath(2, false),
-    bath(3, false),
-    kitchen,
-    compound,
-  ];
-}
 
 export default function NewApartmentForm() {
   const router = useRouter();

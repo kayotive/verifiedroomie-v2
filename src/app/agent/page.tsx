@@ -111,6 +111,12 @@ export default async function AgentPage({
               it is approved.
             </p>
           )}
+          {sp.edited === "pending" && (
+            <p className="mt-5 rounded-xl bg-green-50 p-3 text-sm font-medium text-green-900">
+              Your changes are saved. Our team checks the apartment again, and it goes back live as soon as it is
+              approved.
+            </p>
+          )}
           {sp.posted === "published" && (
             <p className="mt-5 rounded-xl bg-green-50 p-3 text-sm font-medium text-green-900">
               Your apartment is live. Groups that are complete can see it now.
@@ -190,7 +196,7 @@ export default async function AgentPage({
                     </p>
                     {a.status === "rejected" && a.admin_note && (
                       <p className="mt-2 rounded-lg bg-amber-50 p-2.5 text-sm text-amber-900">
-                        Reason: {a.admin_note}. You can delete this one and post it again with changes.
+                        Reason: {a.admin_note}. Please fix it and send it again, or delete it.
                       </p>
                     )}
                     {a.status === "pending" && (
@@ -227,6 +233,14 @@ export default async function AgentPage({
                             </RpcButton>
                           )}
                         </>
+                      )}
+                      {a.status !== "rented" && (
+                        <Link
+                          href={`/agent/${a.id}/edit`}
+                          className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                          Edit
+                        </Link>
                       )}
                       <RpcButton
                         fn="delete_vacant"

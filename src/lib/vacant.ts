@@ -30,3 +30,39 @@ export function photoLabel(category: string | null | undefined) {
   const text = category.replace(/_/g, " ").replace(/\b(\w+) (\d)$/, "$1 $2");
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+export type Slot = { key: string; label: string; required: boolean };
+
+// The photo boxes change with the apartment type. A living room, a bedroom, a bathroom and a kitchen
+// are always asked for (a self-contained room has no living room). The extra rooms are optional.
+export function slotsFor(type: string): Slot[] {
+  if (!type) return [];
+  const bed = (n: number, req: boolean): Slot => ({ key: `bedroom_${n}`, label: `Bedroom ${n}`, required: req });
+  const bath = (n: number, req: boolean): Slot => ({ key: `bathroom_${n}`, label: `Bathroom or toilet ${n}`, required: req });
+  const living: Slot = { key: "living_room", label: "Living room", required: true };
+  const kitchen: Slot = { key: "kitchen", label: "Kitchen", required: true };
+  const compound: Slot = { key: "compound", label: "Compound or outside", required: false };
+
+  if (type === "self_contained") {
+    return [
+      { key: "bedroom_1", label: "The room", required: true },
+      { key: "bathroom_1", label: "Bathroom or toilet", required: true },
+      kitchen,
+      { key: "living_room", label: "Sitting area (if there is one)", required: false },
+      compound,
+    ];
+  }
+  if (type === "1_bedroom") return [living, bed(1, true), bath(1, true), kitchen, compound];
+  if (type === "2_bedroom") return [living, bed(1, true), bed(2, false), bath(1, true), bath(2, false), kitchen, compound];
+  return [
+    living,
+    bed(1, true),
+    bed(2, false),
+    bed(3, false),
+    bath(1, true),
+    bath(2, false),
+    bath(3, false),
+    kitchen,
+    compound,
+  ];
+}
