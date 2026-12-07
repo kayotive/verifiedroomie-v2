@@ -42,6 +42,31 @@ export default async function NewGroupPage() {
         in. Starting a group is free.
       </p>
 
+      {!blocked && (
+        <div className="mt-6 rounded-2xl border border-green-200 bg-green-50 p-4 sm:p-5">
+          <p className="font-bold text-green-900">Before you start: make your WhatsApp group (one minute)</p>
+          <p className="mt-1 text-sm text-green-900">
+            When you accept people, they join one WhatsApp group where you all talk. So create it first and copy its
+            link. You will paste the link at the bottom of this page.
+          </p>
+          <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-green-900">
+            <li>
+              Open WhatsApp and tap <b>New group</b>. WhatsApp needs one other person to make a group, so pick a friend
+              (you can remove them later). Name it, for example, &quot;Yaba roommates&quot;.
+            </li>
+            <li>
+              Open the group, tap its name at the top, then tap <b>Invite to group via link</b> and tap{" "}
+              <b>Copy link</b>.
+            </li>
+            <li>Come back to this page and paste the link in the last box. It starts with https://chat.whatsapp.com/</li>
+          </ol>
+          <p className="mt-3 text-xs text-green-800">
+            Why a group and not your phone number? Your number stays private, everyone you accept lands in the same
+            chat, and you can remove anyone from it.
+          </p>
+        </div>
+      )}
+
       {blocked ? (
         <p className="mt-6 rounded-2xl bg-amber-50 p-4 text-sm font-medium text-amber-900">{blocked}</p>
       ) : (

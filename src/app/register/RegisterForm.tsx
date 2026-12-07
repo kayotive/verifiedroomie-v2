@@ -117,11 +117,11 @@ export default function RegisterForm({ agent }: { agent: boolean }) {
           first_name: form.fullName.trim().split(/\s+/)[0],
           phone: phoneCheck.phone,
           date_of_birth: form.dateOfBirth,
+          gender: form.gender,
+          occupation: form.occupation,
           ...(agent
             ? { signup_role: "agent" }
             : {
-                gender: form.gender,
-                occupation: form.occupation,
                 religion: form.religion,
                 smoking: form.smoking,
                 roomie_gender_preference: form.roomiePreference,
@@ -212,8 +212,6 @@ export default function RegisterForm({ agent }: { agent: boolean }) {
           <input name="dateOfBirth" type="date" required value={form.dateOfBirth} onChange={update} className={inputClass} />
         </div>
 
-        {!agent && (
-          <>
         <div>
           <label className={labelClass}>Gender</label>
           <select name="gender" required value={form.gender} onChange={update} className={inputClass}>
@@ -224,6 +222,8 @@ export default function RegisterForm({ agent }: { agent: boolean }) {
           </select>
         </div>
 
+        {!agent && (
+          <>
         <div>
           <label className={labelClass}>Roomie gender preference</label>
           <select name="roomiePreference" required value={form.roomiePreference} onChange={update} className={inputClass}>
@@ -237,6 +237,9 @@ export default function RegisterForm({ agent }: { agent: boolean }) {
           </p>
         </div>
 
+          </>
+        )}
+
         <div>
           <label className={labelClass}>Occupation</label>
           <select name="occupation" required value={form.occupation} onChange={update} className={inputClass}>
@@ -248,6 +251,8 @@ export default function RegisterForm({ agent }: { agent: boolean }) {
           </select>
         </div>
 
+        {!agent && (
+          <>
         <div>
           <label className={labelClass}>Religion (optional)</label>
           <select name="religion" value={form.religion} onChange={update} className={inputClass}>

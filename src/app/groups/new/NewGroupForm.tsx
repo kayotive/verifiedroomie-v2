@@ -33,6 +33,12 @@ export default function NewGroupForm({
   const rentNum = Number(rent) || 0;
   const share = rentNum > 0 ? Math.round(rentNum / people) : 0;
 
+  // People often paste WhatsApp's whole message ("Join my group: https://chat.whatsapp.com/..."): keep only the link
+  function onLinkChange(value: string) {
+    const m = /https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]+(\?[A-Za-z0-9=&_%.-]*)?/i.exec(value);
+    setLink(m ? m[0] : value);
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -41,7 +47,10 @@ export default function NewGroupForm({
     if (rentNum < 10000) return setError("Please enter the total yearly rent in naira.");
     if (/\d/.test(about)) return setError("Numbers are not allowed in the description. Write them in words instead.");
     if (about.trim().length < 10) return setError("Please write at least 10 characters about your group.");
-    if (!link.trim()) return setError("Please paste your WhatsApp group invite link.");
+    if (!link.trim()) return setError("Please paste your WhatsApp group invite link. See the steps at the top of the page.");
+    if (!/^https:\/\/chat\.whatsapp\.com\//i.test(link.trim())) {
+      return setError("That does not look like a WhatsApp group link. It starts with https://chat.whatsapp.com/ . See the steps at the top of the page.");
+    }
 
     setLoading(true);
     const { data, error } = await createClient().rpc("create_group", {
@@ -188,19 +197,19 @@ export default function NewGroupForm({
 
       <div>
         <label htmlFor="g-link" className={label}>
-          WhatsApp group invite link
+          Paste your WhatsApp group link here
         </label>
         <input
           id="g-link"
           value={link}
-          onChange={(e) => setLink(e.target.value)}
+          onChange={(e) => onLinkChange(e.target.value)}
           placeholder="https://chat.whatsapp.com/..."
           className={field}
           autoComplete="off"
         />
         <p className={help}>
-          Create a WhatsApp group, open its info, tap &quot;Invite via link&quot; and copy the link. Only you and
-          the people you accept can see it.
+          Do not have it yet? Follow the three steps at the top of this page. Only you and the people you accept can
+          see this link.
         </p>
       </div>
 
