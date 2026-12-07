@@ -5,6 +5,8 @@ import GroupFilters from "@/components/GroupFilters";
 import { Avatar, EmptyState, Pill, SortTabs, isNew, timeAgo } from "@/components/ui";
 import { UsersIcon } from "@/components/icons";
 import PastGroupCard, { type PastGroup } from "@/components/PastGroupCard";
+import OpenToInvites from "@/components/OpenToInvites";
+import GroupInvitesForYou, { type GroupInvite } from "@/components/GroupInvitesForYou";
 import {
   GROUP_LOCATIONS,
   GROUP_TYPE_LABELS,
@@ -61,6 +63,13 @@ export default async function GroupsPage({
   const { data: myGroupId } = await supabase.rpc("my_group_id");
   const { data: pastData } = await supabase.rpc("my_past_groups");
   const pastGroups = (Array.isArray(pastData) ? pastData : []) as PastGroup[];
+  let invites: GroupInvite[] = [];
+  let openFlag = false;
+  if (!myGroupId) {
+    const [inv, flag] = await Promise.all([supabase.rpc("my_group_invites"), supabase.rpc("my_open_to_invites")]);
+    invites = (Array.isArray(inv.data) ? inv.data : []) as GroupInvite[];
+    openFlag = Boolean(flag.data);
+  }
 
   const loc = GROUP_LOCATIONS.find((l) => l.state === sp.state);
   const state = loc ? loc.state : "";
@@ -154,6 +163,14 @@ export default async function GroupsPage({
           </div>
         </div>
       </section>
+
+      {!myGroupId && <GroupInvitesForYou invites={invites} />}
+
+      {!myGroupId && (
+        <section className="mx-auto max-w-7xl px-5 pt-8 sm:px-8">
+          <OpenToInvites initial={openFlag} photoOk={photoOk} />
+        </section>
+      )}
 
       {pastGroups.length > 0 && (
         <section className="mx-auto flex max-w-7xl flex-col gap-4 px-5 pt-8 sm:px-8">

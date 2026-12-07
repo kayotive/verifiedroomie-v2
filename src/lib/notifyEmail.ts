@@ -109,6 +109,33 @@ function build(n: Notification) {
       url: absoluteLink(n.link, "/groups"),
     };
   }
+  if (kind === "group_invite_received") {
+    return {
+      subject: "A group invited you to join them",
+      headline: message,
+      extra: "Open it to see who is in the group. Accepting is free. If you do not answer, the invitation ends after 7 days.",
+      buttonText: "See the invitation",
+      url: absoluteLink(n.link, "/groups"),
+    };
+  }
+  if (kind === "group_invite_reminder") {
+    return {
+      subject: "A group is waiting for your answer",
+      headline: message,
+      extra: "Invitations that are not answered end after 7 days.",
+      buttonText: "Answer the invitation",
+      url: absoluteLink(n.link, "/groups"),
+    };
+  }
+  if (kind === "group_invite_accepted" || kind === "group_invite_declined") {
+    return {
+      subject: kind === "group_invite_accepted" ? "Your invitation was accepted" : "Your invitation was declined",
+      headline: message,
+      extra: kind === "group_invite_accepted" ? "Open your group to see your new member." : "There are other people who are open to being invited.",
+      buttonText: "Open my group",
+      url: absoluteLink(n.link, "/groups"),
+    };
+  }
   if (kind === "group_full") {
     return {
       subject: "Your group is complete",

@@ -12,6 +12,7 @@ import {
 } from "@/lib/groups";
 import EditGroup from "./EditGroup";
 import GroupReport from "./GroupReport";
+import InvitePanel from "./InvitePanel";
 
 const occupationLabels: Record<string, string> = {
   student: "Student",
@@ -402,6 +403,10 @@ export default async function GroupPage({
             ))}
           </ul>
         </section>
+      )}
+
+      {isOwner && g.status === "open" && !g.admin_hidden && (
+        <InvitePanel groupId={g.id} points={me.connect_points} />
       )}
 
       {isOwner && g.status === "full" && (
