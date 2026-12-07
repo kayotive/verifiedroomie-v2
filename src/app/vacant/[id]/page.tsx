@@ -6,6 +6,7 @@ import PhotoViewer from "@/components/PhotoViewer";
 import { GROUP_TYPE_LABELS, groupPlace, naira } from "@/lib/groups";
 import { photoLabel, prettyPhone, waLink } from "@/lib/vacant";
 import ContactVacant from "./ContactVacant";
+import ReportAgent from "./ReportAgent";
 
 type Detail = {
   id: string;
@@ -127,6 +128,8 @@ export default async function VacantDetailPage({ params }: { params: Promise<{ i
         not met. Go to the viewing with at least a friend, or with your group, and do not go alone. VerifiedRoomie
         does not collect rent.
       </p>
+
+      <ReportAgent apartmentId={d.id} />
     </main>
   );
 }
