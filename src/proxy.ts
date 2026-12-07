@@ -97,7 +97,9 @@ export async function proxy(request: NextRequest) {
         ? "/dashboard"
         : me?.user_type === "seeker"
           ? "/feed"
-          : "/onboarding";
+          : me?.user_type === "agent"
+            ? "/agent"
+            : "/onboarding";
     const redirect = NextResponse.redirect(url);
     response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
     return redirect;

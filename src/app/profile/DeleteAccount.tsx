@@ -55,6 +55,22 @@ export default function DeleteAccount({ isAdmin }: { isAdmin: boolean }) {
       .eq("user_id", user.id);
     const docPaths = (docs ?? []).map((d) => d.document_path);
 
+    // Agents keep their apartment photos in folders of their own: collect those too
+    const { data: top } = await supabase.storage.from("listing-media").list(user.id, { limit: 100 });
+    for (const entry of top ?? []) {
+      if (entry.id) {
+        mediaPaths.push(`${user.id}/${entry.name}`);
+      } else {
+        const { data: inner } = await supabase.storage
+          .from("listing-media")
+          .list(`${user.id}/${entry.name}`, { limit: 100 });
+        for (const f of inner ?? []) {
+          if (f.id) mediaPaths.push(`${user.id}/${entry.name}/${f.name}`);
+        }
+      }
+    }
+    mediaPaths = Array.from(new Set(mediaPaths));
+
     // 2. Delete the files
     if (mediaPaths.length > 0) {
       const { error } = await supabase.storage.from("listing-media").remove(mediaPaths);

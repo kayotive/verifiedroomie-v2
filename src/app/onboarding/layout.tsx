@@ -20,7 +20,9 @@ export default async function OnboardingLayout({
     .eq("id", user.id)
     .single();
 
-  if (p?.user_type) redirect(p.user_type === "owner" ? "/dashboard" : "/feed");
+  if (p?.user_type) {
+    redirect(p.user_type === "owner" ? "/dashboard" : p.user_type === "agent" ? "/agent" : "/feed");
+  }
 
   return <>{children}</>;
 }

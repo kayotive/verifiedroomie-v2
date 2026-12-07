@@ -43,7 +43,8 @@ export default async function ProfilePage() {
     .eq("id", user.id)
     .single();
 
-  const backHref = p.user_type === "owner" ? "/dashboard" : "/feed";
+  const backHref =
+    p.user_type === "owner" ? "/dashboard" : p.user_type === "agent" ? "/agent" : "/feed";
   const age = p.birth_year ? new Date().getFullYear() - p.birth_year : null;
   const firstName = p.full_name.split(" ")[0] || "You";
 
@@ -94,10 +95,16 @@ export default async function ProfilePage() {
         <p className="mt-3 whitespace-pre-line text-sm text-gray-700">
           {p.bio || "You haven't written anything about yourself yet. Add it below."}
         </p>
-        <p className="mt-3 text-sm font-medium text-gray-800">
-  🏠 {p.user_type === "owner" ? "Accepting" : "Looking for"}: {prefLabels[p.roomie_gender_preference ?? "any"]}
-</p>
-<p className="text-sm font-semibold text-gray-800">{p.user_type === "owner" ? "I already have an apartment" : "With an apartment already"}</p>
+        {p.user_type === "agent" ? (
+          <p className="mt-3 text-sm font-semibold text-gray-800">🔑 Agent: I post vacant apartments</p>
+        ) : (
+          <>
+            <p className="mt-3 text-sm font-medium text-gray-800">
+              🏠 {p.user_type === "owner" ? "Accepting" : "Looking for"}: {prefLabels[p.roomie_gender_preference ?? "any"]}
+            </p>
+            <p className="text-sm font-semibold text-gray-800">{p.user_type === "owner" ? "I already have an apartment" : "With an apartment already"}</p>
+          </>
+        )}
 {p.user_type === "seeker" && p.looking_state && (
   <p className="mt-1 text-sm font-medium text-gray-800">
     📍 Looking in: {lookingText(p.looking_state, p.looking_area)}
@@ -144,7 +151,7 @@ lookingTypes: p.looking_types ?? [],
         }}
       />
 
-      <SwitchRole userType={p.user_type} />
+      {p.user_type !== "agent" && <SwitchRole userType={p.user_type} />}
 
       <section className="mt-8 flex flex-col items-center gap-3 border-t border-gray-200 pt-6">
         <Link href="/reset-password" className="font-semibold text-emerald-700">

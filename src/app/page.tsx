@@ -151,6 +151,8 @@ export default async function HomePage() {
       cta = { href: "/onboarding", label: "Finish setting up your profile" };
     } else if (p.user_type === "owner") {
       cta = { href: "/dashboard", label: "Open your dashboard" };
+    } else if (p.user_type === "agent") {
+      cta = { href: "/agent", label: "Open your apartments" };
     } else {
       cta = { href: "/feed", label: "Browse listings" };
     }

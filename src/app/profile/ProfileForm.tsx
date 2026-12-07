@@ -141,7 +141,7 @@ export default function ProfileForm({ initial }: { initial: Initial }) {
     const { error: profileError } = await supabase
       .from("profiles")
       .update({
-        roomie_gender_preference: form.roomiePreference || "any",
+        roomie_gender_preference: initial.userType === "agent" ? "any" : form.roomiePreference || "any",
         occupation: form.occupation || null,
         religion: form.religion || null,
         smoking: form.smoking || null,
@@ -251,6 +251,7 @@ export default function ProfileForm({ initial }: { initial: Initial }) {
         </select>
       </div>
 
+      {initial.userType !== "agent" && (
       <div>
         <label className={labelClass}>Roomie gender preference</label>
         <select
@@ -264,6 +265,7 @@ export default function ProfileForm({ initial }: { initial: Initial }) {
           <option value="any">No preference</option>
         </select>
       </div>
+      )}
 
       {initial.userType === "seeker" && (
         <>

@@ -118,6 +118,42 @@ function build(n: Notification) {
       url: absoluteLink(n.link, "/groups"),
     };
   }
+  if (kind === "group_apartments_open") {
+    return {
+      subject: "Your group is complete: vacant apartments are open",
+      headline: message,
+      extra: "You can now see vacant apartments posted by verified agents and contact them for 1 Connect Point.",
+      buttonText: "See vacant apartments",
+      url: absoluteLink(n.link, "/vacant"),
+    };
+  }
+  if (kind === "vacant_contact") {
+    return {
+      subject: "A group asked about your apartment",
+      headline: message,
+      extra: "",
+      buttonText: "Open my apartments",
+      url: absoluteLink(n.link, "/agent"),
+    };
+  }
+  if (kind === "vacant_approved" || kind === "vacant_rejected") {
+    return {
+      subject: kind === "vacant_approved" ? "Your vacant apartment is live" : "Your vacant apartment was not approved",
+      headline: message,
+      extra: "",
+      buttonText: "Open my apartments",
+      url: absoluteLink(n.link, "/agent"),
+    };
+  }
+  if (kind === "vacant_pending") {
+    return {
+      subject: "A vacant apartment is waiting for your check",
+      headline: message,
+      extra: "",
+      buttonText: "Check it now",
+      url: absoluteLink(n.link, "/admin/vacant"),
+    };
+  }
   if (kind === "group_housed") {
     return {
       subject: "Congratulations, your group found a place",

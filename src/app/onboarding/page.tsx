@@ -8,7 +8,7 @@ import PhotoPicker from "@/components/PhotoPicker";
 import TypePicker from "@/components/TypePicker";
 import { compressImage } from "@/lib/compressImage";
 
-type Status = "owner" | "seeker";
+type Status = "owner" | "seeker" | "agent";
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -38,7 +38,7 @@ export default function OnboardingPage() {
       return;
     }
     if (!status) {
-      setError("Please choose one of the two options.");
+      setError("Please choose one of the options.");
       return;
     }
     if (status === "seeker" && !lookingState) {
@@ -92,7 +92,7 @@ export default function OnboardingPage() {
       return;
     }
 
-    router.push("/dashboard");
+    router.push(status === "agent" ? "/agent" : "/dashboard");
     router.refresh();
   }
 
@@ -134,6 +134,12 @@ export default function OnboardingPage() {
           <span className="block">🔍 I need an apartment</span>
           <span className="mt-1 block text-sm font-semibold text-gray-900">
             I don&apos;t have one yet. I am looking for a roommate who already has an apartment.
+          </span>
+        </button>
+        <button type="button" onClick={() => setStatus("agent")} className={optionClass(status === "agent")}>
+          <span className="block">🔑 I am an agent</span>
+          <span className="mt-1 block text-sm font-semibold text-gray-900">
+            I am here to post vacant apartments for groups of people looking together.
           </span>
         </button>
       </div>

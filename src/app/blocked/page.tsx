@@ -17,7 +17,8 @@ export default async function BlockedPage() {
     .select("user_type")
     .eq("id", user.id)
     .single();
-  const backHref = me?.user_type === "owner" ? "/dashboard" : "/feed";
+  const backHref =
+    me?.user_type === "owner" ? "/dashboard" : me?.user_type === "agent" ? "/agent" : "/feed";
 
   const { data } = await supabase.rpc("my_blocked_users");
   const blocked = (data ?? []) as Blocked[];

@@ -25,7 +25,8 @@ export default async function VerifyPage() {
     .limit(1)
     .maybeSingle();
 
-  const backHref = profile.user_type === "owner" ? "/dashboard" : "/feed";
+  const backHref =
+    profile.user_type === "owner" ? "/dashboard" : profile.user_type === "agent" ? "/agent" : "/feed";
 
   return (
     <main className="mx-auto max-w-md px-4 py-6">

@@ -66,6 +66,7 @@ export default async function PeoplePage({
     .single();
   if (!me?.user_type) redirect("/onboarding");
   if (me.user_type === "seeker") redirect("/feed");
+  if (me.user_type === "agent") redirect("/agent");
 
   const { count: pending } = await supabase
     .from("connections")

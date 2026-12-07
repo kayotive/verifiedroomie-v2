@@ -85,10 +85,16 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
       { href: "/requests", label: "Requests", badge: viewer.pendingRequests },
       { href: "/safety", label: "Safety tips" },
     ];
+  } else if (!limited && viewer.role === "agent") {
+    links = [
+      { href: "/agent", label: "My apartments" },
+      { href: "/safety", label: "Safety tips" },
+    ];
   } else if (!limited) {
     links = [
       { href: "/feed", label: "Listings" },
       { href: "/groups", label: "Groups" },
+      { href: "/vacant", label: "Vacant" },
       { href: "/saved", label: "Saved" },
       { href: "/requests", label: "Requests", badge: viewer.pendingRequests },
       { href: "/safety", label: "Safety tips" },
@@ -98,7 +104,14 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
   const isActive = (href: string) =>
     !href.includes("#") && (pathname === href || pathname.startsWith(`${href}/`));
 
-  const homeHref = !viewer || limited ? "/" : viewer.role === "owner" ? "/dashboard" : "/feed";
+  const homeHref =
+    !viewer || limited
+      ? "/"
+      : viewer.role === "owner"
+        ? "/dashboard"
+        : viewer.role === "agent"
+          ? "/agent"
+          : "/feed";
 
   const navLinkClass = (href: string) =>
     `inline-flex items-center rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
@@ -239,7 +252,7 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
                       {viewer.name || "Your account"}
                     </p>
                     <p className="text-xs text-slate-500">
-                      {viewer.role === "owner" ? "Apartment owner" : "Looking for a room"}
+                      {viewer.role === "owner" ? "Apartment owner" : viewer.role === "agent" ? "Agent" : "Looking for a room"}
                     </p>
                   </div>
                   <div className="py-1.5">
@@ -274,6 +287,9 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
                         </Link>
                         <Link href="/admin/groups" onClick={close} className={itemClass}>
                           Admin: groups
+                        </Link>
+                        <Link href="/admin/vacant" onClick={close} className={itemClass}>
+                          Admin: vacant apartments
                         </Link>
                       </>
                     )}

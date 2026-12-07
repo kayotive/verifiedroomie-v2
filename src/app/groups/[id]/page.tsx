@@ -404,6 +404,21 @@ export default async function GroupPage({
         </section>
       )}
 
+      {isOwner && g.status === "full" && (
+        <section className="mt-8 rounded-3xl border border-green-200 bg-green-50 p-5">
+          <h2 className="text-lg font-bold text-green-900">Vacant apartments are open for you</h2>
+          <p className="mt-1 text-sm text-green-900">
+            Your group is complete. See apartments posted by verified agents and contact them for 1 Connect Point.
+          </p>
+          <Link
+            href="/vacant"
+            className="mt-3 inline-block rounded-xl bg-green-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-green-700"
+          >
+            See vacant apartments
+          </Link>
+        </section>
+      )}
+
       {/* Owner controls */}
       {isOwner && live && (
         <section className="mt-8 rounded-3xl border border-slate-200 bg-white p-5 shadow-card">

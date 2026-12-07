@@ -112,6 +112,7 @@ export default async function DashboardPage() {
 
   if (!profile?.user_type) redirect("/onboarding");
   if (profile.user_type === "seeker") redirect("/feed");
+  if (profile.user_type === "agent") redirect("/agent");
 
   const { data } = await supabase
     .from("listings")
@@ -236,6 +237,12 @@ export default async function DashboardPage() {
               icon={UsersIcon}
               title="Admin: groups"
               body="See every group. Hide one or close it for good."
+            />
+            <Tile
+              href="/admin/vacant"
+              icon={HomeIcon}
+              title="Admin: vacant apartments"
+              body="Check agents' first apartments before they go live."
             />
           </>
         )}

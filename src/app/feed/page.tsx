@@ -97,6 +97,7 @@ export default async function FeedPage({
     .single();
   if (!me?.user_type) redirect("/onboarding");
   if (me.user_type === "owner") redirect("/dashboard");
+  if (me.user_type === "agent") redirect("/agent");
 
   const { count: pending } = await supabase
     .from("connections")
