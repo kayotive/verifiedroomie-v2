@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { Pill } from "@/components/ui";
+import { Avatar, Pill } from "@/components/ui";
+import PhotoViewer from "@/components/PhotoViewer";
 import { GROUP_TYPE_LABELS, groupPlace, naira } from "@/lib/groups";
-import { prettyPhone, waLink } from "@/lib/vacant";
+import { photoLabel, prettyPhone, waLink } from "@/lib/vacant";
 import ContactVacant from "./ContactVacant";
 
 type Detail = {
@@ -15,6 +16,7 @@ type Detail = {
   description: string;
   available_from: string | null;
   agent_name: string;
+  agent_photo: string | null;
   agent_id_verified: boolean;
   contacted: boolean;
   whatsapp: string | null;
@@ -67,16 +69,14 @@ export default async function VacantDetailPage({ params }: { params: Promise<{ i
         ← Back
       </Link>
 
-      <div className="mt-4 grid gap-2 sm:grid-cols-2">
-        {photos.map((m, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={m.path}
-            src={url(m.path)}
-            alt={m.category ? m.category.replace("_", " ") : "Apartment photo"}
-            className={`w-full rounded-2xl object-cover ${i === 0 ? "h-72 sm:col-span-2" : "h-44"}`}
-          />
-        ))}
+      <div className="mt-4">
+        <PhotoViewer
+          photos={photos.map((m) => ({ url: url(m.path), label: photoLabel(m.category) }))}
+          gridClass="grid gap-2 sm:grid-cols-2"
+          thumbClass="h-44 w-full rounded-2xl object-cover"
+          firstClass="h-72 w-full rounded-2xl object-cover"
+          firstWrapClass="sm:col-span-2"
+        />
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
@@ -91,10 +91,13 @@ export default async function VacantDetailPage({ params }: { params: Promise<{ i
       </p>
       <p className="mt-4 whitespace-pre-line text-slate-700">{d.description}</p>
 
-      <p className="mt-4 text-sm font-medium text-slate-600">
-        Posted by agent {d.agent_name}
-        {d.agent_id_verified ? " · 🪪 ID verified" : ""}
-      </p>
+      <div className="mt-4 flex items-center gap-3">
+        <Avatar src={d.agent_photo} name={d.agent_name} size={48} />
+        <p className="text-sm font-medium text-slate-600">
+          Posted by agent {d.agent_name}
+          {d.agent_id_verified ? " · 🪪 ID verified" : ""}
+        </p>
+      </div>
 
       <div className="mt-6 rounded-3xl border border-slate-200 bg-white p-5 shadow-card">
         {d.contacted && d.whatsapp ? (

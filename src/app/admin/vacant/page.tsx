@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { Pill, timeAgo } from "@/components/ui";
+import { Avatar, Pill, timeAgo } from "@/components/ui";
+import PhotoViewer from "@/components/PhotoViewer";
 import { GROUP_TYPE_LABELS, groupPlace, naira } from "@/lib/groups";
-import { VACANT_STATUS_LABELS, prettyPhone } from "@/lib/vacant";
+import { VACANT_STATUS_LABELS, photoLabel, prettyPhone } from "@/lib/vacant";
 import ReviewVacant from "./ReviewVacant";
 
 type Row = {
   id: string;
   agent_id: string;
   agent_name: string;
+  agent_photo: string | null;
   agent_id_verified: boolean;
   apartment_type: string;
   state: string;
@@ -58,8 +60,8 @@ export default async function AdminVacantPage({
       </Link>
       <h1 className="mt-3 text-3xl font-extrabold text-slate-900">Vacant apartments</h1>
       <p className="mt-1 text-slate-600">
-        An agent&apos;s first apartment is checked here before it goes live. After that, their apartments go live
-        by themselves. Rejecting a live apartment takes it down.
+        Every apartment is checked here before it goes live. Look at the agent&apos;s face and make sure it matches
+        the name, then look through the photos. Rejecting a live apartment takes it down.
       </p>
 
       <div className="mt-5 flex flex-wrap gap-2">
@@ -91,20 +93,24 @@ export default async function AdminVacantPage({
             <p className="mt-3 text-xl font-extrabold text-slate-900">
               {naira(r.yearly_rent)} <span className="text-sm font-semibold text-slate-500">/ year</span>
             </p>
-            <p className="mt-1 text-sm text-slate-700">
-              Agent: <strong>{r.agent_name}</strong> {r.agent_id_verified ? "· 🪪 ID verified" : "· ID not verified"} ·
-              WhatsApp {prettyPhone(r.whatsapp)} · {r.contact_count} contact{r.contact_count === 1 ? "" : "s"}
-            </p>
+            <div className="mt-3 flex items-center gap-3 rounded-2xl bg-slate-50 p-3">
+              <Avatar src={r.agent_photo} name={r.agent_name} size={64} />
+              <div className="min-w-0">
+                <p className="truncate text-lg font-extrabold text-slate-900">{r.agent_name}</p>
+                <p className="text-sm text-slate-600">
+                  {r.agent_id_verified ? "🪪 ID verified" : "ID not verified"} · WhatsApp {prettyPhone(r.whatsapp)} ·{" "}
+                  {r.contact_count} contact{r.contact_count === 1 ? "" : "s"}
+                </p>
+                <p className="text-xs text-slate-500">Tap the face to enlarge it.</p>
+              </div>
+            </div>
             <p className="mt-3 whitespace-pre-line text-sm text-slate-700">{r.description}</p>
-            <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
-              {r.media
-                .filter((m) => m.kind === "photo")
-                .map((m) => (
-                  <a key={m.path} href={url(m.path)} target="_blank" rel="noopener noreferrer">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={url(m.path)} alt={m.category ?? "photo"} className="h-24 w-full rounded-lg object-cover" />
-                  </a>
-                ))}
+            <div className="mt-3">
+              <PhotoViewer
+                photos={r.media
+                  .filter((m) => m.kind === "photo")
+                  .map((m) => ({ url: url(m.path), label: photoLabel(m.category) }))}
+              />
             </div>
             {r.admin_note && <p className="mt-3 rounded-lg bg-amber-50 p-2.5 text-sm text-amber-900">Note: {r.admin_note}</p>}
             {(r.status === "pending" || r.status === "published") && <ReviewVacant id={r.id} status={r.status} />}

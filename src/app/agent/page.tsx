@@ -102,8 +102,8 @@ export default async function AgentPage({
 
           {sp.posted === "pending" && (
             <p className="mt-5 rounded-xl bg-green-50 p-3 text-sm font-medium text-green-900">
-              Thank you. Because this is your first apartment, our team will check it first. You will get a
-              notice as soon as it is live. Your next apartments will go live straight away.
+              Thank you. Our team checks every apartment before it goes live. You will get a notice as soon as
+              it is approved.
             </p>
           )}
           {sp.posted === "published" && (

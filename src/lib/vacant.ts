@@ -23,3 +23,10 @@ export function prettyPhone(digits: string) {
   }
   return digits;
 }
+
+/** "bedroom_2" -> "Bedroom 2", "living_room" -> "Living room" */
+export function photoLabel(category: string | null | undefined) {
+  if (!category) return "Photo";
+  const text = category.replace(/_/g, " ").replace(/\b(\w+) (\d)$/, "$1 $2");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
