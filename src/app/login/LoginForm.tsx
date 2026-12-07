@@ -196,6 +196,12 @@ export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
           <Link href="/register" className="font-semibold text-emerald-700">
             Create Account
           </Link>
+          <span className="block pt-1">
+            Agent with vacant apartments?{" "}
+            <Link href="/register?as=agent" className="font-semibold text-emerald-700">
+              Create an agent account
+            </Link>
+          </span>
         </p>
       </form>
     </main>

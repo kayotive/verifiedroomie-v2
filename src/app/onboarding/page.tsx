@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import LocationSelect from "@/components/LocationSelect";
@@ -21,6 +21,20 @@ export default function OnboardingPage() {
   const [lookingTypes, setLookingTypes] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  // People who signed up through the agent link skip the role choice
+  const [isAgent, setIsAgent] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user?.user_metadata?.signup_role === "agent") {
+        setIsAgent(true);
+        setStatus("agent");
+      }
+      setReady(true);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function onPhoto(f: File) {
     if (f.size > 5 * 1024 * 1024) {
@@ -107,7 +121,11 @@ export default function OnboardingPage() {
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-6 px-6 py-10">
       <div>
         <h1 className="text-3xl font-bold text-gray-900">Almost there</h1>
-        <p className="mt-1 text-gray-600">Add your photo and tell us what brings you here.</p>
+        <p className="mt-1 text-gray-600">
+          {isAgent
+            ? "Add your photo. After this, you can verify your ID and post vacant apartments."
+            : "Add your photo and tell us what brings you here."}
+        </p>
       </div>
 
       <div className="flex flex-col items-center gap-3">
@@ -122,6 +140,7 @@ export default function OnboardingPage() {
         <PhotoPicker onFile={onPhoto} onError={setError} />
       </div>
 
+      {ready && !isAgent && (
       <div className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold text-gray-900">What best describes you?</h2>
         <button type="button" onClick={() => setStatus("owner")} className={optionClass(status === "owner")}>
@@ -136,13 +155,8 @@ export default function OnboardingPage() {
             I don&apos;t have one yet. I am looking for a roommate who already has an apartment.
           </span>
         </button>
-        <button type="button" onClick={() => setStatus("agent")} className={optionClass(status === "agent")}>
-          <span className="block">🔑 I am an agent</span>
-          <span className="mt-1 block text-sm font-semibold text-gray-900">
-            I am here to post vacant apartments for groups of people looking together.
-          </span>
-        </button>
       </div>
+      )}
 
       {status === "seeker" && (
         <div className="flex flex-col gap-4">
@@ -168,7 +182,7 @@ export default function OnboardingPage() {
 
       <button
         onClick={handleContinue}
-        disabled={loading}
+        disabled={loading || !ready}
         className="rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
       >
         {loading ? "Saving..." : "Continue"}

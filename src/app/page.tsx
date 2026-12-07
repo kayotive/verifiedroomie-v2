@@ -185,6 +185,14 @@ export default async function HomePage() {
                 See how it works
               </Link>
             </div>
+            {!loggedIn && (
+              <p className="mt-4 text-sm text-slate-600">
+                Are you an agent with vacant apartments?{" "}
+                <Link href="/register?as=agent" className="font-semibold text-brand-700 underline">
+                  Create an agent account
+                </Link>
+              </p>
+            )}
             <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
               <li className="inline-flex items-center gap-2">
                 <CheckIcon className="h-4 w-4 text-brand-600" /> ID-verified profiles
@@ -473,6 +481,7 @@ export default async function HomePage() {
             <Link href="#pricing" className="hover:text-brand-700">Pricing</Link>
             {!loggedIn && <Link href="/login" className="hover:text-brand-700">Log in</Link>}
             {!loggedIn && <Link href="/register" className="hover:text-brand-700">Create account</Link>}
+            {!loggedIn && <Link href="/register?as=agent" className="hover:text-brand-700">For agents</Link>}
           </nav>
         </div>
         <div className="border-t border-slate-100">
