@@ -284,9 +284,10 @@ export default async function GroupPage({
               <p className="font-bold text-slate-900">Want to join this group?</p>
               <p className="mt-1 text-sm text-slate-600">
                 Asking to join costs 1 Connect Point. You have {me.connect_points}.
+                {me.connect_points < 1 && " Tap the button to see the packages."}
                 {me.photo_status !== "approved" && " Your profile photo must be approved first."}
               </p>
-              <RpcButton fn="request_join" args={{ p_group: g.id }} className="mt-3 max-w-xs">
+              <RpcButton fn="request_join" args={{ p_group: g.id }} spendsPoint className="mt-3 max-w-xs">
                 Ask to join
               </RpcButton>
             </>

@@ -48,7 +48,7 @@ export default async function InvitePanel({ groupId, points }: { groupId: string
       <p className="mt-1 text-sm text-slate-600">
         These people chose to be invited. They look in your city or town and are of your gender. An invitation costs
         1 Connect Point (you have {points}). If they do not answer in 7 days, your point comes back. Accepting is free
-        for them.
+        for them.{points < 1 ? " You have none left: tap Invite and you can buy more." : ""}
       </p>
 
       {waiting.length > 0 && (
@@ -117,6 +117,7 @@ export default async function InvitePanel({ groupId, points }: { groupId: string
                   <RpcButton
                     fn="invite_to_group"
                     args={{ p_group: groupId, p_user: p.user_id }}
+                    spendsPoint
                     confirm={`Invite ${p.first_name} to your group? It costs 1 Connect Point. It is returned if they do not answer in 7 days.`}
                     className="mt-3"
                   >

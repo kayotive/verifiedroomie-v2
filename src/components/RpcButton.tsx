@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import BuyPointsModal from "@/components/BuyPointsModal";
 
 const tones = {
   primary: "bg-brand-600 text-white shadow-sm hover:bg-brand-700",
@@ -21,6 +22,7 @@ export default function RpcButton({
   redirectTo,
   onDone,
   successText,
+  spendsPoint = false,
   className = "",
 }: {
   fn: string;
@@ -34,12 +36,15 @@ export default function RpcButton({
   onDone?: () => void;
   /** A short green line shown after it worked. */
   successText?: string;
+  /** Set this on buttons that cost a Connect Point: if the person has none, the packages pop up instead of an error. */
+  spendsPoint?: boolean;
   className?: string;
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const [showPlans, setShowPlans] = useState(false);
 
   async function run() {
     if (confirm && !window.confirm(confirm)) return;
@@ -49,6 +54,10 @@ export default function RpcButton({
     const { error } = await createClient().rpc(fn, args);
     setLoading(false);
     if (error) {
+      if (spendsPoint && error.message.includes("no Connect Points")) {
+        setShowPlans(true);
+        return;
+      }
       setError(error.message);
       return;
     }
@@ -76,6 +85,7 @@ export default function RpcButton({
           {error}
         </p>
       )}
+      {spendsPoint && <BuyPointsModal open={showPlans} onClose={() => setShowPlans(false)} />}
     </div>
   );
 }
