@@ -124,7 +124,8 @@ export default async function VacantDetailPage({ params }: { params: Promise<{ i
 
       <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
         Safety: always see the apartment in person before you pay anything, and never pay to someone you have
-        not met. VerifiedRoomie does not collect rent.
+        not met. Go to the viewing with at least a friend, or with your group, and do not go alone. VerifiedRoomie
+        does not collect rent.
       </p>
     </main>
   );

@@ -58,6 +58,7 @@ export default function NewApartmentForm() {
   const [from, setFrom] = useState("");
   const [phone, setPhone] = useState("");
   const [desc, setDesc] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [files, setFiles] = useState<Record<string, File>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -100,6 +101,7 @@ export default function NewApartmentForm() {
     if (!(rentNum >= 10000)) return setError("Please enter the yearly rent in naira.");
     if (desc.trim().length < 10) return setError("Please write at least 10 characters about the apartment.");
     if (!phone.trim()) return setError("Please enter your WhatsApp number.");
+    if (!agreed) return setError("Please tick the box to confirm you understand how your WhatsApp number is used.");
     const missing = slots.filter((s) => s.required && !files[s.key]);
     if (missing.length) return setError(`Please add photos for: ${missing.map((m) => m.label).join(", ")}.`);
 
@@ -165,6 +167,15 @@ export default function NewApartmentForm() {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
+      <div className="rounded-2xl border border-brand-200 bg-brand-50 p-4 text-sm text-slate-800">
+        <p className="font-bold text-slate-900">How people reach you</p>
+        <p className="mt-1">
+          Every post needs a way to contact you. The WhatsApp number you enter below is shown to the leader of a group
+          once they contact you (it costs them 1 Connect Point). The contact goes through automatically: you do not
+          need to accept it. When they message or call you, you decide whether to take them as clients.
+        </p>
+      </div>
+
       <div>
         <label className={label}>Apartment type</label>
         <select value={type} onChange={(e) => changeType(e.target.value)} className={field}>
@@ -237,7 +248,7 @@ export default function NewApartmentForm() {
         <label className={label}>Your WhatsApp number</label>
         <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0803 123 4567" className={field} />
         <p className="mt-1 text-xs text-slate-500">
-          Shown only to a group that pays to contact you. Never shown in the description or photos.
+          Shown only to the leader of a group that contacts you. Never shown in the description or photos.
         </p>
       </div>
       <div>
@@ -279,6 +290,19 @@ export default function NewApartmentForm() {
           ))}
         </>
       )}
+
+      <label className="flex items-start gap-3 text-sm text-slate-700">
+        <input
+          type="checkbox"
+          checked={agreed}
+          onChange={(e) => setAgreed(e.target.checked)}
+          className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 accent-brand-600"
+        />
+        <span>
+          I understand that my WhatsApp number will be shown to the leader of any group that contacts me about this
+          apartment, and that I decide whether to take them as clients.
+        </span>
+      </label>
 
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 

@@ -4,7 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { EmptyState, Pill, timeAgo } from "@/components/ui";
 import { HomeIcon } from "@/components/icons";
 import RpcButton from "@/components/RpcButton";
-import { GROUP_TYPE_LABELS, groupPlace, naira, genderWord } from "@/lib/groups";
+import { Avatar } from "@/components/ui";
+import { GROUP_TYPE_LABELS, groupPlace, naira } from "@/lib/groups";
 import { VACANT_STATUS_LABELS } from "@/lib/vacant";
 
 type Apt = {
@@ -30,7 +31,11 @@ type Ask = {
   group_size: number;
   group_gender: string;
   group_total_rent: number;
+  group_hub: string;
+  group_area: string | null;
+  group_type: string;
   asker_first_name: string;
+  asker_photo: string | null;
   created_at: string;
 };
 
@@ -243,19 +248,27 @@ export default async function AgentPage({
           <div className="mt-10">
             <h2 className="text-xl font-extrabold text-slate-900">Groups that asked about your apartments</h2>
             <p className="mt-1 text-sm text-slate-600">
-              They have your WhatsApp number and will message you. Reply there to arrange a viewing.
+              Only the group leader pays and gets your WhatsApp number. The leader may share it with the group. Expect a
+              message there, and decide on WhatsApp or by call whether you want to take them as clients. Tap a face to
+              enlarge it.
             </p>
             <div className="mt-4 flex flex-col gap-3">
               {asks.map((k) => (
-                <div key={k.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
-                  <p className="font-semibold text-slate-900">
-                    A {genderWord[k.group_gender]?.toLowerCase() ?? ""} group of {k.group_size} asked about your
-                    apartment in {groupPlace(k.state, k.area)}
-                  </p>
-                  <p className="mt-1 text-sm text-slate-600">
-                    Contact person: {k.asker_first_name} · budget {naira(k.group_total_rent)} a year in total ·{" "}
-                    {timeAgo(k.created_at)}
-                  </p>
+                <div key={k.id} className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
+                  <Avatar src={k.asker_photo} name={k.asker_first_name} size={56} />
+                  <div className="min-w-0">
+                    <p className="font-semibold text-slate-900">
+                      {k.asker_first_name}, leader of a {k.group_gender === "other" ? "mixed" : k.group_gender} group of{" "}
+                      {k.group_size}
+                    </p>
+                    <p className="mt-0.5 text-sm text-slate-600">
+                      Asked about your apartment in {groupPlace(k.state, k.area)} · {timeAgo(k.created_at)}
+                    </p>
+                    <p className="mt-0.5 text-sm text-slate-600">
+                      The group is looking for a {GROUP_TYPE_LABELS[k.group_type] ?? k.group_type} in{" "}
+                      {groupPlace(k.group_hub, k.group_area)} · budget {naira(k.group_total_rent)} a year in total
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>
