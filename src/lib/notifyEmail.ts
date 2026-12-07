@@ -145,6 +145,15 @@ function build(n: Notification) {
       url: absoluteLink(n.link, "/agent"),
     };
   }
+  if (kind === "vacant_stale") {
+    return {
+      subject: "Is your vacant apartment still available?",
+      headline: message,
+      extra: "Groups only see apartments that are confirmed. It takes one tap.",
+      buttonText: "Confirm now",
+      url: absoluteLink(n.link, "/agent"),
+    };
+  }
   if (kind === "vacant_pending") {
     return {
       subject: "A vacant apartment is waiting for your check",

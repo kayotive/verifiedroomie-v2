@@ -34,6 +34,7 @@ const icons: Record<string, string> = {
   vacant_approved: "✅",
   vacant_rejected: "⚠️",
   vacant_pending: "🕵️",
+  vacant_stale: "⏰",
   group_full_reminder: "⏰",
   group_member_left: "👋",
   group_removed: "⚠️",
