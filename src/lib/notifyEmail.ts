@@ -208,6 +208,24 @@ function build(n: Notification) {
       url: absoluteLink(n.link, "/agent"),
     };
   }
+  if (kind === "points_credited") {
+    return {
+      subject: "Your Connect Points were added",
+      headline: message,
+      extra: "Sorry for the wait. You can use them straight away.",
+      buttonText: "Open my dashboard",
+      url: absoluteLink(n.link, "/dashboard"),
+    };
+  }
+  if (kind === "proof_overdue") {
+    return {
+      subject: "Proof requests are overdue",
+      headline: message,
+      extra: "",
+      buttonText: "Open proof overdue",
+      url: absoluteLink(n.link, "/admin/proof"),
+    };
+  }
   if (kind === "vacant_stale") {
     return {
       subject: "Is your vacant apartment still available?",

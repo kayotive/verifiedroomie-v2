@@ -39,6 +39,8 @@ const icons: Record<string, string> = {
   vacant_rejected: "⚠️",
   vacant_pending: "🕵️",
   vacant_stale: "⏰",
+  points_credited: "💳",
+  proof_overdue: "⏰",
   vacant_proof_requested: "📸",
   vacant_rented: "🔴",
   listing_removed: "⚠️",

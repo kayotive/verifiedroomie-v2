@@ -1,0 +1,22 @@
+export type HistoryRow = {
+  at: string;
+  kind: string;
+  grp: string;
+  person_id: string | null;
+  person_name: string | null;
+  admin_name: string | null;
+  place: string | null;
+  reason: string | null;
+};
+
+export const HISTORY_LABELS: Record<string, { icon: string; text: string }> = {
+  listing_removed: { icon: "🗑️", text: "Removed a roommate listing" },
+  listing_proof_requested: { icon: "📸", text: "Asked an owner for proof" },
+  vacant_proof_requested: { icon: "📸", text: "Asked an agent for proof of permission" },
+  vacant_rejected: { icon: "⚠️", text: "Rejected an apartment" },
+  vacant_rented: { icon: "🔴", text: "Marked an apartment rented" },
+  points_credited: { icon: "💳", text: "Added points by hand" },
+};
+
+export const dayTime = (d: string) =>
+  new Date(d).toLocaleString("en-NG", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });

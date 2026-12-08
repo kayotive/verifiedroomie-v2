@@ -6,6 +6,7 @@ import {
   FlagIcon,
   HomeIcon,
   MapPinIcon,
+  SearchIcon,
   ShieldCheckIcon,
   UsersIcon,
 } from "@/components/icons";
@@ -29,7 +30,33 @@ function CopyIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+function ClockIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  );
+}
+function WalletIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 7a2 2 0 0 1 2-2h12v4" />
+      <path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z" />
+      <circle cx="16" cy="14.5" r="1" />
+    </svg>
+  );
+}
+function ListIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />
+    </svg>
+  );
+}
+
 type Tool = {
+  group: string;
   href: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   title: string;
@@ -45,7 +72,7 @@ type Tool = {
 export default async function AdminTools() {
   const supabase = await createClient();
 
-  const [{ count: idWaiting }, { count: aptWaiting }, { data: vacantCounts }] = await Promise.all([
+  const [{ count: idWaiting }, { count: aptWaiting }, { data: vacantCounts }, { data: payCounts }, { data: proofs }] = await Promise.all([
     supabase.from("id_verifications").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase
       .from("listings")
@@ -53,11 +80,16 @@ export default async function AdminTools() {
       .eq("status", "published")
       .eq("apartment_verified", false),
     supabase.rpc("admin_vacant_counts"),
+    supabase.rpc("admin_payment_counts"),
+    supabase.rpc("admin_open_proofs"),
   ]);
+  const stuckPayments = Number((payCounts as { stuck?: number } | null)?.stuck ?? 0);
+  const overdueProofs = (Array.isArray(proofs) ? (proofs as { overdue?: boolean }[]) : []).filter((x) => x.overdue).length;
   const vacantWaiting = Number((vacantCounts as { pending?: number } | null)?.pending ?? 0);
 
   const tools: Tool[] = [
     {
+      group: "People and trust",
       href: "/admin/identity",
       icon: ShieldCheckIcon,
       title: "Admin: identity verification",
@@ -66,6 +98,7 @@ export default async function AdminTools() {
       badge: idWaiting ?? 0,
     },
     {
+      group: "Listings",
       href: "/admin/apartments",
       icon: MapPinIcon,
       title: "Admin: owner apartment verification",
@@ -74,6 +107,7 @@ export default async function AdminTools() {
       badge: aptWaiting ?? 0,
     },
     {
+      group: "Listings",
       href: "/admin/vacant",
       icon: HomeIcon,
       title: "Admin: agents' vacant apartments",
@@ -82,6 +116,7 @@ export default async function AdminTools() {
       badge: vacantWaiting,
     },
     {
+      group: "Listings",
       href: "/admin/duplicates",
       icon: CopyIcon,
       title: "Admin: duplicate listings",
@@ -89,6 +124,7 @@ export default async function AdminTools() {
       how: "See who posted first, ask for proof, remove a listing with a reason, or mark a pair as fine.",
     },
     {
+      group: "People and trust",
       href: "/admin/reports",
       icon: FlagIcon,
       title: "Admin: reports",
@@ -96,6 +132,7 @@ export default async function AdminTools() {
       how: "Read the reports, suspend an account as the last step, and answer appeals.",
     },
     {
+      group: "People and trust",
       href: "/admin/photos",
       icon: CameraIcon,
       title: "Admin: profile photos",
@@ -103,11 +140,46 @@ export default async function AdminTools() {
       how: "Flag photos that break the rules so the person has to change them.",
     },
     {
+      group: "Listings",
       href: "/admin/groups",
       icon: UsersIcon,
       title: "Admin: groups",
       job: "Keep an eye on seekers' groups.",
       how: "See every group, hide one, or close it for good.",
+    },
+    {
+      group: "People and trust",
+      href: "/admin/people",
+      icon: SearchIcon,
+      title: "Admin: find a person",
+      job: "Look up anyone by name or email.",
+      how: "See their role, points, ID status, listings, reports, payments and everything admins did about them.",
+    },
+    {
+      group: "Listings",
+      href: "/admin/proof",
+      icon: ClockIcon,
+      title: "Admin: proof overdue",
+      job: "Follow up on people you asked for proof.",
+      how: "Close a request when proof arrives, ask again, or take the listing down after 3 days of silence.",
+      badge: overdueProofs,
+    },
+    {
+      group: "Money and records",
+      href: "/admin/payments",
+      icon: WalletIcon,
+      title: "Admin: payments",
+      job: "Solve \"I paid and got nothing\".",
+      how: "See every purchase, re-check a payment with Squad, or add the points by hand with a written reason.",
+      badge: stuckPayments,
+    },
+    {
+      group: "Money and records",
+      href: "/admin/history",
+      icon: ListIcon,
+      title: "Admin: action history",
+      job: "See what admins did, and why.",
+      how: "A log of removals, proof requests, rejections, rented marks and manual payments.",
     },
   ];
 
@@ -119,31 +191,38 @@ export default async function AdminTools() {
         </h2>
         <p className="text-sm text-slate-500">A number on a tool means something is waiting for you.</p>
       </div>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {tools.map((t) => (
-          <Link
-            key={t.href}
-            href={t.href}
-            className="group relative flex items-start gap-4 rounded-3xl border border-slate-200 bg-white p-5 transition duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-card"
-          >
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
-              <t.icon className="h-6 w-6" />
-            </span>
-            <span className="min-w-0">
-              <span className="flex flex-wrap items-center gap-2 font-bold text-slate-900">
-                {t.title}
-                {!!t.badge && (
-                  <span className="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-white">
-                    {t.badge} waiting
+      {["People and trust", "Listings", "Money and records"].map((g) => (
+        <div key={g} className="mt-6">
+          <h3 className="text-sm font-bold uppercase tracking-wide text-slate-500">{g}</h3>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {tools
+              .filter((t) => t.group === g)
+              .map((t) => (
+                <Link
+                  key={t.href}
+                  href={t.href}
+                  className="group relative flex items-start gap-4 rounded-3xl border border-slate-200 bg-white p-5 transition duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-card"
+                >
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
+                    <t.icon className="h-6 w-6" />
                   </span>
-                )}
-              </span>
-              <span className="mt-1 block text-sm font-semibold text-slate-700">{t.job}</span>
-              <span className="mt-0.5 block text-sm text-slate-600">{t.how}</span>
-            </span>
-          </Link>
-        ))}
-      </div>
+                  <span className="min-w-0">
+                    <span className="flex flex-wrap items-center gap-2 font-bold text-slate-900">
+                      {t.title}
+                      {!!t.badge && (
+                        <span className="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-white">
+                          {t.badge} waiting
+                        </span>
+                      )}
+                    </span>
+                    <span className="mt-1 block text-sm font-semibold text-slate-700">{t.job}</span>
+                    <span className="mt-0.5 block text-sm text-slate-600">{t.how}</span>
+                  </span>
+                </Link>
+              ))}
+          </div>
+        </div>
+      ))}
     </section>
   );
 }
