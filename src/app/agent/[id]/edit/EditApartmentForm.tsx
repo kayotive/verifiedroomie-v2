@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { compressImage } from "@/lib/compressImage";
+import { hashImage } from "@/lib/imageHash";
 import { prettyPhone, slotsFor } from "@/lib/vacant";
 
 const field =
@@ -69,6 +70,7 @@ export default function EditApartmentForm({ apt, userId }: { apt: EditApartment;
     const uploaded: string[] = [];
     try {
       const add: { category: string; path: string }[] = [];
+      const fingerprints: { path: string; photo_hash: string | null; visual_hash: string | null }[] = [];
       for (const [key, file] of Object.entries(files) as [string, File][]) {
         const small = await compressImage(file);
         const ext = small.name.split(".").pop()?.toLowerCase() || "jpg";
@@ -79,6 +81,8 @@ export default function EditApartmentForm({ apt, userId }: { apt: EditApartment;
         if (upError) throw upError;
         uploaded.push(path);
         add.push({ category: key, path });
+        const h = await hashImage(file);
+        fingerprints.push({ path, photo_hash: h.exact, visual_hash: h.visual });
       }
       const remove = Object.entries(removed)
         .filter(([key, gone]) => gone && !files[key])
@@ -95,6 +99,13 @@ export default function EditApartmentForm({ apt, userId }: { apt: EditApartment;
         p_add: add,
       });
       if (rpcError) throw rpcError;
+      if (fingerprints.length) {
+        try {
+          await supabase.rpc("set_vacant_photo_hashes", { p_id: apt.id, p_items: fingerprints });
+        } catch {
+          // ignored: the apartment is saved either way
+        }
+      }
       router.push(data === "unchanged" ? "/agent" : "/agent?edited=pending");
       router.refresh();
     } catch (err) {

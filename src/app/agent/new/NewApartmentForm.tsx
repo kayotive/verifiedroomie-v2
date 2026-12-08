@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { compressImage } from "@/lib/compressImage";
+import { hashImage } from "@/lib/imageHash";
 import { GROUP_LOCATIONS, GROUP_TYPE_LABELS } from "@/lib/groups";
 import { OTHER_AREA, stateLabel } from "@/lib/locations";
 import { slotsFor } from "@/lib/vacant";
@@ -96,6 +97,7 @@ export default function NewApartmentForm() {
     }
 
     const uploaded: string[] = [];
+    const fingerprints: { path: string; photo_hash: string | null; visual_hash: string | null }[] = [];
     try {
       for (const [key, file] of Object.entries(files) as [string, File][]) {
         const small = await compressImage(file);
@@ -113,6 +115,14 @@ export default function NewApartmentForm() {
           p_path: path,
         });
         if (mediaError) throw mediaError;
+        const h = await hashImage(file);
+        fingerprints.push({ path, photo_hash: h.exact, visual_hash: h.visual });
+      }
+      // Fingerprints help our team spot copied photos. If this step fails, the apartment is still saved.
+      try {
+        await supabase.rpc("set_vacant_photo_hashes", { p_id: id, p_items: fingerprints });
+      } catch {
+        // ignored
       }
       const { error: submitError } = await supabase.rpc("submit_vacant", { p_id: id });
       if (submitError) throw submitError;

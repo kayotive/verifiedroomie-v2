@@ -39,6 +39,7 @@ const icons: Record<string, string> = {
   vacant_rejected: "⚠️",
   vacant_pending: "🕵️",
   vacant_stale: "⏰",
+  vacant_proof_requested: "📸",
   vacant_rented: "🔴",
   listing_removed: "⚠️",
   listing_proof_requested: "📸",

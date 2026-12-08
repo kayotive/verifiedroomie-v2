@@ -224,7 +224,7 @@ export default async function DashboardPage() {
               href="/admin/duplicates"
               icon={CameraIcon}
               title="Admin: duplicate listings"
-              body="Find copied listings, ask for proof or remove them."
+              body="Find copied roommate listings and agent apartments, ask for proof or act."
             />
             <Tile
               href="/admin/reports"

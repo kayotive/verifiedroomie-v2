@@ -199,6 +199,15 @@ function build(n: Notification) {
       url: absoluteLink(n.link, "/dashboard"),
     };
   }
+  if (kind === "vacant_proof_requested") {
+    return {
+      subject: "Please send a note from the landlord",
+      headline: message,
+      extra: "Many landlords use more than one agent. A short note from the landlord is all we need.",
+      buttonText: "Open my apartments",
+      url: absoluteLink(n.link, "/agent"),
+    };
+  }
   if (kind === "vacant_stale") {
     return {
       subject: "Is your vacant apartment still available?",

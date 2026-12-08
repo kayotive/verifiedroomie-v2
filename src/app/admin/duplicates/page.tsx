@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import AdminListingActions from "./AdminListingActions";
+import ApartmentDuplicates, { type VacantPair } from "./ApartmentDuplicates";
 
 type Pair = {
   listing_a: string;
@@ -27,7 +28,13 @@ type L = {
   profiles: { full_name: string } | null;
 };
 
-export default async function DuplicatesPage() {
+export default async function DuplicatesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
+  const sp = await searchParams;
+  const tab = sp.tab === "apartments" ? "apartments" : "rooms";
   const supabase = await createClient();
   const {
     data: { user },
@@ -43,6 +50,8 @@ export default async function DuplicatesPage() {
 
   const { data: rows, error } = await supabase.rpc("duplicate_listing_report");
   const pairs = (rows ?? []) as Pair[];
+  const { data: vacantRows, error: vacantError } = await supabase.rpc("duplicate_vacant_report");
+  const vacantPairs = (vacantRows ?? []) as VacantPair[];
 
   const ids = Array.from(new Set(pairs.flatMap((p) => [p.listing_a, p.listing_b])));
   const { data: ls } = ids.length
@@ -102,11 +111,42 @@ export default async function DuplicatesPage() {
   };
 
   return (
-    <main className="mx-auto max-w-md px-4 py-6">
+    <main className={`mx-auto px-4 py-6 ${tab === "apartments" ? "max-w-4xl" : "max-w-md"}`}>
       <Link href="/dashboard" className="text-sm font-semibold text-emerald-700">
         ← Back
       </Link>
       <h1 className="mb-1 mt-2 text-2xl font-bold text-gray-900">Admin: possible duplicates</h1>
+      <div className="mb-4 flex flex-wrap gap-2">
+        {[
+          { key: "rooms", label: "Roommate listings", n: pairs.length },
+          { key: "apartments", label: "Agent apartments", n: vacantPairs.length },
+        ].map((t) => (
+          <Link
+            key={t.key}
+            href={`/admin/duplicates?tab=${t.key}`}
+            className={`rounded-full px-4 py-2 text-sm font-semibold ${
+              tab === t.key ? "bg-brand-600 text-white" : "bg-white text-slate-700 ring-1 ring-slate-200"
+            }`}
+          >
+            {t.label}
+            <span
+              className={`ml-1.5 rounded-full px-1.5 py-0.5 text-xs font-bold ${
+                tab === t.key ? "bg-white/25 text-white" : t.n > 0 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"
+              }`}
+            >
+              {t.n}
+            </span>
+          </Link>
+        ))}
+      </div>
+
+      {tab === "apartments" ? (
+        <>
+          {vacantError && <p className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{vacantError.message}</p>}
+          <ApartmentDuplicates supabase={supabase} pairs={vacantPairs} />
+        </>
+      ) : (
+      <>
       <p className="mb-4 text-sm text-gray-500">
         Listings from different accounts that share a photo or the same description. This is a hint,
         not proof. Open both and decide. Only photos uploaded after this feature was added are checked.
@@ -147,6 +187,8 @@ export default async function DuplicatesPage() {
             </li>
           ))}
         </ul>
+      )}
+      </>
       )}
     </main>
   );
