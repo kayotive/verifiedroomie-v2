@@ -49,6 +49,9 @@ const pillTones = {
   solid: "bg-brand-600 text-white",
   green: "bg-emerald-50 text-emerald-700",
   amber: "bg-amber-50 text-amber-700",
+  // Real green and red (the "green" above follows the brand blue)
+  live: "bg-green-100 text-green-800",
+  red: "bg-red-100 text-red-700",
 } as const;
 
 export function Pill({

@@ -66,3 +66,11 @@ export function slotsFor(type: string): Slot[] {
     compound,
   ];
 }
+
+/** Colour of a vacant apartment's status label: Live is green, Rented is red, waiting or stale is amber. */
+export function vacantTone(status: string, stale = false): "live" | "red" | "amber" | "slate" {
+  if (status === "rented") return "red";
+  if (status === "published") return stale ? "amber" : "live";
+  if (status === "pending" || status === "rejected") return "amber";
+  return "slate";
+}

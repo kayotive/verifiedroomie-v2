@@ -6,7 +6,7 @@ import { HomeIcon } from "@/components/icons";
 import RpcButton from "@/components/RpcButton";
 import { Avatar } from "@/components/ui";
 import { GROUP_TYPE_LABELS, groupPlace, naira } from "@/lib/groups";
-import { VACANT_STATUS_LABELS } from "@/lib/vacant";
+import { VACANT_STATUS_LABELS, vacantTone } from "@/lib/vacant";
 
 type Apt = {
   id: string;
@@ -181,7 +181,7 @@ export default async function AgentPage({
                   )}
                   <div className="p-5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Pill tone={live && !a.stale ? "green" : a.status === "rejected" ? "amber" : "slate"}>
+                      <Pill tone={vacantTone(a.status, a.stale)}>
                         {a.stale ? "Please confirm it is still available" : (VACANT_STATUS_LABELS[a.status] ?? a.status)}
                       </Pill>
                       <Pill tone="brand">{GROUP_TYPE_LABELS[a.apartment_type] ?? a.apartment_type}</Pill>

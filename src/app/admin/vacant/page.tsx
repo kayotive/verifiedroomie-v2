@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Avatar, Pill, timeAgo } from "@/components/ui";
 import PhotoViewer from "@/components/PhotoViewer";
 import { GROUP_TYPE_LABELS, groupPlace, naira } from "@/lib/groups";
-import { VACANT_STATUS_LABELS, photoLabel, prettyPhone } from "@/lib/vacant";
+import { VACANT_STATUS_LABELS, photoLabel, prettyPhone, vacantTone } from "@/lib/vacant";
 import ReviewVacant from "./ReviewVacant";
 
 type Row = {
@@ -27,9 +27,20 @@ type Row = {
   media: { kind: string; category: string | null; path: string }[];
 };
 
+// A coloured edge on each card, so the status can be read at a glance
+const EDGE: Record<string, string> = {
+  published: "bg-green-500",
+  rented: "bg-red-500",
+  pending: "bg-amber-400",
+  rejected: "bg-amber-400",
+  paused: "bg-slate-300",
+};
+
 const TABS = [
   { key: "pending", label: "To check" },
   { key: "published", label: "Live" },
+  { key: "paused", label: "Paused" },
+  { key: "rented", label: "Rented" },
   { key: "rejected", label: "Not approved" },
   { key: "all", label: "All" },
 ] as const;
@@ -81,9 +92,10 @@ export default async function AdminVacantPage({
       <div className="mt-6 flex flex-col gap-5">
         {rows.length === 0 && <p className="rounded-2xl bg-slate-50 p-6 text-center text-slate-600">Nothing here.</p>}
         {rows.map((r) => (
-          <article key={r.id} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-card">
+          <article key={r.id} className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 pl-7 shadow-card">
+            <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-2 ${EDGE[r.status] ?? "bg-slate-300"}`} />
             <div className="flex flex-wrap items-center gap-2">
-              <Pill tone={r.status === "pending" ? "amber" : r.status === "published" ? "green" : "slate"}>
+              <Pill tone={vacantTone(r.status)}>
                 {VACANT_STATUS_LABELS[r.status] ?? r.status}
               </Pill>
               <Pill tone="brand">{GROUP_TYPE_LABELS[r.apartment_type] ?? r.apartment_type}</Pill>

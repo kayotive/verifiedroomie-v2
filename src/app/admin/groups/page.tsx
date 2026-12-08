@@ -107,7 +107,7 @@ export default async function AdminGroupsPage({
       {tab === "full" && (
         <p className="mt-4 rounded-xl bg-slate-50 p-3 text-sm text-slate-600">
           A full group that nobody closes may have moved to WhatsApp. The owner gets an automatic reminder
-          after 14 days of being full, then every 14 days. You can also send one yourself, or close the group.
+          after 7 days of being full, then every 7 days. You can also send one yourself, or close the group.
           Closing a full group does not cost anyone points; it only gives points back to people who were still
           waiting to join.
         </p>

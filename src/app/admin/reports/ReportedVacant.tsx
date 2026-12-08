@@ -6,7 +6,7 @@ import { Avatar, Pill } from "@/components/ui";
 import PhotoViewer from "@/components/PhotoViewer";
 import ReviewVacant from "@/app/admin/vacant/ReviewVacant";
 import { GROUP_TYPE_LABELS, groupPlace, naira } from "@/lib/groups";
-import { VACANT_STATUS_LABELS, photoLabel, prettyPhone } from "@/lib/vacant";
+import { VACANT_STATUS_LABELS, photoLabel, prettyPhone, vacantTone } from "@/lib/vacant";
 
 type Apt = {
   id: string;
@@ -94,7 +94,7 @@ export default function ReportedVacant({ apartmentId }: { apartmentId: string })
             {d && (
               <div className="mt-3 flex flex-col gap-4 text-sm">
                 <div className="flex flex-wrap gap-2">
-                  <Pill tone={d.status === "published" ? "green" : d.status === "pending" ? "amber" : "slate"}>
+                  <Pill tone={vacantTone(d.status)}>
                     {VACANT_STATUS_LABELS[d.status] ?? d.status}
                   </Pill>
                   <Pill tone="brand">{GROUP_TYPE_LABELS[d.apartment_type] ?? d.apartment_type}</Pill>

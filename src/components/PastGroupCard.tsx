@@ -34,7 +34,7 @@ const occupationLabels: Record<string, string> = {
   other: "Other",
 };
 
-/** Shown on the Groups page for 30 days after a group ends: housemates and the WhatsApp chat. */
+/** Shown on the Groups page for 7 days after a group ends: housemates and the WhatsApp chat. */
 export default function PastGroupCard({ g }: { g: PastGroup }) {
   const housed = g.status === "housed";
   return (
