@@ -4,34 +4,14 @@ import type { ComponentType, SVGProps } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { Avatar, EmptyState, Pill } from "@/components/ui";
 import StillAvailableButton from "./StillAvailableButton";
+import AdminTools from "@/components/AdminTools";
 import {
-  FlagIcon,
   HomeIcon,
   MapPinIcon,
   SearchIcon,
   ShieldCheckIcon,
   UsersIcon,
 } from "@/components/icons";
-
-// Camera icon for the "Admin: photos" tile
-function CameraIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      {...props}
-    >
-      <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
-      <circle cx="12" cy="13" r="3.5" />
-    </svg>
-  );
-}
 
 const typeLabels: Record<string, string> = {
   self_contained: "Self-contained",
@@ -212,47 +192,9 @@ export default async function DashboardPage() {
           title="My profile"
           body="Update your details, bio and photo."
         />
-        {profile.is_admin && (
-          <>
-            <Tile
-              href="/admin/verifications"
-              icon={ShieldCheckIcon}
-              title="Admin: verifications"
-              body="Review ID documents and apartments."
-            />
-            <Tile
-              href="/admin/duplicates"
-              icon={CameraIcon}
-              title="Admin: duplicate listings"
-              body="Find copied roommate listings and agent apartments, ask for proof or act."
-            />
-            <Tile
-              href="/admin/reports"
-              icon={FlagIcon}
-              title="Admin: reports"
-              body="Handle reports and suspensions."
-            />
-            <Tile
-              href="/admin/photos"
-              icon={CameraIcon}
-              title="Admin: photos"
-              body="Review profile photos and flag the ones that break the rules."
-            />
-            <Tile
-              href="/admin/groups"
-              icon={UsersIcon}
-              title="Admin: groups"
-              body="See every group. Hide one or close it for good."
-            />
-            <Tile
-              href="/admin/vacant"
-              icon={HomeIcon}
-              title="Admin: vacant apartments"
-              body="Check agents' first apartments before they go live."
-            />
-          </>
-        )}
       </section>
+
+      {profile.is_admin && <AdminTools />}
 
       {needsConfirm.length > 0 && (
   <section className="mt-8 rounded-3xl border border-amber-200 bg-amber-50 p-5">

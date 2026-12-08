@@ -274,27 +274,9 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
                       Help &amp; FAQ
                     </Link>
                     {viewer.isAdmin && (
-                      <>
-                        <div className="mx-3 my-1.5 border-t border-slate-100" />
-                        <Link href="/admin/verifications" onClick={close} className={itemClass}>
-                          Admin: verifications
-                        </Link>
-                        <Link href="/admin/duplicates" onClick={close} className={itemClass}>
-                          Admin: duplicate listings
-                        </Link>
-                        <Link href="/admin/reports" onClick={close} className={itemClass}>
-                          Admin: reports
-                        </Link>
-                        <Link href="/admin/photos" onClick={close} className={itemClass}>
-                          Admin: photos
-                        </Link>
-                        <Link href="/admin/groups" onClick={close} className={itemClass}>
-                          Admin: groups
-                        </Link>
-                        <Link href="/admin/vacant" onClick={close} className={itemClass}>
-                          Admin: vacant apartments
-                        </Link>
-                      </>
+                      <Link href="/admin" onClick={close} className={itemClass}>
+                        Admin tools
+                      </Link>
                     )}
                   </div>
                   <div className="border-t border-slate-100 pt-1.5">

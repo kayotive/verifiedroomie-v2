@@ -185,9 +185,9 @@ export default async function ListingDetailsPage({
 
   return (
     <main className="mx-auto max-w-md px-4 py-6">
-      {from === "verifications" ? (
-        <Link href="/admin/verifications" className="text-sm font-semibold text-emerald-700">
-          ← Back to verifications
+      {from === "apartments" || from === "verifications" ? (
+        <Link href="/admin/apartments" className="text-sm font-semibold text-emerald-700">
+          ← Back to apartment verification
         </Link>
       ) : from === "duplicates" ? (
         <Link
