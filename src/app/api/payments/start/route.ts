@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PLANS } from "@/lib/plans";
 import { SITE_URL } from "@/lib/site";
 import { adminClient, squadBase, squadSecret } from "@/lib/squad";
+import { RETURN_COOKIE, safeReturnPath } from "@/lib/returnTo";
 
 // Starts a Squad checkout for the logged-in person. The price comes from our own PLANS list,
 // never from the browser, so nobody can pay less by editing the request.
@@ -15,8 +16,11 @@ export async function POST(request: NextRequest) {
   if (!user?.email) return NextResponse.json({ error: "Please log in first." }, { status: 401 });
 
   let planId = "";
+  let returnTo: string | null = null;
   try {
-    planId = String((await request.json()).planId ?? "");
+    const body = await request.json();
+    planId = String(body.planId ?? "");
+    returnTo = safeReturnPath(body.returnTo);
   } catch {
     return NextResponse.json({ error: "Bad request." }, { status: 400 });
   }
@@ -79,5 +83,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "The payment page could not be opened. Please try again." }, { status: 502 });
   }
 
-  return NextResponse.json({ url });
+  const response = NextResponse.json({ url });
+  // Remember where the person was, so the payment page can bring them back. Cleared if there is none.
+  response.cookies.set(RETURN_COOKIE, returnTo ?? "", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: returnTo ? 60 * 60 : 0,
+  });
+  return response;
 }

@@ -38,7 +38,11 @@ export default function BuyPointsModal({
       const res = await fetch("/api/payments/start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planId: plan.id }),
+        body: JSON.stringify({
+          planId: plan.id,
+          // So the payment page can bring the person back to where they were
+          returnTo: window.location.pathname + window.location.search,
+        }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.url) {

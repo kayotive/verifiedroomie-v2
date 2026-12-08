@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { settlePayment } from "@/lib/squad";
+import { RETURN_COOKIE, safeReturnPath } from "@/lib/returnTo";
 
 // Where Squad sends the person after they pay. This page only SHOWS the result.
 // The points are added by settlePayment, after Squad confirms the payment, never by the URL.
@@ -36,6 +38,8 @@ export default async function PaymentCompletePage({
       outcome = "pending";
     }
   }
+
+  const returnTo = safeReturnPath((await cookies()).get(RETURN_COOKIE)?.value);
 
   const { data: me } = await supabase
     .from("profiles")
@@ -75,10 +79,16 @@ export default async function PaymentCompletePage({
         </>
       )}
       <Link
-        href="/"
+        href={returnTo ?? "/"}
         className="mt-6 inline-block rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700"
       >
-        Continue
+        {returnTo
+          ? outcome === "paid"
+            ? "Continue where you stopped"
+            : outcome === "failed"
+              ? "Go back and try again"
+              : "Go back"
+          : "Continue"}
       </Link>
       <p className="mt-4 text-xs text-gray-500">Reference: {pay.tx_ref}</p>
     </main>
