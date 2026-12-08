@@ -26,6 +26,7 @@ type Facts = {
   status: string;
   posted_at: string;
   proof_requested_at: string | null;
+  proof_resolved_at: string | null;
   earlier_rejections: number;
   media: { category: string | null; path: string }[];
 };
@@ -79,8 +80,11 @@ export default async function ApartmentDuplicates({
               {f.earlier_rejections} apartment{f.earlier_rejections === 1 ? "" : "s"} not approved before
             </li>
           )}
-          {f.proof_requested_at && (
+          {f.proof_requested_at && !f.proof_resolved_at && (
             <li className="font-semibold text-amber-700">Proof asked {day(f.proof_requested_at)}</li>
+          )}
+          {f.proof_resolved_at && (
+            <li className="font-semibold text-green-700">✓ Proof received {day(f.proof_resolved_at)}</li>
           )}
         </ul>
         <div className="mt-2">

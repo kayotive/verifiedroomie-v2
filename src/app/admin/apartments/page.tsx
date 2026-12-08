@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ApartmentVerifyButton } from "./ApartmentVerifyButton";
+import AdminListingActions from "@/app/admin/duplicates/AdminListingActions";
 
 const typeLabels: Record<string, string> = {
   self_contained: "Self-contained",
@@ -49,7 +49,7 @@ export default async function AdminApartmentsPage() {
       <h1 className="mb-1 mt-2 text-2xl font-bold text-gray-900">Admin: owner apartment verification</h1>
       <p className="mb-5 text-sm text-gray-500">
         Owners who list a room can earn the Apartment verified badge. Open the listing, check that the photos, video and
-        location look genuine, then mark it verified. Not sure? Leave it and use Duplicate listings to ask for proof.
+        location look genuine, then mark it verified. Not sure about one? Ask the owner for proof, and remove the listing if they cannot give it.
       </p>
 
       <h2 className="mb-2 font-semibold text-gray-900">
@@ -67,12 +67,10 @@ export default async function AdminApartmentsPage() {
               <p className="text-sm text-gray-600">
                 {l.place_name} · owner: {l.profiles.full_name || "New user"}
               </p>
-              <div className="mt-2 flex items-center gap-4">
-                <Link href={`/listings/${l.id}?from=apartments`} className="text-sm font-semibold text-emerald-700">
-                  Open listing
-                </Link>
-                <ApartmentVerifyButton listingId={l.id} />
-              </div>
+              <Link href={`/listings/${l.id}?from=apartments`} className="mt-1 inline-block text-sm font-semibold text-emerald-700">
+                Open listing
+              </Link>
+              <AdminListingActions listingId={l.id} verified={false} />
             </li>
           ))}
         </ul>

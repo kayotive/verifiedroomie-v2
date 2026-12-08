@@ -15,6 +15,25 @@ export default function ProofActions({ kind, id }: { kind: "listing" | "apartmen
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  async function proofAndVerify() {
+    setError("");
+    setBusy(true);
+    const supabase = createClient();
+    const { error: e1 } = await supabase.rpc("admin_resolve_proof", { p_kind: "listing", p_id: id });
+    if (e1) {
+      setBusy(false);
+      setError(e1.message);
+      return;
+    }
+    const { error: e2 } = await supabase.rpc("set_apartment_verified", { p_listing: id, p_value: true });
+    setBusy(false);
+    if (e2) {
+      setError(e2.message);
+      return;
+    }
+    router.refresh();
+  }
+
   async function removeListing() {
     setError("");
     if (reason.trim().length < 5) {
@@ -54,6 +73,16 @@ export default function ProofActions({ kind, id }: { kind: "listing" | "apartmen
         <RpcButton fn="admin_resolve_proof" args={{ p_kind: kind, p_id: id }} tone="green">
           Proof received, all fine
         </RpcButton>
+        {kind === "listing" && (
+          <button
+            type="button"
+            onClick={proofAndVerify}
+            disabled={busy}
+            className="inline-flex items-center justify-center rounded-xl bg-green-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-60 sm:col-span-2"
+          >
+            🏠 Proof received, mark apartment verified
+          </button>
+        )}
         <RpcButton
           fn={kind === "listing" ? "admin_request_proof" : "admin_request_vacant_proof"}
           args={kind === "listing" ? { p_listing: id, p_note: null } : { p_id: id, p_note: null }}

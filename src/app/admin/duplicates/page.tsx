@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import AdminListingActions from "./AdminListingActions";
+import RpcButton from "@/components/RpcButton";
 import ApartmentDuplicates, { type VacantPair } from "./ApartmentDuplicates";
 
 type Pair = {
@@ -19,6 +20,7 @@ type Facts = {
   listed_at: string;
   earlier_removals: number;
   proof_requested_at: string | null;
+  proof_resolved_at: string | null;
 };
 type L = {
   id: string;
@@ -94,8 +96,11 @@ export default async function DuplicatesPage({
                 {f.earlier_removals} listing{f.earlier_removals === 1 ? "" : "s"} removed before
               </li>
             )}
-            {f.proof_requested_at && (
+            {f.proof_requested_at && !f.proof_resolved_at && (
               <li className="font-semibold text-amber-700">Proof asked {day(f.proof_requested_at)}</li>
+            )}
+            {f.proof_resolved_at && (
+              <li className="font-semibold text-green-700">✓ Proof received {day(f.proof_resolved_at)}</li>
             )}
           </ul>
         )}
@@ -105,7 +110,7 @@ export default async function DuplicatesPage({
         >
           Open listing
         </Link>
-        <AdminListingActions listingId={id} proofAskedRecently={!!f?.proof_requested_at} />
+        <AdminListingActions listingId={id} proofAskedRecently={!!f?.proof_requested_at} verified={f ? f.apartment_verified : undefined} />
       </div>
     );
   };
@@ -183,6 +188,19 @@ export default async function DuplicatesPage({
                     </>
                   );
                 })()}
+              </div>
+              <div className="mt-3 rounded-xl border border-green-200 bg-green-50 p-3">
+                <p className="mb-2 text-sm text-green-900">
+                  Proof checked and fine, or you can see they are different? Clear this pair.
+                </p>
+                <RpcButton
+                  fn="admin_dismiss_listing_pair"
+                  args={{ p_a: p.listing_a, p_b: p.listing_b }}
+                  tone="green"
+                  confirm="Not a duplicate? This pair will stop showing here."
+                >
+                  Not a duplicate, both are fine
+                </RpcButton>
               </div>
             </li>
           ))}

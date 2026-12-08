@@ -13,10 +13,13 @@ export default function AdminListingActions({
   listingId,
   redirectTo,
   proofAskedRecently,
+  verified,
 }: {
   listingId: string;
   redirectTo?: string;
   proofAskedRecently?: boolean;
+  /** false = not verified yet, so the Mark verified button is shown. Leave out to hide it. */
+  verified?: boolean;
 }) {
   const router = useRouter();
   const [note, setNote] = useState("");
@@ -61,8 +64,21 @@ export default function AdminListingActions({
 
   return (
     <div className="mt-3 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3">
+      {verified === false && (
+        <div className="flex flex-col gap-2 border-b border-slate-100 pb-3">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Looks genuine</p>
+          <RpcButton
+            fn="set_apartment_verified"
+            args={{ p_listing: listingId, p_value: true }}
+            tone="green"
+            successText="Marked as verified."
+          >
+            🏠 Mark apartment verified
+          </RpcButton>
+        </div>
+      )}
       <div className="flex flex-col gap-2">
-        <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Ask for proof</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Not sure? Ask for proof</p>
         <input
           value={note}
           onChange={(e) => setNote(e.target.value)}

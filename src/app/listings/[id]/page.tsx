@@ -205,7 +205,7 @@ export default async function ListingDetailsPage({
       {!isMine && myProfile?.is_admin && (
         <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 p-3">
           <p className="text-sm font-bold text-amber-900">Admin tools</p>
-          <AdminListingActions listingId={l.id} redirectTo="/admin/duplicates" />
+          <AdminListingActions listingId={l.id} redirectTo="/admin/duplicates" verified={!!l.apartment_verified} />
         </div>
       )}
 
