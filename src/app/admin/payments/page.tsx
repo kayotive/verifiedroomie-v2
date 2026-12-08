@@ -60,8 +60,10 @@ export default async function AdminPaymentsPage({
       </Link>
       <h1 className="mt-3 text-3xl font-extrabold text-slate-900">Admin: payments</h1>
       <p className="mt-1 text-slate-600">
-        Every Connect Points purchase. &quot;Needs a look&quot; shows payments that were started more than 15 minutes ago
-        and never confirmed, which is what &quot;I paid and got nothing&quot; looks like. Press <b>Check with Squad</b>
+        Every Connect Points purchase. When someone taps Buy, a payment is created here as &quot;started&quot;. It turns
+        &quot;Paid&quot; by itself when Squad confirms it. &quot;Needs a look&quot; lists payments started more than 15
+        minutes ago that were never confirmed. Most are people who closed the page without paying. A few may be people who
+        paid and got nothing: if someone writes to you, find their payment here. Press <b>Check with Squad</b>{" "}
         first: it asks Squad directly and adds the points if the payment really went through.
       </p>
 
