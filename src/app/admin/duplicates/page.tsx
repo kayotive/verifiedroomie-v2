@@ -103,7 +103,7 @@ export default async function DuplicatesPage() {
 
   return (
     <main className="mx-auto max-w-md px-4 py-6">
-      <Link href="/admin/verifications" className="text-sm font-semibold text-emerald-700">
+      <Link href="/dashboard" className="text-sm font-semibold text-emerald-700">
         ← Back
       </Link>
       <h1 className="mb-1 mt-2 text-2xl font-bold text-gray-900">Admin: possible duplicates</h1>

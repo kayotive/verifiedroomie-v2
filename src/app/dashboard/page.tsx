@@ -221,6 +221,12 @@ export default async function DashboardPage() {
               body="Review ID documents and apartments."
             />
             <Tile
+              href="/admin/duplicates"
+              icon={CameraIcon}
+              title="Admin: duplicate listings"
+              body="Find copied listings, ask for proof or remove them."
+            />
+            <Tile
               href="/admin/reports"
               icon={FlagIcon}
               title="Admin: reports"

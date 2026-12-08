@@ -279,6 +279,9 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
                         <Link href="/admin/verifications" onClick={close} className={itemClass}>
                           Admin: verifications
                         </Link>
+                        <Link href="/admin/duplicates" onClick={close} className={itemClass}>
+                          Admin: duplicate listings
+                        </Link>
                         <Link href="/admin/reports" onClick={close} className={itemClass}>
                           Admin: reports
                         </Link>
