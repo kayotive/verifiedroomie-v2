@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import AdminListingActions from "./AdminListingActions";
 
 type Pair = {
   listing_a: string;
@@ -8,6 +9,15 @@ type Pair = {
   same_photos: number;
   similar_photos: number;
   same_text: boolean;
+};
+type Facts = {
+  id: string;
+  owner_joined_at: string;
+  id_verified: boolean;
+  apartment_verified: boolean;
+  listed_at: string;
+  earlier_removals: number;
+  proof_requested_at: string | null;
 };
 type L = {
   id: string;
@@ -42,19 +52,51 @@ export default async function DuplicatesPage() {
         .in("id", ids)
     : { data: [] };
   const byId = new Map(((ls ?? []) as unknown as L[]).map((l) => [l.id, l]));
+  const { data: factRows } = ids.length ? await supabase.rpc("admin_listing_facts", { p_ids: ids }) : { data: [] };
+  const facts = new Map(((Array.isArray(factRows) ? factRows : []) as Facts[]).map((f) => [f.id, f]));
+  const day = (d: string) =>
+    new Date(d).toLocaleString("en-NG", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 
-  const card = (id: string) => {
+  // The one who listed first is most likely the real owner
+  const firstOf = (a: string, b: string) => {
+    const ta = byId.get(a)?.created_at;
+    const tb = byId.get(b)?.created_at;
+    if (!ta || !tb) return "";
+    return new Date(ta) <= new Date(tb) ? a : b;
+  };
+
+  const card = (id: string, first: boolean) => {
     const l = byId.get(id);
+    const f = facts.get(id);
     return (
-      <div className="flex-1 rounded-xl bg-gray-50 p-2 text-sm">
+      <div className="min-w-0 flex-1 rounded-xl bg-gray-50 p-2 text-sm">
+        <p className={`mb-1 inline-block rounded-full px-2 py-0.5 text-xs font-bold ${first ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}`}>
+          {first ? "Listed first" : "Listed second"}
+        </p>
         <p className="font-semibold text-gray-900">{l?.profiles?.full_name || "Unknown owner"}</p>
         <p className="text-gray-600">{l?.area ?? ""}</p>
+        {f && (
+          <ul className="mt-1 space-y-0.5 text-xs text-gray-600">
+            <li>Listed: {day(f.listed_at)}</li>
+            <li>Joined: {day(f.owner_joined_at)}</li>
+            <li>{f.id_verified ? "🪪 ID verified" : "ID not verified"}{f.apartment_verified ? " · 🏠 Apartment verified" : ""}</li>
+            {f.earlier_removals > 0 && (
+              <li className="font-semibold text-red-700">
+                {f.earlier_removals} listing{f.earlier_removals === 1 ? "" : "s"} removed before
+              </li>
+            )}
+            {f.proof_requested_at && (
+              <li className="font-semibold text-amber-700">Proof asked {day(f.proof_requested_at)}</li>
+            )}
+          </ul>
+        )}
         <Link
           href={`/listings/${id}?from=duplicates`}
           className="mt-1 inline-block font-semibold text-emerald-700"
         >
           Open listing
         </Link>
+        <AdminListingActions listingId={id} proofAskedRecently={!!f?.proof_requested_at} />
       </div>
     );
   };
@@ -87,9 +129,20 @@ export default async function DuplicatesPage() {
                   .filter(Boolean)
                   .join(" · ")}
               </p>
-              <div className="flex gap-2">
-                {card(p.listing_a)}
-                {card(p.listing_b)}
+              <p className="mb-2 text-xs text-gray-500">
+                The one who listed first is most likely the real owner. Ask the other for proof, then remove their
+                listing if they cannot show it. Suspending the account is the last step, from the reports page.
+              </p>
+              <div className="flex flex-col gap-2">
+                {(() => {
+                  const first = firstOf(p.listing_a, p.listing_b);
+                  return (
+                    <>
+                      {card(p.listing_a, first === p.listing_a)}
+                      {card(p.listing_b, first === p.listing_b)}
+                    </>
+                  );
+                })()}
               </div>
             </li>
           ))}

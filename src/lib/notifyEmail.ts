@@ -172,6 +172,33 @@ function build(n: Notification) {
       url: absoluteLink(n.link, "/agent"),
     };
   }
+  if (kind === "vacant_rented") {
+    return {
+      subject: "Your vacant apartment was marked as rented",
+      headline: message,
+      extra: "If it is still available, one tap puts it back in front of groups.",
+      buttonText: "Open my apartments",
+      url: absoluteLink(n.link, "/agent"),
+    };
+  }
+  if (kind === "listing_removed") {
+    return {
+      subject: "Your listing was removed",
+      headline: message,
+      extra: "If you believe this is a mistake, reply to this email or write to our support address.",
+      buttonText: "Open my dashboard",
+      url: absoluteLink(n.link, "/dashboard"),
+    };
+  }
+  if (kind === "listing_proof_requested") {
+    return {
+      subject: "Please send proof for your listing",
+      headline: message,
+      extra: "This keeps listings on VerifiedRoomie genuine. It only takes a minute.",
+      buttonText: "Open my dashboard",
+      url: absoluteLink(n.link, "/dashboard"),
+    };
+  }
   if (kind === "vacant_stale") {
     return {
       subject: "Is your vacant apartment still available?",

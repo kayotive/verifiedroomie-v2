@@ -24,6 +24,8 @@ type Row = {
   admin_note: string | null;
   created_at: string;
   contact_count: number;
+  last_confirmed_at: string | null;
+  days_since_confirmed: number | null;
   media: { kind: string; category: string | null; path: string }[];
 };
 
@@ -62,6 +64,8 @@ export default async function AdminVacantPage({
   const tab = TABS.some((t) => t.key === sp.tab) ? (sp.tab as string) : "pending";
   const { data } = await supabase.rpc("admin_list_vacant", { p_status: tab });
   const rows = (Array.isArray(data) ? data : []) as Row[];
+  const { data: countData } = await supabase.rpc("admin_vacant_counts");
+  const counts = (countData ?? {}) as Record<string, number>;
   const url = (p: string) => supabase.storage.from("listing-media").getPublicUrl(p).data.publicUrl;
 
   return (
@@ -85,6 +89,13 @@ export default async function AdminVacantPage({
             }`}
           >
             {t.label}
+            <span
+              className={`ml-1.5 rounded-full px-1.5 py-0.5 text-xs font-bold ${
+                tab === t.key ? "bg-white/25 text-white" : t.key === "pending" && (counts[t.key] ?? 0) > 0 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"
+              }`}
+            >
+              {counts[t.key] ?? 0}
+            </span>
           </Link>
         ))}
       </div>
@@ -101,6 +112,14 @@ export default async function AdminVacantPage({
               <Pill tone="brand">{GROUP_TYPE_LABELS[r.apartment_type] ?? r.apartment_type}</Pill>
               <Pill>📍 {groupPlace(r.state, r.area)}</Pill>
               <span className="text-xs text-slate-500">{timeAgo(r.created_at)}</span>
+              {r.status === "published" && r.days_since_confirmed !== null && (
+                <Pill tone={r.days_since_confirmed >= 25 ? "amber" : "slate"}>
+                  {r.days_since_confirmed === 0
+                    ? "Confirmed today"
+                    : `Last confirmed ${r.days_since_confirmed} day${r.days_since_confirmed === 1 ? "" : "s"} ago`}
+                  {r.days_since_confirmed >= 25 ? " · may be stale" : ""}
+                </Pill>
+              )}
             </div>
             <p className="mt-3 text-xl font-extrabold text-slate-900">
               {naira(r.yearly_rent)} <span className="text-sm font-semibold text-slate-500">/ year</span>
@@ -125,7 +144,7 @@ export default async function AdminVacantPage({
               />
             </div>
             {r.admin_note && <p className="mt-3 rounded-lg bg-amber-50 p-2.5 text-sm text-amber-900">Note: {r.admin_note}</p>}
-            {(r.status === "pending" || r.status === "published") && <ReviewVacant id={r.id} status={r.status} />}
+            {(r.status === "pending" || r.status === "published" || r.status === "paused") && <ReviewVacant id={r.id} status={r.status} />}
           </article>
         ))}
       </div>

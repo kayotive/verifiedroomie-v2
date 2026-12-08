@@ -11,6 +11,7 @@ import OwnerListingControls from "./OwnerListingControls";
 import ReportBlock from "@/components/ReportBlock";
 import { ActivityBadge, timeAgo } from "@/components/ui";
 import PhotoGallery from "./PhotoGallery";
+import AdminListingActions from "@/app/admin/duplicates/AdminListingActions";
 
 const typeLabels: Record<string, string> = {
   self_contained: "Self-contained",
@@ -199,6 +200,13 @@ export default async function ListingDetailsPage({
         <Link href={isMine ? "/dashboard" : "/feed"} className="text-sm font-semibold text-emerald-700">
           ← Back
         </Link>
+      )}
+
+      {!isMine && myProfile?.is_admin && (
+        <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 p-3">
+          <p className="text-sm font-bold text-amber-900">Admin tools</p>
+          <AdminListingActions listingId={l.id} redirectTo="/admin/duplicates" />
+        </div>
       )}
 
       <p className="mt-3 text-2xl font-bold text-gray-900">
