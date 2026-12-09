@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { EmptyState, Pill, timeAgo } from "@/components/ui";
 import { HomeIcon } from "@/components/icons";
+import DeleteApartment from "./DeleteApartment";
 import RpcButton from "@/components/RpcButton";
 import { Avatar } from "@/components/ui";
 import { GROUP_TYPE_LABELS, groupPlace, naira } from "@/lib/groups";
@@ -244,14 +245,7 @@ export default async function AgentPage({
                           Edit
                         </Link>
                       )}
-                      <RpcButton
-                        fn="delete_vacant"
-                        args={{ p_id: a.id }}
-                        tone="danger"
-                        confirm="Delete this apartment and its photos for good?"
-                      >
-                        Delete
-                      </RpcButton>
+                      <DeleteApartment id={a.id} />
                     </div>
                   </div>
                 </article>

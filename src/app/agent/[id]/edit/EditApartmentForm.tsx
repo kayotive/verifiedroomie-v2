@@ -135,6 +135,20 @@ export default function EditApartmentForm({ apt, userId }: { apt: EditApartment;
         p_add: add,
       });
       if (rpcError) throw rpcError;
+      // Old files that were replaced or removed: delete them through the Storage API (best effort)
+      try {
+        const oldPaths = apt.media
+          .filter(
+            (m) =>
+              remove.includes(m.id) ||
+              (m.kind === "photo" && m.category && files[m.category]) ||
+              (m.kind === "video" && newVideo)
+          )
+          .map((m) => m.path);
+        if (oldPaths.length) await supabase.storage.from("listing-media").remove(oldPaths);
+      } catch {
+        // ignored: the apartment is saved either way
+      }
       if (fingerprints.length) {
         try {
           await supabase.rpc("set_vacant_photo_hashes", { p_id: apt.id, p_items: fingerprints });
