@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { compressImage } from "@/lib/compressImage";
+import { compressImage, videoSeconds } from "@/lib/compressImage";
 import { hashImage } from "@/lib/imageHash";
 import { prettyPhone, slotsFor } from "@/lib/vacant";
 
@@ -11,6 +11,8 @@ const field =
   "w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100";
 const label = "mb-1.5 block text-sm font-semibold text-slate-800";
 const MAX_PHOTO = 10 * 1024 * 1024;
+const MAX_VIDEO = 30 * 1024 * 1024;
+const MAX_VIDEO_SECONDS = 60;
 
 export type EditApartment = {
   id: string;
@@ -34,6 +36,9 @@ export default function EditApartmentForm({ apt, userId }: { apt: EditApartment;
   const [desc, setDesc] = useState(apt.description);
   const [files, setFiles] = useState<Record<string, File>>({});
   const [removed, setRemoved] = useState<Record<string, boolean>>({});
+  const [newVideo, setNewVideo] = useState<File | null>(null);
+  const [removeVideo, setRemoveVideo] = useState(false);
+  const oldVideo = apt.media.find((m) => m.kind === "video");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -55,6 +60,26 @@ export default function EditApartmentForm({ apt, userId }: { apt: EditApartment;
     };
   }
 
+  async function pickVideo(e: React.ChangeEvent<HTMLInputElement>) {
+    const input = e.target;
+    const f = input.files?.[0];
+    if (!f) return;
+    if (f.size > MAX_VIDEO) {
+      setError("That video is too large. Please keep it under 30 MB (try recording at 720p).");
+      input.value = "";
+      return;
+    }
+    const secs = await videoSeconds(f);
+    if (secs > MAX_VIDEO_SECONDS) {
+      setError("That video is too long. Please keep it under 1 minute (20 to 45 seconds is ideal).");
+      input.value = "";
+      return;
+    }
+    setError("");
+    setNewVideo(f);
+    setRemoveVideo(false);
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -69,7 +94,7 @@ export default function EditApartmentForm({ apt, userId }: { apt: EditApartment;
     const supabase = createClient();
     const uploaded: string[] = [];
     try {
-      const add: { category: string; path: string }[] = [];
+      const add: { category: string; path: string; kind?: string }[] = [];
       const fingerprints: { path: string; photo_hash: string | null; visual_hash: string | null }[] = [];
       for (const [key, file] of Object.entries(files) as [string, File][]) {
         const small = await compressImage(file);
@@ -84,10 +109,21 @@ export default function EditApartmentForm({ apt, userId }: { apt: EditApartment;
         const h = await hashImage(file);
         fingerprints.push({ path, photo_hash: h.exact, visual_hash: h.visual });
       }
+      if (newVideo) {
+        const ext = newVideo.name.split(".").pop()?.toLowerCase() || "mp4";
+        const path = `${userId}/${apt.id}/video-${Date.now()}.${ext}`;
+        const { error: upError } = await supabase.storage
+          .from("listing-media")
+          .upload(path, newVideo, { contentType: newVideo.type });
+        if (upError) throw upError;
+        uploaded.push(path);
+        add.push({ category: "video", path, kind: "video" });
+      }
       const remove = Object.entries(removed)
         .filter(([key, gone]) => gone && !files[key])
         .map(([key]) => existing(key)?.id)
         .filter((x): x is string => !!x);
+      if (removeVideo && oldVideo && !newVideo) remove.push(oldVideo.id);
 
       const { data, error: rpcError } = await supabase.rpc("update_vacant", {
         p_id: apt.id,
@@ -197,6 +233,38 @@ export default function EditApartmentForm({ apt, userId }: { apt: EditApartment;
           </div>
         );
       })}
+
+      <div>
+        <label className={label}>Walkthrough video (optional)</label>
+        {oldVideo?.url && !removeVideo && !newVideo && (
+          <div className="mb-2">
+            <video controls preload="metadata" src={oldVideo.url} className="w-full rounded-xl" />
+            <button
+              type="button"
+              onClick={() => setRemoveVideo(true)}
+              className="mt-1 text-sm font-semibold text-red-700 hover:underline"
+            >
+              Remove this video
+            </button>
+          </div>
+        )}
+        {removeVideo && (
+          <p className="mb-2 text-sm text-slate-600">
+            The video will be removed.{" "}
+            <button type="button" onClick={() => setRemoveVideo(false)} className="font-semibold text-brand-700">
+              Undo
+            </button>
+          </p>
+        )}
+        <input
+          type="file"
+          accept="video/mp4,video/quicktime,video/webm"
+          onChange={pickVideo}
+          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:font-semibold file:text-brand-700"
+        />
+        <p className="mt-1 text-xs text-slate-500">20 to 45 seconds, under 30 MB. Choosing a new video replaces the old one.</p>
+        {newVideo && <p className="mt-1 text-xs text-brand-700">New video: {newVideo.name}</p>}
+      </div>
 
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       <button

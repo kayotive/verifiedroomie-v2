@@ -142,6 +142,17 @@ export default async function AdminVacantPage({
                   .filter((m) => m.kind === "photo")
                   .map((m) => ({ url: url(m.path), label: photoLabel(m.category) }))}
               />
+              {r.media.find((m) => m.kind === "video") && (
+                <div className="mt-3">
+                  <p className="mb-1 text-sm font-semibold text-slate-700">Walkthrough video</p>
+                  <video
+                    controls
+                    preload="metadata"
+                    src={url(r.media.find((m) => m.kind === "video")!.path)}
+                    className="w-full rounded-2xl"
+                  />
+                </div>
+              )}
             </div>
             {r.admin_note && <p className="mt-3 rounded-lg bg-amber-50 p-2.5 text-sm text-amber-900">Note: {r.admin_note}</p>}
             {(r.status === "pending" || r.status === "published" || r.status === "paused") && <ReviewVacant id={r.id} status={r.status} />}

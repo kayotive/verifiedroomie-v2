@@ -47,6 +47,13 @@ function WalletIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+function HeartbeatIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 12h4l2-6 4 12 2-6h6" />
+    </svg>
+  );
+}
 function InboxIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
@@ -98,6 +105,12 @@ const GROUP_STYLE: Record<string, { heading: string; dot: string; card: string; 
     card: "border-amber-100 border-l-amber-500 bg-amber-50/70 hover:border-amber-300 hover:border-l-amber-500",
     icon: "bg-amber-100 text-amber-700 group-hover:bg-amber-500 group-hover:text-white",
   },
+  System: {
+    heading: "text-slate-700",
+    dot: "bg-slate-500",
+    card: "border-slate-200 border-l-slate-500 bg-slate-50 hover:border-slate-300 hover:border-l-slate-500",
+    icon: "bg-slate-200 text-slate-700 group-hover:bg-slate-600 group-hover:text-white",
+  },
   "Money and records": {
     heading: "text-green-700",
     dot: "bg-green-600",
@@ -120,6 +133,10 @@ export default async function AdminTools() {
     supabase.rpc("admin_payment_counts"),
     supabase.rpc("admin_open_proofs"),
   ]);
+  const { data: health } = await supabase.rpc("admin_job_health");
+  const hj = (health ?? {}) as { jobs?: { state: string }[]; emails_unsent?: number; payments_stuck?: number };
+  const healthProblems =
+    (hj.jobs ?? []).filter((j) => !["ok", "new"].includes(j.state)).length + (Number(hj.emails_unsent ?? 0) > 0 ? 1 : 0);
   const { data: inboxCounts } = await supabase.rpc("admin_inbox_counts");
   const inboxOpen = Number((inboxCounts as { open?: number } | null)?.open ?? 0);
   const stuckPayments = Number((payCounts as { stuck?: number } | null)?.stuck ?? 0);
@@ -230,6 +247,15 @@ export default async function AdminTools() {
       badge: stuckPayments,
     },
     {
+      group: "System",
+      href: "/admin/health",
+      icon: HeartbeatIcon,
+      title: "Admin: system health",
+      job: "Check that the automatic jobs ran.",
+      how: "Reminders, expiries and emails run by themselves. This shows if any of them failed or went quiet.",
+      badge: healthProblems,
+    },
+    {
       group: "Money and records",
       href: "/admin/broadcast",
       icon: MegaphoneIcon,
@@ -255,7 +281,7 @@ export default async function AdminTools() {
         </h2>
         <p className="text-sm text-slate-500">A number on a tool means something is waiting for you.</p>
       </div>
-      {["People and trust", "Listings", "Money and records"].map((g) => {
+      {["People and trust", "Listings", "Money and records", "System"].map((g) => {
         const c = GROUP_STYLE[g];
         return (
         <div key={g} className="mt-6">

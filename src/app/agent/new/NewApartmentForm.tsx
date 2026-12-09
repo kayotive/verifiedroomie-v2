@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { compressImage } from "@/lib/compressImage";
+import { compressImage, videoSeconds } from "@/lib/compressImage";
 import { hashImage } from "@/lib/imageHash";
 import { GROUP_LOCATIONS, GROUP_TYPE_LABELS } from "@/lib/groups";
 import { OTHER_AREA, stateLabel } from "@/lib/locations";
@@ -13,6 +13,8 @@ const field =
   "w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100 disabled:bg-slate-50 disabled:text-slate-400";
 const label = "mb-1.5 block text-sm font-semibold text-slate-800";
 const MAX_PHOTO = 10 * 1024 * 1024;
+const MAX_VIDEO = 30 * 1024 * 1024;
+const MAX_VIDEO_SECONDS = 60;
 
 export default function NewApartmentForm() {
   const router = useRouter();
@@ -26,6 +28,7 @@ export default function NewApartmentForm() {
   const [desc, setDesc] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [files, setFiles] = useState<Record<string, File>>({});
+  const [video, setVideo] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -51,6 +54,25 @@ export default function NewApartmentForm() {
       setError("");
       setFiles((prev) => ({ ...prev, [key]: f }));
     };
+  }
+
+  async function pickVideo(e: React.ChangeEvent<HTMLInputElement>) {
+    const input = e.target;
+    const f = input.files?.[0];
+    if (!f) return;
+    if (f.size > MAX_VIDEO) {
+      setError("That video is too large. Please keep it under 30 MB (try recording at 720p).");
+      input.value = "";
+      return;
+    }
+    const secs = await videoSeconds(f);
+    if (secs > MAX_VIDEO_SECONDS) {
+      setError("That video is too long. Please keep it under 1 minute (20 to 45 seconds is ideal).");
+      input.value = "";
+      return;
+    }
+    setError("");
+    setVideo(f);
   }
 
   async function submit(e: React.FormEvent) {
@@ -117,6 +139,22 @@ export default function NewApartmentForm() {
         if (mediaError) throw mediaError;
         const h = await hashImage(file);
         fingerprints.push({ path, photo_hash: h.exact, visual_hash: h.visual });
+      }
+      if (video) {
+        const ext = video.name.split(".").pop()?.toLowerCase() || "mp4";
+        const path = `${user.id}/${id}/video-${Date.now()}.${ext}`;
+        const { error: upError } = await supabase.storage
+          .from("listing-media")
+          .upload(path, video, { contentType: video.type });
+        if (upError) throw upError;
+        uploaded.push(path);
+        const { error: mediaError } = await supabase.rpc("add_vacant_media", {
+          p_id: id,
+          p_kind: "video",
+          p_category: "video",
+          p_path: path,
+        });
+        if (mediaError) throw mediaError;
       }
       // Fingerprints help our team spot copied photos. If this step fails, the apartment is still saved.
       try {
@@ -265,6 +303,21 @@ export default function NewApartmentForm() {
           ))}
         </>
       )}
+
+      <div>
+        <label className={label}>Walkthrough video (optional)</label>
+        <input
+          type="file"
+          accept="video/mp4,video/quicktime,video/webm"
+          onChange={pickVideo}
+          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:font-semibold file:text-brand-700"
+        />
+        <p className="mt-1 text-xs text-slate-500">
+          20 to 45 seconds, under 30 MB. A short video builds trust, but you can post without one. The photos above are
+          still required.
+        </p>
+        {video && <p className="mt-1 text-xs text-brand-700">Selected: {video.name}</p>}
+      </div>
 
       <label className="flex items-start gap-3 text-sm text-slate-700">
         <input

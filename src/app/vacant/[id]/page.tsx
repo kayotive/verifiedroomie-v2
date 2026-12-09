@@ -64,6 +64,7 @@ export default async function VacantDetailPage({ params }: { params: Promise<{ i
   const d = data as Detail;
   const url = (p: string) => supabase.storage.from("listing-media").getPublicUrl(p).data.publicUrl;
   const photos = d.media.filter((m) => m.kind === "photo");
+  const video = d.media.find((m) => m.kind === "video");
 
   return (
     <main className="mx-auto max-w-3xl px-5 py-8">
@@ -79,6 +80,12 @@ export default async function VacantDetailPage({ params }: { params: Promise<{ i
           firstClass="h-72 w-full rounded-2xl object-cover"
           firstWrapClass="sm:col-span-2"
         />
+        {video && (
+          <div className="mt-3">
+            <h2 className="mb-1 font-semibold text-slate-900">Walkthrough video</h2>
+            <video controls preload="metadata" src={url(video.path)} className="w-full rounded-2xl" />
+          </div>
+        )}
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-2">

@@ -15,6 +15,8 @@ export const HISTORY_LABELS: Record<string, { icon: string; text: string }> = {
   vacant_proof_requested: { icon: "📸", text: "Asked an agent for proof of permission" },
   vacant_rejected: { icon: "⚠️", text: "Rejected an apartment" },
   vacant_rented: { icon: "🔴", text: "Marked an apartment rented" },
+  report_resolved: { icon: "🚩", text: "Resolved a report" },
+  report_dismissed: { icon: "🚩", text: "Dismissed a report" },
   id_approved: { icon: "🪪", text: "Approved an ID" },
   id_rejected: { icon: "⚠️", text: "Rejected an ID" },
   suspended: { icon: "⛔", text: "Suspended an account" },
