@@ -427,7 +427,7 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Requests nobody answers",
-          text: "are removed automatically after 7 days, and the connect point is returned to the sender. The same applies to requests to join a group and to group invitations.",
+          text: "are removed automatically after 7 days, and the connect point is returned to the sender. The same applies to requests to join a group and to group invitations. If an agent deletes their account or an apartment, the Connect Point of any group that contacted them about it is returned.",
         },
         {
           label: "Groups",
@@ -436,6 +436,10 @@ export const privacy: LegalDoc = {
         {
           label: "Payments",
           text: "your purchase history is removed when you delete your account. Squad keeps its own record of a payment under its own rules.",
+        },
+        {
+          label: "Records that an account was deleted",
+          text: "when you delete your account we keep a record with no name or email, only the date and the type of account (seeker, owner or agent), so that we can count how many accounts are deleted.",
         },
         {
           label: "Admin records",
