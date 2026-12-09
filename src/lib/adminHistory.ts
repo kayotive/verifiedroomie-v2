@@ -15,6 +15,13 @@ export const HISTORY_LABELS: Record<string, { icon: string; text: string }> = {
   vacant_proof_requested: { icon: "📸", text: "Asked an agent for proof of permission" },
   vacant_rejected: { icon: "⚠️", text: "Rejected an apartment" },
   vacant_rented: { icon: "🔴", text: "Marked an apartment rented" },
+  id_approved: { icon: "🪪", text: "Approved an ID" },
+  id_rejected: { icon: "⚠️", text: "Rejected an ID" },
+  suspended: { icon: "⛔", text: "Suspended an account" },
+  reinstated: { icon: "✅", text: "Reinstated an account" },
+  appeal_closed: { icon: "📬", text: "Closed an appeal" },
+  appeal_rejected: { icon: "📬", text: "Rejected an appeal" },
+  broadcast_sent: { icon: "📢", text: "Sent an announcement" },
   points_credited: { icon: "💳", text: "Added points by hand" },
 };
 

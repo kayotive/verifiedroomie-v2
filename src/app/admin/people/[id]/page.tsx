@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Avatar, Pill } from "@/components/ui";
-import { naira } from "@/lib/groups";
+import { groupPlace, naira } from "@/lib/groups";
 import { ROLE_LABELS } from "@/lib/roles";
 import { HISTORY_LABELS, dayTime, type HistoryRow } from "@/lib/adminHistory";
 
@@ -58,10 +58,21 @@ export default async function AdminPersonPage({ params }: { params: Promise<{ id
   const { data: me } = await supabase.from("profiles").select("is_admin").eq("id", user.id).single();
   if (!me?.is_admin) redirect("/dashboard");
 
-  const [{ data: pData }, { data: hData }] = await Promise.all([
+  const [{ data: pData }, { data: hData }, { data: dData }] = await Promise.all([
     supabase.rpc("admin_person", { p_id: id }),
     supabase.rpc("admin_action_history", { p_filter: "all", p_person: id, p_limit: 100 }),
+    supabase.rpc("admin_group_departures", { p_group: null, p_person: id, p_kind: "all", p_q: null, p_limit: 50 }),
   ]);
+  const moves = (Array.isArray(dData) ? dData : []) as {
+    at: string;
+    kind: string;
+    times_left: number;
+    state: string;
+    area: string | null;
+    leader_name: string | null;
+    group_id: string;
+    back_in_group: boolean;
+  }[];
   const p = pData as Person | null;
   if (!p) notFound();
   const history = (Array.isArray(hData) ? hData : []) as HistoryRow[];
@@ -170,6 +181,21 @@ export default async function AdminPersonPage({ params }: { params: Promise<{ id
           <Link href="/admin/vacant?tab=all" className="mt-3 inline-block font-semibold text-brand-700">
             Open the vacant apartments tool →
           </Link>
+        </Box>
+      )}
+
+      {moves.length > 0 && (
+        <Box title={`Groups left or removed from (${moves.length})`}>
+          <ul className="flex flex-col gap-2">
+            {moves.map((m) => (
+              <li key={m.group_id} className="rounded-xl bg-slate-50 p-2.5">
+                <span className="font-semibold">{m.kind === "removed" ? "Removed from" : "Left"}</span> a group in{" "}
+                {groupPlace(m.state, m.area)} · led by {m.leader_name || "unknown"} · {dayTime(m.at)}
+                {m.kind === "left" && m.times_left > 1 ? ` · left ${m.times_left} times` : ""}
+                {m.back_in_group ? " · is in it again" : ""}
+              </li>
+            ))}
+          </ul>
         </Box>
       )}
 

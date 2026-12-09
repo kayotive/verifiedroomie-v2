@@ -47,6 +47,22 @@ function WalletIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+function InboxIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 13l3-8h12l3 8v6H3z" />
+      <path d="M3 13h5l1 3h6l1-3h5" />
+    </svg>
+  );
+}
+function MegaphoneIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M3 11v2a1 1 0 0 0 1 1h3l8 4V6L7 10H4a1 1 0 0 0-1 1z" />
+      <path d="M19 9a4 4 0 0 1 0 6" />
+    </svg>
+  );
+}
 function ListIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
@@ -83,6 +99,8 @@ export default async function AdminTools() {
     supabase.rpc("admin_payment_counts"),
     supabase.rpc("admin_open_proofs"),
   ]);
+  const { data: inboxCounts } = await supabase.rpc("admin_inbox_counts");
+  const inboxOpen = Number((inboxCounts as { open?: number } | null)?.open ?? 0);
   const stuckPayments = Number((payCounts as { stuck?: number } | null)?.stuck ?? 0);
   const overdueProofs = (Array.isArray(proofs) ? (proofs as { overdue?: boolean }[]) : []).filter((x) => x.overdue).length;
   const vacantWaiting = Number((vacantCounts as { pending?: number } | null)?.pending ?? 0);
@@ -133,6 +151,23 @@ export default async function AdminTools() {
     },
     {
       group: "People and trust",
+      href: "/admin/inbox",
+      icon: InboxIcon,
+      title: "Admin: messages and appeals",
+      job: "Answer what people write to you.",
+      how: "Contact messages, feedback and suspension appeals, each with a status: new, in progress or done.",
+      badge: inboxOpen,
+    },
+    {
+      group: "People and trust",
+      href: "/admin/leavers",
+      icon: UsersIcon,
+      title: "Admin: who left a group",
+      job: "Check complaints about leaving or removal.",
+      how: "See who left or was removed, when, from which group, and who led it.",
+    },
+    {
+      group: "People and trust",
       href: "/admin/photos",
       icon: CameraIcon,
       title: "Admin: profile photos",
@@ -172,6 +207,14 @@ export default async function AdminTools() {
       job: "Solve \"I paid and got nothing\".",
       how: "See every purchase, re-check a payment with Squad, or add the points by hand with a written reason.",
       badge: stuckPayments,
+    },
+    {
+      group: "Money and records",
+      href: "/admin/broadcast",
+      icon: MegaphoneIcon,
+      title: "Admin: announcements",
+      job: "Tell everyone about a change.",
+      how: "Send a notice to everyone, seekers, owners or agents: new pricing, downtime, new rules.",
     },
     {
       group: "Money and records",

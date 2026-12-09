@@ -262,6 +262,15 @@ function build(n: Notification) {
       url: absoluteLink(n.link, "/groups"),
     };
   }
+  if (kind === "announcement") {
+    return {
+      subject: "News from VerifiedRoomie",
+      headline: message,
+      extra: "",
+      buttonText: "Open VerifiedRoomie",
+      url: absoluteLink(n.link, "/dashboard"),
+    };
+  }
   if (kind === "group_leader_changed") {
     return {
       subject: "You are now the group leader",

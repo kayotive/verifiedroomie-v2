@@ -20,6 +20,7 @@ type Detail = {
   agent_photo: string | null;
   agent_id_verified: boolean;
   contacted: boolean;
+  refunded?: boolean;
   whatsapp: string | null;
   media: { kind: string; category: string | null; path: string }[];
 };
@@ -117,7 +118,11 @@ export default async function VacantDetailPage({ params }: { params: Promise<{ i
             </a>
           </>
         ) : d.contacted ? (
-          <p className="text-slate-700">This agent is no longer available.</p>
+          <p className="text-slate-700">
+            {d.refunded
+              ? "You took your Connect Point back for this apartment, so the agent's number is hidden."
+              : "This agent is no longer available."}
+          </p>
         ) : (
           <ContactVacant apartmentId={d.id} points={me.connect_points} />
         )}

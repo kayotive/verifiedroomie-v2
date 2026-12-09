@@ -286,7 +286,11 @@ export default async function VacantPage({
                       {naira(c.yearly_rent)} a year
                     </p>
                     <p className="text-sm text-slate-600">
-                      {c.whatsapp ? `WhatsApp ${prettyPhone(c.whatsapp)}` : "This agent is no longer available."}
+                      {c.whatsapp
+                        ? `WhatsApp ${prettyPhone(c.whatsapp)}`
+                        : c.refunded
+                          ? "You took your point back, so the number is hidden."
+                          : "This agent is no longer available."}
                     </p>
                   </div>
                   <span className="shrink-0 text-sm font-bold text-brand-700 group-hover:underline">Open →</span>

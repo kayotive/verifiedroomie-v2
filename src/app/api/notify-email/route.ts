@@ -30,6 +30,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ skipped: true });
   }
   const n = body.record;
+  // Announcements sent in-app only are stamped as handled when they are created
+  if ((n as { emailed_at?: string | null }).emailed_at) return NextResponse.json({ skipped: true });
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
   const result = await sendNotificationEmail(admin, apiKey, n);

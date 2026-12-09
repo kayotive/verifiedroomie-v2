@@ -157,6 +157,12 @@ export default async function AdminGroupsPage({
                   >
                     View
                   </Link>
+                  <Link
+                    href={`/admin/leavers?group=${g.id}`}
+                    className="rounded-xl border border-slate-200 px-4 py-2.5 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    Who left
+                  </Link>
                   {!ended && (
                     <>
                       {tab === "full" && (

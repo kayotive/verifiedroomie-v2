@@ -171,6 +171,7 @@ export function ReinstateButton({ userId }: { userId: string }) {
     setLoading(true);
     setError("");
     await sendAccountEmail(userId, "appeal_rejected");
+    await createClient().rpc("admin_close_appeals", { p_user: userId, p_note: "Appeal rejected, the person was emailed." });
     setLoading(false);
     setSent(true);
   }
