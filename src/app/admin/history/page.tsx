@@ -67,7 +67,7 @@ export default async function AdminHistoryPage({
               </p>
               <p className="mt-0.5 text-sm text-slate-700">
                 {r.person_id ? (
-                  <Link href={`/admin/people/${r.person_id}`} className="font-semibold text-brand-700">
+                  <Link href={`/admin/people/${r.person_id}?from=${encodeURIComponent(`/admin/history?tab=${tab}`)}`} className="font-semibold text-brand-700">
                     {r.person_name || "Unknown person"}
                   </Link>
                 ) : (

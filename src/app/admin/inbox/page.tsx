@@ -148,7 +148,7 @@ export default async function AdminInboxPage({
                 <>
                   {" "}
                   ·{" "}
-                  <Link href={`/admin/people/${m.user_id}`} className="font-semibold text-brand-700">
+                  <Link href={`/admin/people/${m.user_id}?from=${encodeURIComponent(`/admin/inbox?tab=${tab}&kind=${kind}`)}`} className="font-semibold text-brand-700">
                     See account
                   </Link>
                   {m.user_suspended && <span className="font-semibold text-red-700"> (suspended)</span>}

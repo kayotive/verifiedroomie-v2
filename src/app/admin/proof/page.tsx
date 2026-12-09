@@ -42,7 +42,7 @@ export default async function AdminProofPage() {
         <Pill>📍 {r.area}</Pill>
       </div>
       <p className="mt-2 text-sm text-slate-700">
-        <Link href={`/admin/people/${r.person_id}`} className="font-semibold text-brand-700">
+        <Link href={`/admin/people/${r.person_id}?from=%2Fadmin%2Fproof`} className="font-semibold text-brand-700">
           {r.person_name || "Unknown person"}
         </Link>{" "}
         was asked for proof on {dayTime(r.requested_at)}.

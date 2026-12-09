@@ -47,8 +47,17 @@ function Box({ title, children }: { title: string; children: React.ReactNode }) 
   );
 }
 
-export default async function AdminPersonPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function AdminPersonPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
   const { id } = await params;
+  const sp = await searchParams;
+  // Where the admin came from (only pages inside /admin are allowed)
+  const from = sp.from && /^\/admin\/[A-Za-z0-9/_\-?=&%.]*$/.test(sp.from) && !sp.from.startsWith("//") ? sp.from : null;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
   const {
@@ -80,9 +89,21 @@ export default async function AdminPersonPage({ params }: { params: Promise<{ id
 
   return (
     <main className="mx-auto max-w-3xl px-5 py-8">
-      <Link href="/admin/people" className="text-sm font-semibold text-brand-700">
-        ← Find another person
-      </Link>
+      <div className="flex items-center justify-between gap-3">
+        <Link href="/admin/people" className="text-sm font-semibold text-brand-700">
+          ← Find another person
+        </Link>
+        {from && (
+          <Link
+            href={from}
+            aria-label="Close and go back to where you were"
+            title="Close and go back"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-xl font-bold leading-none text-slate-600 hover:bg-slate-50"
+          >
+            ✕
+          </Link>
+        )}
+      </div>
 
       <div className="mt-4 flex items-center gap-4">
         <Avatar src={p.photo} name={p.name ?? "?"} size={72} />

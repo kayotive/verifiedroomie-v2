@@ -53,6 +53,7 @@ export default async function AdminLeaversPage({
     p_limit: 200,
   });
   const rows = (Array.isArray(data) ? data : []) as Row[];
+  const here = encodeURIComponent(`/admin/leavers?kind=${tab}${group ? `&group=${group}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`);
 
   return (
     <main className="mx-auto max-w-3xl px-5 py-8">
@@ -106,14 +107,14 @@ export default async function AdminLeaversPage({
           <li key={`${r.group_id}-${r.person_id}`} className="rounded-2xl border border-slate-200 bg-white p-4">
             <div className="flex flex-wrap items-center gap-2">
               <Pill tone={r.kind === "removed" ? "red" : "slate"}>{r.kind === "removed" ? "Removed" : "Left"}</Pill>
-              <Link href={`/admin/people/${r.person_id}`} className="font-semibold text-brand-700">
+              <Link href={`/admin/people/${r.person_id}?from=${here}`} className="font-semibold text-brand-700">
                 {r.person_name || "Unknown person"}
               </Link>
               <span className="text-xs text-slate-500">{dayTime(r.at)}</span>
             </div>
             <p className="mt-1 text-sm text-slate-700">
               {GROUP_TYPE_LABELS[r.apartment_type] ?? r.apartment_type} group in {groupPlace(r.state, r.area)} · led by{" "}
-              <Link href={`/admin/people/${r.leader_id}`} className="font-semibold text-brand-700">
+              <Link href={`/admin/people/${r.leader_id}?from=${here}`} className="font-semibold text-brand-700">
                 {r.leader_name || "unknown"}
               </Link>{" "}
               · {r.group_status}
