@@ -51,6 +51,10 @@ const icons: Record<string, string> = {
   group_closed: "🔒",
   group_paused: "⏸️",
   group_hidden: "⚠️",
+  group_leader_changed: "👑",
+  vacant_rented_by_group: "🏠",
+  vacant_refund: "↩️",
+  vacant_reply_nudge: "⏰",
 };
 
 export default function NotificationList({ items }: { items: NotificationItem[] }) {

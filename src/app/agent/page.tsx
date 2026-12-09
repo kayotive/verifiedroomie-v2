@@ -37,6 +37,8 @@ type Ask = {
   asker_first_name: string;
   asker_photo: string | null;
   created_at: string;
+  replied_at: string | null;
+  refunded: boolean;
 };
 
 export default async function AgentPage({
@@ -270,7 +272,7 @@ export default async function AgentPage({
               {asks.map((k) => (
                 <div key={k.id} className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
                   <Avatar src={k.asker_photo} name={k.asker_first_name} size={56} />
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="font-semibold text-slate-900">
                       {k.asker_first_name}, leader of a {k.group_gender === "other" ? "mixed" : k.group_gender} group of{" "}
                       {k.group_size}
@@ -282,6 +284,23 @@ export default async function AgentPage({
                       The group is looking for a {GROUP_TYPE_LABELS[k.group_type] ?? k.group_type} in{" "}
                       {groupPlace(k.group_hub, k.group_area)} · budget {naira(k.group_total_rent)} a year in total
                     </p>
+                    {k.refunded ? (
+                      <p className="mt-2 text-sm font-medium text-red-700">
+                        The leader took the point back because there was no reply.
+                      </p>
+                    ) : k.replied_at ? (
+                      <p className="mt-2 text-sm font-medium text-green-800">You marked this as replied. Thank you.</p>
+                    ) : (
+                      <div className="mt-2 max-w-xs">
+                        <p className="mb-1.5 text-sm text-slate-600">
+                          Message the group on WhatsApp, then tap below. If nobody replies in 3 days, the leader can ask
+                          for the point back.
+                        </p>
+                        <RpcButton fn="mark_contact_replied" args={{ p_contact: k.id }} tone="soft">
+                          I replied to this group
+                        </RpcButton>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}

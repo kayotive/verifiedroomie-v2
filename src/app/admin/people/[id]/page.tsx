@@ -24,6 +24,9 @@ type Person = {
   apartments: { id: string; area: string; status: string; created_at: string }[];
   reports_against: { id: string; type: string; details: string | null; status: string; created_at: string }[];
   reports_made: number;
+  group_contacts: number;
+  group_took_it: number;
+  group_refunds: number;
   payments: { id: string; points: number; amount_kobo: number; status: string; created_at: string; credited_by_hand: boolean }[];
 };
 
@@ -143,6 +146,15 @@ export default async function AdminPersonPage({ params }: { params: Promise<{ id
               </li>
             ))}
           </ul>
+        </Box>
+      )}
+
+      {p.user_type === "agent" && (
+        <Box title="How this agent delivers">
+          <p className="text-sm text-slate-700">
+            Groups contacted: <b>{p.group_contacts}</b> · Groups that took an apartment: <b>{p.group_took_it}</b> ·
+            Points taken back for no reply: <b>{p.group_refunds}</b>
+          </p>
         </Box>
       )}
 

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Avatar, Pill, timeAgo } from "@/components/ui";
 import RpcButton from "@/components/RpcButton";
+import HousedPicker from "./HousedPicker";
 import {
   GROUP_STATUS_LABELS,
   GROUP_TYPE_LABELS,
@@ -351,6 +352,16 @@ export default async function GroupPage({
                 <PersonLine p={m} />
                 <div className="flex shrink-0 flex-col items-end gap-2">
                   {m.role === "owner" && <Pill tone="solid">Started it</Pill>}
+                  {isOwner && m.role === "member" && live && (
+                    <RpcButton
+                      fn="transfer_group_leadership"
+                      args={{ p_group: g.id, p_user: m.user_id }}
+                      tone="soft"
+                      confirm={`Make ${m.first_name} the leader? You become a normal member, and ${m.first_name} will manage the group.`}
+                    >
+                      Make leader
+                    </RpcButton>
+                  )}
                   {isOwner && m.role === "member" && (
                     <RpcButton
                       fn="remove_member"
@@ -444,14 +455,7 @@ export default async function GroupPage({
                 Pause my group
               </RpcButton>
             )}
-            <RpcButton
-              fn="close_group"
-              args={{ p_group: g.id, p_status: "housed" }}
-              tone="green"
-              confirm="Mark your group as housed? It will close, and waiting requests get their Connect Points back."
-            >
-              We found a place 🎉
-            </RpcButton>
+            <HousedPicker groupId={g.id} />
             <RpcButton
               fn="close_group"
               args={{ p_group: g.id, p_status: "closed" }}
@@ -480,6 +484,12 @@ export default async function GroupPage({
           <Link href="/groups/new" className="font-semibold text-brand-700">
             Start a new group
           </Link>
+        </p>
+      )}
+
+      {isOwner && live && g.member_count > 1 && (
+        <p className="mt-8 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
+          Want to step away? Tap Make leader on another member above. Then you can leave and the group carries on.
         </p>
       )}
 

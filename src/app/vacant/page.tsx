@@ -1,3 +1,4 @@
+import ClaimRefund from "./ClaimRefund";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -23,6 +24,12 @@ type Row = {
 };
 
 type Contact = {
+  contact_id: string;
+  replied_at: string | null;
+  refunded: boolean;
+  outcome: string | null;
+  can_claim: boolean;
+  days_left: number;
   apartment_id: string;
   area: string;
   state: string;
@@ -263,8 +270,8 @@ export default async function VacantPage({
             <p className="mt-1 text-sm text-slate-600">Tap an agent to see the apartment and their WhatsApp number.</p>
             <div className="mt-4 flex flex-col gap-3">
               {contacts.map((c) => (
+                <div key={c.apartment_id}>
                 <Link
-                  key={c.apartment_id}
                   href={`/vacant/${c.apartment_id}`}
                   className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-card transition hover:border-brand-300 hover:bg-slate-50"
                 >
@@ -284,6 +291,15 @@ export default async function VacantPage({
                   </div>
                   <span className="shrink-0 text-sm font-bold text-brand-700 group-hover:underline">Open →</span>
                 </Link>
+                <ClaimRefund
+                  contactId={c.contact_id}
+                  replied={!!c.replied_at}
+                  refunded={c.refunded}
+                  took={c.outcome === "rented_to_group"}
+                  canClaim={c.can_claim}
+                  daysLeft={c.days_left}
+                />
+                </div>
               ))}
             </div>
           </div>

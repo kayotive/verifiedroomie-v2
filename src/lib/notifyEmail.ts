@@ -262,6 +262,42 @@ function build(n: Notification) {
       url: absoluteLink(n.link, "/groups"),
     };
   }
+  if (kind === "group_leader_changed") {
+    return {
+      subject: "You are now the group leader",
+      headline: message,
+      extra: "You can now accept people, contact agents and mark the group as housed.",
+      buttonText: "Open the group",
+      url: absoluteLink(n.link, "/groups"),
+    };
+  }
+  if (kind === "vacant_rented_by_group") {
+    return {
+      subject: "A group took your apartment",
+      headline: message,
+      extra: "It is now marked as rented. Thank you for working with VerifiedRoomie groups.",
+      buttonText: "Open my apartments",
+      url: absoluteLink(n.link, "/agent"),
+    };
+  }
+  if (kind === "vacant_refund") {
+    return {
+      subject: "A group took its point back",
+      headline: message,
+      extra: "Replying to groups quickly keeps your apartments trusted.",
+      buttonText: "Open my apartments",
+      url: absoluteLink(n.link, "/agent"),
+    };
+  }
+  if (kind === "vacant_reply_nudge") {
+    return {
+      subject: "A group is waiting to hear from you",
+      headline: message,
+      extra: "After you reply on WhatsApp, tap I replied so the group knows.",
+      buttonText: "Open my apartments",
+      url: absoluteLink(n.link, "/agent"),
+    };
+  }
   if (kind === "group_member_left") {
     return {
       subject: "Someone left your group",
