@@ -116,7 +116,7 @@ export default async function DuplicatesPage({
   };
 
   return (
-    <main className={`mx-auto px-4 py-6 ${tab === "apartments" ? "max-w-4xl" : "max-w-md"}`}>
+    <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
       <Link href="/dashboard" className="text-sm font-semibold text-emerald-700">
         ← Back
       </Link>
@@ -162,7 +162,7 @@ export default async function DuplicatesPage({
       {pairs.length === 0 ? (
         <p className="text-sm text-gray-500">No duplicates found.</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
           {pairs.map((p) => (
             <li key={p.listing_a + p.listing_b} className="rounded-2xl border border-gray-200 p-3">
               <p className="mb-2 text-xs font-semibold text-amber-700">

@@ -64,25 +64,25 @@ export default async function AdminProofPage() {
   );
 
   return (
-    <main className="mx-auto max-w-3xl px-5 py-8">
+    <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
       <Link href="/dashboard" className="text-sm font-semibold text-brand-700">
         ← Back
       </Link>
       <h1 className="mt-3 text-3xl font-extrabold text-slate-900">Admin: proof overdue</h1>
-      <p className="mt-1 text-slate-600">
+      <p className="mt-1 max-w-3xl text-slate-600">
         Owners and agents you asked for proof. People have 3 days to email it to the support address. When it arrives,
         press <b>Proof received</b>. When 3 days pass with no answer it moves to Overdue and you get a notice each
         morning. Then ask again, or take the listing down.
       </p>
 
       <h2 className="mt-8 text-xl font-extrabold text-slate-900">Overdue ({overdue.length})</h2>
-      <div className="mt-3 flex flex-col gap-4">
+      <div className="mt-3 grid items-start gap-4 lg:grid-cols-2">
         {overdue.length === 0 && <p className="rounded-2xl bg-slate-50 p-6 text-center text-slate-600">Nothing overdue.</p>}
         {overdue.map(card)}
       </div>
 
       <h2 className="mt-8 text-xl font-extrabold text-slate-900">Still within 3 days ({waiting.length})</h2>
-      <div className="mt-3 flex flex-col gap-4">
+      <div className="mt-3 grid items-start gap-4 lg:grid-cols-2">
         {waiting.length === 0 && <p className="rounded-2xl bg-slate-50 p-6 text-center text-slate-600">Nothing waiting.</p>}
         {waiting.map(card)}
       </div>

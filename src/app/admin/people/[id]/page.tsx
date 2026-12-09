@@ -40,7 +40,7 @@ const REPORT_TYPES: Record<string, string> = {
 
 function Box({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-5 rounded-3xl border border-slate-200 bg-white p-5">
+    <section className="mb-5 break-inside-avoid rounded-3xl border border-slate-200 bg-white p-5">
       <h2 className="font-extrabold text-slate-900">{title}</h2>
       <div className="mt-2 text-sm text-slate-700">{children}</div>
     </section>
@@ -88,7 +88,7 @@ export default async function AdminPersonPage({
   const openReports = p.reports_against.filter((r) => r.status === "open").length;
 
   return (
-    <main className="mx-auto max-w-3xl px-5 py-8">
+    <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
       <div className="flex items-center justify-between gap-3">
         <Link href="/admin/people" className="text-sm font-semibold text-brand-700">
           ← Find another person
@@ -143,6 +143,7 @@ export default async function AdminPersonPage({
         </p>
       )}
 
+      <div className="mt-5 lg:columns-2 lg:gap-5">
       <Box title={`Reports against this person (${p.reports_against.length})`}>
         {p.reports_against.length === 0 ? (
           "None."
@@ -258,6 +259,7 @@ export default async function AdminPersonPage({
           </ul>
         )}
       </Box>
+      </div>
     </main>
   );
 }

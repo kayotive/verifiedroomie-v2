@@ -64,7 +64,7 @@ export default function BroadcastForm() {
 
   const input = "w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none";
   return (
-    <div className="mt-6 rounded-3xl border border-slate-200 bg-white p-5">
+    <div className="rounded-3xl border border-slate-200 bg-white p-5">
       <h2 className="font-extrabold text-slate-900">Write an announcement</h2>
 
       <p className="mt-3 text-sm font-semibold text-slate-700">Who should get it?</p>

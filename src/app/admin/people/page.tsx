@@ -34,12 +34,12 @@ export default async function AdminPeoplePage({
   const people = (Array.isArray(data) ? data : []) as Found[];
 
   return (
-    <main className="mx-auto max-w-3xl px-5 py-8">
+    <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
       <Link href="/dashboard" className="text-sm font-semibold text-brand-700">
         ← Back
       </Link>
       <h1 className="mt-3 text-3xl font-extrabold text-slate-900">Admin: find a person</h1>
-      <p className="mt-1 text-slate-600">
+      <p className="mt-1 max-w-3xl text-slate-600">
         Type a name or an email address. Open the person to see their role, points, ID status, listings, reports,
         payments and everything admins have done about them, all in one place.
       </p>
@@ -57,7 +57,7 @@ export default async function AdminPeoplePage({
 
       {q.length > 0 && q.length < 2 && <p className="mt-4 text-sm text-slate-600">Type at least 2 letters.</p>}
       {q.length >= 2 && (
-        <ul className="mt-6 flex flex-col gap-3">
+        <ul className="mt-6 grid items-start gap-4 lg:grid-cols-2">
           {people.length === 0 && <li className="rounded-2xl bg-slate-50 p-6 text-center text-slate-600">Nobody found.</li>}
           {people.map((p) => (
             <li key={p.id}>

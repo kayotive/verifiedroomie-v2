@@ -59,7 +59,7 @@ export default async function AdminPhotosPage() {
   const unreviewed = (newData ?? []) as Row[];
 
   return (
-    <main className="mx-auto max-w-md px-4 py-6">
+    <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
       <Link href="/dashboard" className="text-sm font-semibold text-emerald-700">
         ← Back
       </Link>
@@ -75,7 +75,7 @@ export default async function AdminPhotosPage() {
       {flagged.length === 0 ? (
         <p className="mb-6 text-sm text-gray-500">No flagged profiles.</p>
       ) : (
-        <ul className="mb-6 flex flex-col gap-4">
+        <ul className="mb-6 grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
           {flagged.map((r) => {
             const expired =
               !!r.photo_flagged_at && Date.now() - new Date(r.photo_flagged_at).getTime() > DAY_MS;
@@ -111,7 +111,7 @@ export default async function AdminPhotosPage() {
           {(count ?? 0) > unreviewed.length && (
             <p className="mb-2 text-sm text-gray-500">Showing the newest {unreviewed.length}.</p>
           )}
-          <ul className="flex flex-col gap-4">
+          <ul className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
             {unreviewed.map((r) => (
               <li key={r.id} className="rounded-2xl border border-gray-200 p-3">
                 <div className="flex items-center gap-3">

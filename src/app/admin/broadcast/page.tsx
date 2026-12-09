@@ -28,19 +28,21 @@ export default async function AdminBroadcastPage() {
   const sent = (Array.isArray(data) ? data : []) as Sent[];
 
   return (
-    <main className="mx-auto max-w-3xl px-5 py-8">
+    <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
       <Link href="/dashboard" className="text-sm font-semibold text-brand-700">
         ← Back
       </Link>
       <h1 className="mt-3 text-3xl font-extrabold text-slate-900">Admin: announcements</h1>
-      <p className="mt-1 text-slate-600">
+      <p className="mt-1 max-w-3xl text-slate-600">
         Tell people about a change: new pricing, planned downtime, new rules. It appears in their notification bell.
         You can send 3 a day, so people are not flooded. Every announcement is saved in the action history.
       </p>
 
+      <div className="mt-6 grid items-start gap-8 lg:grid-cols-2">
       <BroadcastForm />
+      <div>
 
-      <h2 className="mt-10 text-xl font-extrabold text-slate-900">Sent so far</h2>
+      <h2 className="text-xl font-extrabold text-slate-900">Sent so far</h2>
       <ul className="mt-3 flex flex-col gap-3">
         {sent.length === 0 && <li className="rounded-2xl bg-slate-50 p-6 text-center text-slate-600">Nothing sent yet.</li>}
         {sent.map((s) => (
@@ -53,6 +55,8 @@ export default async function AdminBroadcastPage() {
           </li>
         ))}
       </ul>
+      </div>
+      </div>
     </main>
   );
 }

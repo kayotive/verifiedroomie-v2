@@ -54,12 +54,12 @@ export default async function AdminPaymentsPage({
   const counts = (countData ?? {}) as Record<string, number>;
 
   return (
-    <main className="mx-auto max-w-3xl px-5 py-8">
+    <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
       <Link href="/dashboard" className="text-sm font-semibold text-brand-700">
         ← Back
       </Link>
       <h1 className="mt-3 text-3xl font-extrabold text-slate-900">Admin: payments</h1>
-      <p className="mt-1 text-slate-600">
+      <p className="mt-1 max-w-3xl text-slate-600">
         Every Connect Points purchase. When someone taps Buy, a payment is created here as &quot;started&quot;. It turns
         &quot;Paid&quot; by itself when Squad confirms it. &quot;Needs a look&quot; lists payments started more than 15
         minutes ago that were never confirmed. Most are people who closed the page without paying. A few may be people who
@@ -92,7 +92,7 @@ export default async function AdminPaymentsPage({
         ))}
       </div>
 
-      <div className="mt-6 flex flex-col gap-4">
+      <div className="mt-6 grid items-start gap-4 lg:grid-cols-2">
         {rows.length === 0 && (
           <p className="rounded-2xl bg-slate-50 p-6 text-center text-slate-600">
             {tab === "stuck" ? "Nothing needs a look. Every started payment was confirmed." : "Nothing here."}

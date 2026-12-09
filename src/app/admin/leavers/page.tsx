@@ -56,12 +56,12 @@ export default async function AdminLeaversPage({
   const here = encodeURIComponent(`/admin/leavers?kind=${tab}${group ? `&group=${group}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`);
 
   return (
-    <main className="mx-auto max-w-3xl px-5 py-8">
+    <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
       <Link href="/dashboard" className="text-sm font-semibold text-brand-700">
         ← Back
       </Link>
       <h1 className="mt-3 text-3xl font-extrabold text-slate-900">Admin: who left a group</h1>
-      <p className="mt-1 text-slate-600">
+      <p className="mt-1 max-w-3xl text-slate-600">
         People who left a group by choice, and people a leader removed. Use it when someone complains that they were
         removed, or that a member left. A removed person cannot ask to join that group again. Someone who left can
         come back once.
@@ -101,7 +101,7 @@ export default async function AdminLeaversPage({
         ))}
       </div>
 
-      <ul className="mt-6 flex flex-col gap-3">
+      <ul className="mt-6 grid items-start gap-4 lg:grid-cols-2">
         {rows.length === 0 && <li className="rounded-2xl bg-slate-50 p-6 text-center text-slate-600">Nobody found.</li>}
         {rows.map((r) => (
           <li key={`${r.group_id}-${r.person_id}`} className="rounded-2xl border border-slate-200 bg-white p-4">

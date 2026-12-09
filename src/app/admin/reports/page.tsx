@@ -71,7 +71,7 @@ export default async function AdminReportsPage() {
   const suspended = (suspendedRows ?? []) as Suspended[];
 
   return (
-    <main className="mx-auto max-w-md px-4 py-6">
+    <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
       <Link href="/dashboard" className="text-sm font-semibold text-emerald-700">
         ← Back
       </Link>
@@ -83,7 +83,7 @@ export default async function AdminReportsPage() {
       {grouped.length === 0 ? (
         <p className="mb-6 text-sm text-gray-500">No open reports.</p>
       ) : (
-        <ul className="mb-6 flex flex-col gap-4">
+        <ul className="mb-6 grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
           {grouped.map(([userId, list]) => {
             const first = list[0];
             return (

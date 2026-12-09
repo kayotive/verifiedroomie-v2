@@ -70,12 +70,12 @@ export default async function AdminInboxPage({
   const c = (counts ?? {}) as { new?: number; in_progress?: number; open?: number; appeals?: number };
 
   return (
-    <main className="mx-auto max-w-3xl px-5 py-8">
+    <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
       <Link href="/dashboard" className="text-sm font-semibold text-brand-700">
         ← Back
       </Link>
       <h1 className="mt-3 text-3xl font-extrabold text-slate-900">Admin: messages and appeals</h1>
-      <p className="mt-1 text-slate-600">
+      <p className="mt-1 max-w-3xl text-slate-600">
         Everything people write to you through the Contact and Feedback forms, including suspension appeals. Every
         message has a status so nothing is forgotten. Reply by email from here, then mark it done. Reinstating a
         person closes their appeal by itself.
@@ -111,7 +111,7 @@ export default async function AdminInboxPage({
         ))}
       </div>
 
-      <ul className="mt-6 flex flex-col gap-3">
+      <ul className="mt-6 grid items-start gap-4 lg:grid-cols-2">
         {rows.length === 0 && (
           <li className="rounded-2xl bg-slate-50 p-6 text-center text-slate-600">
             {tab === "open" ? "Nothing is waiting. Well done." : "Nothing here yet."}

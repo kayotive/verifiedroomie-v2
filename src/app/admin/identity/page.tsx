@@ -50,7 +50,7 @@ export default async function AdminIdentityPage() {
   );
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-6">
+    <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
       <Link href="/dashboard" className="text-sm font-semibold text-emerald-700">
         ← Back
       </Link>
@@ -64,7 +64,7 @@ export default async function AdminIdentityPage() {
       {docs.length === 0 ? (
         <p className="mb-6 text-sm text-gray-500">Nothing waiting for review.</p>
       ) : (
-        <ul className="mb-6 flex flex-col gap-4">
+        <ul className="mb-6 grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
           {docs.map((d) => (
             <li key={d.id} className="rounded-2xl border border-gray-200 p-3">
               <div className="flex flex-col items-start gap-1">

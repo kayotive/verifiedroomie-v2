@@ -85,6 +85,27 @@ type Tool = {
  * Every admin tool, each with what it is for and what you do with it.
  * Shown on the dashboard and on /admin. A number on a tile means work is waiting.
  */
+const GROUP_STYLE: Record<string, { heading: string; dot: string; card: string; icon: string }> = {
+  "People and trust": {
+    heading: "text-brand-700",
+    dot: "bg-brand-600",
+    card: "border-brand-100 border-l-brand-600 bg-brand-50/60 hover:border-brand-300 hover:border-l-brand-600",
+    icon: "bg-brand-100 text-brand-700 group-hover:bg-brand-600 group-hover:text-white",
+  },
+  Listings: {
+    heading: "text-amber-700",
+    dot: "bg-amber-500",
+    card: "border-amber-100 border-l-amber-500 bg-amber-50/70 hover:border-amber-300 hover:border-l-amber-500",
+    icon: "bg-amber-100 text-amber-700 group-hover:bg-amber-500 group-hover:text-white",
+  },
+  "Money and records": {
+    heading: "text-green-700",
+    dot: "bg-green-600",
+    card: "border-green-100 border-l-green-600 bg-green-50/60 hover:border-green-300 hover:border-l-green-600",
+    icon: "bg-green-100 text-green-700 group-hover:bg-green-600 group-hover:text-white",
+  },
+};
+
 export default async function AdminTools() {
   const supabase = await createClient();
 
@@ -234,9 +255,14 @@ export default async function AdminTools() {
         </h2>
         <p className="text-sm text-slate-500">A number on a tool means something is waiting for you.</p>
       </div>
-      {["People and trust", "Listings", "Money and records"].map((g) => (
+      {["People and trust", "Listings", "Money and records"].map((g) => {
+        const c = GROUP_STYLE[g];
+        return (
         <div key={g} className="mt-6">
-          <h3 className="text-sm font-bold uppercase tracking-wide text-slate-500">{g}</h3>
+          <h3 className={`flex items-center gap-2 text-sm font-bold uppercase tracking-wide ${c.heading}`}>
+            <span className={`h-2.5 w-2.5 rounded-full ${c.dot}`} aria-hidden="true" />
+            {g}
+          </h3>
           <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {tools
               .filter((t) => t.group === g)
@@ -244,16 +270,16 @@ export default async function AdminTools() {
                 <Link
                   key={t.href}
                   href={t.href}
-                  className="group relative flex items-start gap-4 rounded-3xl border border-slate-200 bg-white p-5 transition duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-card"
+                  className={`group relative flex items-start gap-4 rounded-3xl border border-l-[6px] p-5 transition duration-200 hover:-translate-y-1 hover:shadow-card ${c.card}`}
                 >
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
+                  <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition ${c.icon}`}>
                     <t.icon className="h-6 w-6" />
                   </span>
                   <span className="min-w-0">
                     <span className="flex flex-wrap items-center gap-2 font-bold text-slate-900">
                       {t.title}
                       {!!t.badge && (
-                        <span className="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-white">
+                        <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white shadow-sm">
                           {t.badge} waiting
                         </span>
                       )}
@@ -265,7 +291,8 @@ export default async function AdminTools() {
               ))}
           </div>
         </div>
-      ))}
+        );
+      })}
     </section>
   );
 }

@@ -69,12 +69,12 @@ export default async function AdminVacantPage({
   const url = (p: string) => supabase.storage.from("listing-media").getPublicUrl(p).data.publicUrl;
 
   return (
-    <main className="mx-auto max-w-4xl px-5 py-8">
+    <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
       <Link href="/dashboard" className="text-sm font-semibold text-brand-700">
         ← Back
       </Link>
       <h1 className="mt-3 text-3xl font-extrabold text-slate-900">Vacant apartments</h1>
-      <p className="mt-1 text-slate-600">
+      <p className="mt-1 max-w-3xl text-slate-600">
         Every apartment is checked here before it goes live. Look at the agent&apos;s face and make sure it matches
         the name, then look through the photos. Rejecting a live apartment takes it down.
       </p>
@@ -100,7 +100,7 @@ export default async function AdminVacantPage({
         ))}
       </div>
 
-      <div className="mt-6 flex flex-col gap-5">
+      <div className="mt-6 grid items-start gap-4 lg:grid-cols-2">
         {rows.length === 0 && <p className="rounded-2xl bg-slate-50 p-6 text-center text-slate-600">Nothing here.</p>}
         {rows.map((r) => (
           <article key={r.id} className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 pl-7 shadow-card">

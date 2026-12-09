@@ -42,7 +42,7 @@ export default async function AdminApartmentsPage() {
   const listings = (listingRows ?? []) as unknown as ListingRow[];
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-6">
+    <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
       <Link href="/dashboard" className="text-sm font-semibold text-emerald-700">
         ← Back
       </Link>
@@ -58,7 +58,7 @@ export default async function AdminApartmentsPage() {
       {listings.length === 0 ? (
         <p className="text-sm text-gray-500">No unverified listings.</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
           {listings.map((l) => (
             <li key={l.id} className="rounded-2xl border border-gray-200 p-3">
               <p className="font-semibold text-gray-900">

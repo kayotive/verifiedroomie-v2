@@ -79,12 +79,12 @@ export default async function AdminGroupsPage({
   };
 
   return (
-    <main className="mx-auto max-w-4xl px-5 py-8 sm:px-8">
+    <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
       <Link href="/dashboard" className="text-sm font-semibold text-brand-700 hover:text-brand-800">
         ← Back to dashboard
       </Link>
       <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">Groups</h1>
-      <p className="mt-1 text-slate-600">
+      <p className="mt-1 max-w-3xl text-slate-600">
         <strong>Looking</strong> groups still have free places. <strong>Full</strong> groups have all their
         people. <strong>Ended</strong> groups were closed or housed, and are kept for your records.
       </p>
@@ -116,7 +116,7 @@ export default async function AdminGroupsPage({
       {rows.length === 0 ? (
         <p className="mt-8 rounded-2xl bg-slate-50 p-6 text-center text-slate-600">{emptyText[tab]}</p>
       ) : (
-        <ul className="mt-6 flex flex-col gap-3">
+        <ul className="mt-6 grid items-start gap-4 lg:grid-cols-2">
           {rows.map((g) => {
             const ended = tab === "ended";
             return (
