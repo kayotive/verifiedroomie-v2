@@ -53,6 +53,7 @@ const icons: Record<string, string> = {
   group_hidden: "⚠️",
   group_leader_changed: "👑",
   announcement: "📢",
+  system_health: "🩺",
   vacant_rented_by_group: "🏠",
   vacant_refund: "↩️",
   vacant_reply_nudge: "⏰",

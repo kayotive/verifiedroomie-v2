@@ -262,6 +262,15 @@ function build(n: Notification) {
       url: absoluteLink(n.link, "/groups"),
     };
   }
+  if (kind === "system_health") {
+    return {
+      subject: "VerifiedRoomie health check",
+      headline: message,
+      extra: "This is the daily check of the automatic jobs. It only emails when something needs a look, plus a short all-fine note on Mondays.",
+      buttonText: "Open system health",
+      url: absoluteLink(n.link, "/admin/health"),
+    };
+  }
   if (kind === "announcement") {
     return {
       subject: "News from VerifiedRoomie",
