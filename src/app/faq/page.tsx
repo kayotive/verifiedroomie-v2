@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import ContactLinks from "@/components/ContactLinks";
+import { PAYMENTS_LIVE } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "FAQ",
@@ -19,11 +20,11 @@ const groups: Group[] = [
     items: [
       {
         q: "What is VerifiedRoomie?",
-        a: "VerifiedRoomie helps students, corps members, working professionals and other adults across all 36 Nigerian states and the FCT find compatible, verified housemates. You can either have a space and look for a housemate, or look for a space and a housemate.",
+        a: "VerifiedRoomie helps students, corps members, working professionals and other adults across all 36 Nigerian states and the FCT find compatible, verified housemates. You can have a space and look for a housemate, look for a space and a housemate, search together with a group, or (if you are an estate agent) show vacant apartments to groups that are ready to rent.",
       },
       {
         q: "Is it free to join?",
-        a: "Yes. Creating a profile and browsing are free. You only use a Connect Point when you send a connection request, and you can buy points when you need them.",
+        a: "Yes. Creating a profile and browsing are free, and so is starting a search group. You use a Connect Point when you send a connection request, ask to join a group, invite someone to your group, or contact an agent. You can buy points when you need them.",
       },
       {
         q: "How do I sign up?",
@@ -38,6 +39,14 @@ const groups: Group[] = [
         a: "If you have an apartment, you post a listing and can browse people who are looking for a place. If you are looking, you browse listings, save the ones you like and send connection requests.",
       },
       {
+        q: "I am an estate agent. Can I join?",
+        a: "Yes. Choose the agent option when you set up your profile. You must get your ID approved before you can post, and every vacant apartment is checked by our team before it shows. Posting is free. An agent account cannot look for roommates and cannot switch to another type of account.",
+      },
+      {
+        q: "Can I switch between “I have an apartment” and “I'm looking”?",
+        a: "Yes, but not more than once every 7 days. When you switch, requests still waiting are cancelled and the Connect Points spent on them go back to the people who sent them.",
+      },
+      {
         q: "Can I change my name or gender later?",
         a: "No. Your full name and gender are locked after you sign up, so other members can trust what they see. You can change your photo, bio and most other details from My profile.",
       },
@@ -49,11 +58,11 @@ const groups: Group[] = [
     items: [
       {
         q: "What does “ID verified” mean?",
-        a: "You uploaded a government ID and our team reviewed it. The badge only appears after our team approves it.",
+        a: "You uploaded a government ID and our team reviewed it. The badge only appears after our team approves it. Agents must have it before they can post.",
       },
       {
         q: "What does “Apartment verified” mean?",
-        a: "Our team reviewed the apartment's photos, video and location before the badge was added to the listing.",
+        a: "Our team reviewed the apartment's photos, video and location before the badge was added to the listing. We may also ask an owner for proof that the place is theirs to offer, such as a tenancy or ownership document or a utility bill.",
       },
       {
         q: "How do I get my ID verified?",
@@ -75,7 +84,7 @@ const groups: Group[] = [
     items: [
       {
         q: "What are Connect Points?",
-        a: "Connect Points are what you spend to send a connection request. Sending one request costs one Connect Point.",
+        a: "Connect Points are what you spend to reach someone. One point is used each time you send a connection request, ask to join a group, invite someone to your group, or (as a group leader) contact an agent.",
       },
       {
         q: "How do I connect with someone?",
@@ -83,11 +92,15 @@ const groups: Group[] = [
       },
       {
         q: "When do I see someone's phone number?",
-        a: "Only after your request is accepted. The number then appears on your Requests page. We don't show phone numbers before that, and we don't put them in emails.",
+        a: "Only after your request is accepted. The number then appears on your Requests page. We don't show phone numbers before that, and we don't put them in emails. In a group, members share the group's WhatsApp chat instead. A group leader sees an agent's WhatsApp number after contacting that agent.",
       },
       {
         q: "What happens if my request is declined?",
-        a: "You'll get a notification. If a Connect Point is returned to you, you'll get a notification for that too.",
+        a: "You'll get a notification. A declined request is not refunded. If a Connect Point is returned to you for another reason, you'll get a notification for that too.",
+      },
+      {
+        q: "When do I get my Connect Point back?",
+        a: "When a request is not answered within 7 days, when the listing or group is deleted or closed, when the other person deletes their account, when an owner switches to a seeker account, when the group you invited someone to fills up, and when a group leader takes a point back from an agent who never replied. You do not get it back if the request is declined or if you cancel it yourself.",
       },
       {
         q: "How will I know when someone sends me a request?",
@@ -105,7 +118,17 @@ const groups: Group[] = [
     items: [
       {
         q: "Do I have to pay to use VerifiedRoomie?",
-        a: "Not right now. Payments are not active yet and no money can be charged. When they start, you will see the packages on the home page.",
+        a: PAYMENTS_LIVE
+          ? "Browsing and creating a profile are free. You buy Connect Points only when you want to contact someone, in the packages shown on the home page. Payment is handled by Squad."
+          : "Not right now. Payments are not open yet and no money can be charged. When they start, you will see the packages on the home page.",
+      },
+      {
+        q: "I paid but my points did not arrive. What now?",
+        a: "Payments are handled by Squad. Points are added as soon as Squad confirms the payment, which is usually within a minute. If they have not arrived after a few minutes, contact us with the date, the amount and your email, and we will check with Squad and add the points.",
+      },
+      {
+        q: "Can I get my money back for points I bought?",
+        a: "Points you have bought are not refunded as money. A point that is returned to you by one of the rules above goes back as a point.",
       },
       {
         q: "Do Connect Points expire?",
@@ -137,6 +160,14 @@ const groups: Group[] = [
         q: "How do I hide my listing once it is taken?",
         a: "Open the listing from your dashboard and use the controls to mark it as taken or to confirm availability.",
       },
+      {
+        q: "Why did my listing disappear from seekers?",
+        a: "A listing that has not been confirmed for 30 days stops showing until you confirm that it is still available. Open it from your dashboard and confirm. Our team may also hide or remove a listing that breaks the rules, and you will be told why.",
+      },
+      {
+        q: "Why did the team ask me for proof?",
+        a: "To keep fake listings out. We may ask you to send proof that you may offer the apartment, such as a tenancy or ownership document or a utility bill. Once we have seen it we mark the apartment as verified.",
+      },
     ],
   },
   {
@@ -151,9 +182,57 @@ const groups: Group[] = [
         q: "I found a place. Can I hide my profile?",
         a: "Yes. Once you have found somewhere, you can hide your profile so owners stop finding you. You can show it again whenever you like.",
       },
+    ],
+  },
+  {
+    icon: "👥",
+    title: "Search groups (Looking Together)",
+    items: [
       {
-        q: "Can I look for a place with a group of friends?",
-        a: "Group apartment hunting is coming soon.",
+        q: "What is a search group?",
+        a: "A group of seekers of the same gender who look for a place together. Anyone without an apartment can start one for free. Others ask to join (one Connect Point), or the leader invites people who switched on “Open to being invited” (one Connect Point for the leader).",
+      },
+      {
+        q: "Who sees the group's WhatsApp chat?",
+        a: "Only the leader and accepted members. Please do not share the link with anyone else.",
+      },
+      {
+        q: "What if the leader wants to leave?",
+        a: "The leader taps Make leader on another member, and then can leave. Or the leader can close the group.",
+      },
+      {
+        q: "Can I leave a group and come back?",
+        a: "You can leave and ask to join again once. After you leave a second time you cannot ask to join that group again. If a leader removes you, you cannot ask to join that group again or be invited to it.",
+      },
+      {
+        q: "My group is not full after a long time. What happens?",
+        a: "A group that stays open for 30 days without filling up pauses itself. The leader can open it again at any time.",
+      },
+      {
+        q: "We found a place. What do I do?",
+        a: "The leader taps “We found a place” and tells us whether it was an agent's apartment. The group closes as housed, and if it was an agent's apartment we mark it as rented. Members can still see the past group card for 7 days.",
+      },
+    ],
+  },
+  {
+    icon: "🏢",
+    title: "Agents and vacant apartments",
+    items: [
+      {
+        q: "Who can see the vacant apartments?",
+        a: "Only the leader of a full, open group. Contacting an agent costs one Connect Point and shows the agent's WhatsApp number. The agent is told a group asked.",
+      },
+      {
+        q: "The agent never replied. Can I get my point back?",
+        a: "Yes. If the agent has not replied within 3 days, a button appears under that agent in Agents you contacted. Tapping it returns your point and hides the agent's number. It does not work if the agent has said they replied.",
+      },
+      {
+        q: "How do agents reply?",
+        a: "Message the group on WhatsApp, then tap “I replied to this group”. Agents get a reminder after 2 days. Apartments must be confirmed as still available every 30 days, with a reminder on day 25, and marked as rented when taken.",
+      },
+      {
+        q: "Does VerifiedRoomie take a fee from agents or groups?",
+        a: "No. Posting is free for agents. We never take rent, a deposit or an agent fee through the app. If an agent asks you to pay before you have seen the place, report the agent from the apartment page.",
       },
     ],
   },
@@ -172,6 +251,14 @@ const groups: Group[] = [
       {
         q: "I forgot my password. What do I do?",
         a: "On the Login page, tap “Forgot your password?”, enter your email and follow the link we send you. After you set a new password, you'll be asked to log in again.",
+      },
+      {
+        q: "My account was suspended. What can I do?",
+        a: "The suspended page shows the reason. If you think it was a mistake, use the Contact page and choose “Appeal a suspension”. Every appeal is reviewed, and your account is reinstated if we agree.",
+      },
+      {
+        q: "How do I delete my account?",
+        a: "Open Profile and choose Delete account. Your profile, photos, ID document, listing and requests are removed straight away, and unused Connect Points are lost. If you lead a group, the group is deleted. This cannot be undone.",
       },
       {
         q: "Why was I logged out?",

@@ -22,10 +22,16 @@ export const LEGAL_ADDRESS = "";
 export const SUPPORT_EMAIL = "askverifiedroomie@gmail.com";
 
 /** Shown at the top of every legal page. Update it each time the text changes. */
-export const LAST_UPDATED = "2 December 2026";
+export const LAST_UPDATED = "9 December 2026";
 
 /** Saved with each new account so there is a record of what they agreed to. */
-export const LEGAL_VERSION = "2026-12-02";
+export const LEGAL_VERSION = "2026-12-09";
+
+/**
+ * Switch to true on the day real payments go live (after Squad approves the business).
+ * The FAQ then says that points can be bought; until then it says payments are not open yet.
+ */
+export const PAYMENTS_LIVE = false;
 
 /** How long messages from logged-out visitors are kept. CONFIRM WITH LAWYER. */
 const VISITOR_MESSAGE_MONTHS = 12;
@@ -86,8 +92,8 @@ export const terms: LegalDoc = {
     {
       heading: "About VerifiedRoomie",
       paragraphs: [
-        'VerifiedRoomie helps people who have a room or apartment to share ("owners") meet people who are looking for one ("seekers").',
-        "We provide the platform only. We are not a landlord, agent or broker. We are not a party to any rent, housing or roommate arrangement between users. We do not own, manage or inspect any property, and we do not guarantee any listing or any person.",
+        'VerifiedRoomie helps people who have a room or apartment to share ("owners") meet people who are looking for one ("seekers"). Seekers can also search together in a group ("Looking Together"), and estate agents ("agents") can show vacant apartments to groups that are ready to rent.',
+        "We provide the platform only. We are not a landlord, agent or broker. We are not a party to any rent, housing or roommate arrangement between users. Agents are independent people. We do not employ, represent or endorse them, we do not take part in their rent or fees, and we do not own, manage or inspect any property. We do not guarantee any listing, group, agent or person.",
       ],
     },
     {
@@ -97,6 +103,7 @@ export const terms: LegalDoc = {
         "You may have one account only, and each account needs its own phone number.",
         "The information you give must be true, and you must keep it up to date.",
         "You must use VerifiedRoomie only for lawful purposes and only to find a roommate or a room.",
+        "An agent account is for estate agents only. An agent must have an approved ID before posting, cannot look for roommates and cannot switch to another type of account.",
       ],
     },
     {
@@ -105,7 +112,7 @@ export const terms: LegalDoc = {
         "You are responsible for keeping your password safe and for everything done through your account.",
         "You must not share your account, sell it or pretend to be someone else.",
         "To protect everyone, you are signed out automatically after a short time away from the app.",
-        "You can switch between seeker and owner, but not more than once every 7 days.",
+        "You can switch between seeker and owner, but not more than once every 7 days. When you switch, requests still waiting are cancelled and any Connect Points spent on them go back to the sender.",
       ],
     },
     {
@@ -122,11 +129,11 @@ export const terms: LegalDoc = {
         },
         {
           label: "ID verified",
-          text: "our team reviewed an identity document you submitted.",
+          text: "our team reviewed an identity document you submitted. Agents must have this before they can post.",
         },
         {
           label: "Apartment verified",
-          text: "our team reviewed the listing information you gave.",
+          text: "our team reviewed the listing information you gave. We may ask you for proof that you may offer the place, such as a tenancy or ownership document or a utility bill, and we may remove a listing if the proof is not given.",
         },
       ],
       after: [
@@ -140,19 +147,49 @@ export const terms: LegalDoc = {
         "A listing must describe a real place that you have the right to offer, with accurate price, area, availability and photos of that place.",
         "You must confirm availability regularly. A listing that has not been confirmed for 30 days stops showing to seekers until you confirm it again.",
         "Do not put phone numbers or other contact details in your bio, listing description or photos. Contact details are shared only through the connection process described below.",
-        "We may hide, edit or remove any listing that breaks these Terms.",
+        "We may hide, edit or remove any listing that breaks these Terms. When we remove a listing, the owner is told why.",
+        "A listing that copies another person's photos or text may be treated as a duplicate and removed.",
+      ],
+    },
+    {
+      heading: "Search groups (Looking Together)",
+      paragraphs: [
+        "A seeker who has no apartment yet can start a search group. Starting a group is free. Groups are for people of the same gender.",
+      ],
+      bullets: [
+        "To join a group, a seeker sends a request that costs one Connect Point. A group leader can also invite a seeker who has switched on \"Open to being invited\". An invitation costs the leader one Connect Point. Accepting an invitation is free.",
+        "The leader accepts or declines requests. A declined request or a declined invitation is not refunded. A request or invitation that nobody answers within 7 days ends by itself and the point is returned. Points are also returned if the group is closed, marked as housed or deleted, if it fills up while an invitation is waiting, or if the person joins another group or deletes their account.",
+        "The group's WhatsApp chat link is shown only to the leader and accepted members. Do not share it with anyone else.",
+        "A leader may remove a member. A removed person cannot ask to join that group again and cannot be invited to it again. A person who leaves by choice may return once. After leaving a second time, they cannot ask to join that group again.",
+        "A leader cannot simply walk away. A leader who wants to leave must first make another member the leader, or close the group.",
+        "A group that is open for 30 days without filling up pauses itself. The leader can open it again.",
+        "When a group ends (found a place, or closed), each member can still see the past group card, with the housemates and the chat link, for 7 days. We keep a record of who was in each group so that complaints and safety problems can be looked into.",
+      ],
+    },
+    {
+      heading: "Agents and vacant apartments",
+      bullets: [
+        "Only the leader of a full, open group can see vacant apartments. A leader who contacts an agent spends one Connect Point and sees the agent's WhatsApp number. The agent is told that a group asked.",
+        "Agents post for free. Every vacant apartment is checked by our team before it shows, and its photos must cover the main rooms (kitchen, a bedroom, a bathroom and a living room, unless it is a self-contained room).",
+        "An agent must confirm that an apartment is still available every 30 days. We send a reminder after 25 days. An apartment that is not confirmed is hidden from groups. An agent must mark an apartment as rented as soon as it is taken, and we may do it for them if they go quiet.",
+        "If an agent has not replied to a group within 3 days, the leader may take the Connect Point back. The agent's number is then hidden from that leader. A leader must not take the point back after the agent has replied.",
+        "An agent who contacts or replies to groups should tap \"I replied\" so the group knows. When a group tells us it took an apartment, we mark the apartment as rented and tell the agent.",
+        "A leader can report an agent from the apartment page. We may warn, hide or remove an agent and their apartments.",
+        "VerifiedRoomie does not charge agents or groups any fee for a tenancy, and never asks you to pay an agent through us. Any rent, deposit or agent fee is a matter between you and the agent.",
       ],
     },
     {
       heading: "Connect points and requests",
       bullets: [
         "A seeker uses one connect point to send a request to an owner.",
+        "A connect point is also used to ask to join a search group, to invite a seeker to a group, and for a group leader to contact an agent. The sections on groups and agents explain each case.",
         "New accounts start with no connect points. Points are bought in packages and do not expire. We may change the packages and prices.",
+        "Payments are handled by our payment provider, Squad. We add the points to your account only after Squad confirms the payment. If you paid and the points did not arrive, contact us with your payment details and we will check with Squad and fix it.",
         "The point is not returned if the owner declines the request, or if you cancel it yourself.",
         "The point is returned if the request is not answered within 7 days and expires, if the listing is deleted, if the owner deletes their account, or if the owner switches to a seeker account.",
         "When a request is accepted, each person's phone number is shown to the other.",
-        "Connect points have no cash value and cannot be transferred, sold or exchanged.",
-        "If we start selling connect points, extra payment terms will apply and will be shown to you before you buy.",
+        "Connect points have no cash value. Points you have bought are not refunded as money, and they cannot be transferred, sold or exchanged.",
+        "We may add points to your account by hand to correct a mistake, such as a payment that did not arrive.",
       ],
     },
     {
@@ -172,15 +209,20 @@ export const terms: LegalDoc = {
         "share another person's private information, or upload photos of people without their consent;",
         "post anything illegal, or use VerifiedRoomie for anything other than finding a roommate or a room;",
         "create more than one account, give or sell access to your account, or try to avoid limits, points or security checks;",
-        "copy or collect data from the site by automated means, or interfere with how the service works.",
+        "copy or collect data from the site by automated means, or interfere with how the service works;",
+        "post a vacant apartment that is not available or that you have no right to rent out, or post the same apartment more than once;",
+        "ask a group or a seeker for an inspection fee, booking fee or any payment before they have seen the place;",
+        "share a group's WhatsApp chat link with outsiders, or use a group chat for adverts or spam;",
+        "take a Connect Point back when the agent has replied, or otherwise misuse refunds.",
       ],
       after: ["Please also read our Community Guidelines, which explain what good behaviour looks like."],
     },
     {
       heading: "Reports, suspension and appeals",
       paragraphs: [
-        "Users can report accounts and listings. We may warn, hide, suspend or remove any account or listing, with or without notice, if we believe these Terms have been broken or someone may be at risk.",
+        "Users can report accounts, listings and agents. We may warn, hide, suspend or remove any account, listing, group or vacant apartment, with or without notice, if we believe these Terms have been broken or someone may be at risk. We may ask you for proof, for example that an apartment is yours to offer, and we may keep a record of the actions we take and why.",
         'Where we can, we will show you the reason on your suspended-account page. You may appeal by using the Contact page and choosing "Appeal a suspension". We will review it and reinstate your account if we agree it was a mistake. Our decision after review is final.',
+        "We may also send announcements about the service, such as new prices, planned downtime or rule changes. They appear in your notifications and, for important news, by email.",
       ],
     },
     {
@@ -199,7 +241,7 @@ export const terms: LegalDoc = {
     {
       heading: "Ending your account",
       paragraphs: [
-        "You may delete your account at any time in the app. Your profile, listing, photos and other information are then removed as described in the Privacy Policy, and any unused connect points are lost.",
+        "You may delete your account at any time in the app. Your profile, listing, photos and other information are then removed as described in the Privacy Policy, and any unused connect points are lost. If you lead a search group, the group is deleted and requests still waiting get their points back.",
       ],
     },
     {
@@ -267,12 +309,28 @@ export const privacy: LegalDoc = {
           text: "a photo of an ID that you choose to submit for verification.",
         },
         {
+          label: "Groups",
+          text: "the groups you start or join (area, budget, number of people wanted, a description and the WhatsApp chat link you add), your requests and invitations, your \"Open to being invited\" setting, and a record of who was in each group, including who left or was removed, and when.",
+        },
+        {
+          label: "Agents",
+          text: "for estate agents: the vacant apartments you post (details, photos, video if any), the WhatsApp number you give, and the groups that contact you.",
+        },
+        {
+          label: "Payments",
+          text: "the amount, date, reference and status of each purchase of Connect Points. We never see or store your card number.",
+        },
+        {
           label: "Activity",
           text: "connection requests, saved listings, blocks, reports, notifications, connect points, and when you were last active.",
         },
         {
+          label: "Admin records",
+          text: "a log of actions our team takes on accounts, listings and reports (for example approving or rejecting an ID, suspending an account, removing a listing, asking for proof, or sending an announcement), with the reason.",
+        },
+        {
           label: "Messages to us",
-          text: "your name, email, message, the page you were on, your device type and your network address.",
+          text: "your name, email, message, the page you were on, your device type and your network address. We also keep a status for each message (new, in progress or done) and our team's private notes about how we handled it.",
         },
         {
           label: "Technical",
@@ -289,7 +347,9 @@ export const privacy: LegalDoc = {
         "To create and protect your account and run the service you signed up for.",
         "To show your profile and listing to other users and to power search and filters.",
         "To verify identity documents and photos and give you badges.",
-        "To run connection requests, connect points and refunds.",
+        "To run connection requests, search groups, invitations, vacant apartments, connect points, payments and refunds.",
+        "To check apartments and agents, ask for proof, and remove duplicate or false listings.",
+        "To send you announcements about the service.",
         "To keep users safe, prevent fraud, handle reports and appeals, and enforce our Terms.",
         "To email you about requests, account activity and appeals.",
         "To answer your messages and stop spam.",
@@ -316,6 +376,8 @@ export const privacy: LegalDoc = {
       bullets: [
         "Other users can see your profile photo, full name, age, gender, occupation, smoking preference, religion if you gave it, your bio, your badges, and the city or area you are looking in. Listing details are shown on the listing.",
         "Your phone number is shown only to the person you are connected with, after a request is accepted.",
+        "Members of a group can see each other's profile details, and the group's WhatsApp chat link. The leader of an open group can see the profile of seekers who have switched on \"Open to being invited\" and match the group's gender and area.",
+        "An agent's WhatsApp number is shown to a group leader after the leader contacts that agent. An agent sees the leader's first name, the group's area and total budget when a group contacts them.",
         "Your email address is never shown to other users.",
         "Your date of birth is not shown to other users. They see your age only.",
         "Identity documents are seen only by our admin team for verification, and are never shown to other users.",
@@ -332,9 +394,10 @@ export const privacy: LegalDoc = {
         { label: "Vercel", text: "website hosting." },
         { label: "Resend", text: "sending emails." },
         { label: "Google", text: "our support email inbox." },
+        { label: "Squad", text: "online payments for Connect Points. Squad handles your card or bank details; we receive only the result of the payment." },
+        { label: "Cloudflare", text: "a bot check (Turnstile) on sign-up and login, which helps stop automated abuse." },
       ],
       after: [
-        "If we add online payments, a payment provider will handle payment details and we will not see or store your card number.",
         "We do not sell or rent your personal information. We do not use advertising trackers. We may share information with the police or other authorities when the law requires it, or to protect someone's safety.",
       ],
     },
@@ -360,11 +423,23 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Deleting your account",
-          text: "removes your profile, phone number, listing, photos, video, identity documents, profile photo, requests, saved listings, blocks, notifications and any messages you sent us while logged in. This happens the moment you confirm, and you cannot undo it.",
+          text: "removes your profile, phone number, listing, photos, video, identity documents, profile photo, group memberships, requests, invitations, saved listings, blocks, notifications and any messages you sent us while logged in. If you are an agent, your vacant apartments and their photos are removed too. This happens the moment you confirm, and you cannot undo it.",
         },
         {
           label: "Requests nobody answers",
-          text: "are removed automatically after 7 days, and the connect point is returned to the sender.",
+          text: "are removed automatically after 7 days, and the connect point is returned to the sender. The same applies to requests to join a group and to group invitations.",
+        },
+        {
+          label: "Groups",
+          text: "when a group ends, its members can see the past group card for 7 days. We keep a record of who was in the group, and of who left or was removed, for as long as the accounts concerned exist, so that we can handle complaints and safety problems. If you lead a group and delete your account, the group is deleted.",
+        },
+        {
+          label: "Payments",
+          text: "we keep the record of each payment for as long as the law requires us to keep financial records, even after you delete your account.",
+        },
+        {
+          label: "Admin records",
+          text: "the log of actions our team takes is kept for as long as the account concerned exists, and is removed with the account, except where we must keep a record by law or to deal with fraud.",
         },
         {
           label: "Removing a card from your Requests page",
@@ -456,6 +531,8 @@ export const guidelines: LegalDoc = {
         "Keep your listing up to date, and confirm it when we ask you to.",
         "Keep phone numbers out of your bio, listing and photos. Numbers are shared only after a request is accepted.",
         "Reply to requests, or decline them politely, so nobody is left waiting.",
+        "In a search group, be honest about your budget and plans, be fair when you accept or remove people, and hand over leadership if you can no longer lead.",
+        "Agents: post only apartments that are really available and that you may rent out, confirm availability, mark an apartment as rented once it is taken, and reply to groups quickly (within 3 days).",
         "Obey the laws of Nigeria.",
       ],
     },
@@ -476,6 +553,11 @@ export const guidelines: LegalDoc = {
         "Sharing another person's private information or photos without their permission",
         "Sending requests to people in bulk, creating more than one account, or trying to get around limits, points or security checks",
         "Using someone's phone number for anything other than arranging to live together",
+        "Asking a group or a seeker for an inspection fee, booking fee or any money before they have seen the place",
+        "Posting an apartment that is not available, copying another agent's photos, or posting the same apartment twice",
+        "Removing a member from a group unfairly, or pressuring members for money",
+        "Sharing a group's WhatsApp chat link with outsiders, or using a group chat for adverts or spam",
+        "Taking a Connect Point back after the agent has replied, or other tricks to get points for free",
       ],
     },
     {
@@ -487,7 +569,8 @@ export const guidelines: LegalDoc = {
         "Contact details are shared only after a request is accepted. After that, you talk by phone or WhatsApp outside the website, so stay careful and never pay before you have seen the place and met the person.",
         "To help us remove inappropriate content and behaviour, use the Report button at the bottom of any listing or profile. You can also use Block to stop someone from contacting you.",
         `You can also report a problem by email to ${SUPPORT_EMAIL}. Please include screenshots that clearly show the content that breaks these standards, together with the person's name, email or phone number.`,
-        "If you think we made a mistake, you can appeal through the Contact page.",
+        "We may ask you for proof, such as that an apartment is yours to offer, and we may remove listings that cannot be proved.",
+        "If you think we made a mistake, you can appeal through the Contact page. Every appeal is reviewed and gets a reply.",
       ],
       after: ["Read our Terms & Conditions and Safety tips to learn more."],
     },

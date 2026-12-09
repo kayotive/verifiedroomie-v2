@@ -16,7 +16,30 @@ const sections = [
       "Read the full profile or listing, and check that the bio, photos, area and price all make sense together.",
       "ID verified and Apartment verified badges mean our team reviewed documents. They help, but they don't replace your own checks.",
       "Be careful with rent that is far lower than similar places in the same area. If it sounds too good to be true, it usually is.",
-      "Phone numbers are shared only after a request is accepted, so you can take your time getting to know a profile first.",
+      "Phone numbers are shared only after a request is accepted, so you can take your time getting to know a profile first. Group members talk in the group's WhatsApp chat, and a group leader sees an agent's WhatsApp number after contacting them.",
+    ],
+  },
+  {
+    icon: "👥",
+    title: "If you search in a group",
+    tips: [
+      "Before you join, read the group's description and look at the leader's and members' profiles and badges.",
+      "Anyone can claim to be a group member. Never send money to the leader or to another member to \"reserve\" a place. Pay only after you have seen the place and met the people.",
+      "Keep the group's WhatsApp link private, and leave and report the group if the chat is used for adverts, pressure or money requests.",
+      "A leader can remove members and can hand over the group. If you feel treated unfairly, contact us.",
+      "Meet the group in daylight, in a public place, before you agree to live together.",
+    ],
+  },
+  {
+    icon: "🏢",
+    title: "Dealing with agents",
+    tips: [
+      "ID verified on an agent means our team reviewed their ID. It does not mean the apartment is as described. Check it yourself.",
+      "A Connect Point only lets you contact an agent. VerifiedRoomie never takes rent, a deposit or an agent fee. Do not pay anyone \"through\" us.",
+      "Never pay a viewing fee, inspection fee, form fee or booking fee before you have seen the apartment with the agent present.",
+      "Be careful with rent far below similar places, an agent who will not let you view, or one who rushes you.",
+      "Ask for the landlord's or owner's details and a written agreement, and pay by bank transfer to an account whose name you can confirm.",
+      "If an agent never replies, you can take your Connect Point back after 3 days. If an agent behaves badly, use Report on the apartment page.",
     ],
   },
   {
@@ -51,6 +74,7 @@ const sections = [
       "Their photos look like they came from a property website, or the details keep changing.",
       "They ask you to send money for any other reason, such as a loan, travel or an emergency.",
       "They send a screenshot of a payment, or ask you to refund an \"overpayment\".",
+      "An agent or group member asks for a fee to \"hold\" or \"reserve\" a place, or says the apartment will go to someone else unless you pay today.",
     ],
   },
   {
@@ -67,7 +91,7 @@ const sections = [
     icon: "🆘",
     title: "If something goes wrong",
     tips: [
-      "Use the Report button at the bottom of any listing or profile. Our team reviews reports and can suspend accounts.",
+      "Use the Report button at the bottom of any listing, profile or vacant apartment. Our team reviews reports and can suspend accounts.",
       "Use Block to stop someone from contacting you.",
       "Stop sending money. Keep screenshots, receipts and messages, and report the matter to the police.",
       "If you have sent money to a scammer, contact your bank immediately. The sooner they know, the better.",
