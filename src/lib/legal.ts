@@ -435,11 +435,11 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Payments",
-          text: "we keep the record of each payment for as long as the law requires us to keep financial records, even after you delete your account.",
+          text: "your purchase history is removed when you delete your account. Squad keeps its own record of a payment under its own rules.",
         },
         {
           label: "Admin records",
-          text: "the log of actions our team takes is kept for as long as the account concerned exists, and is removed with the account, except where we must keep a record by law or to deal with fraud.",
+          text: "the log of actions our team takes about your account is removed when you delete your account.",
         },
         {
           label: "Removing a card from your Requests page",
