@@ -43,6 +43,8 @@ type Contact = {
 };
 
 type MyGroup = {
+  mode: "ready" | "building";
+  member_count: number;
   id: string;
   state: string;
   area: string | null;
@@ -73,9 +75,12 @@ export default async function VacantPage({
   if (me.user_type === "owner") redirect("/dashboard");
   if (me.user_type === "agent") redirect("/agent");
 
-  const { data: grpData } = await supabase.rpc("my_vacant_group");
-  const grp = (grpData ?? null) as MyGroup | null;
-  const unlocked = !!grp;
+  const { data: statusData } = await supabase.rpc("my_vacant_status");
+  const status = (statusData ?? { mode: "none" }) as { mode: string } & Partial<Omit<MyGroup, "mode">>;
+  // "ready" = leader of a full group (can contact). "building" = leader of a group still gathering (can look only).
+  const grp = status.mode === "ready" || status.mode === "building" ? (status as unknown as MyGroup) : null;
+  const unlocked = status.mode === "ready";
+  const isMemberOnly = status.mode === "member";
 
   // The screen starts at the place the group is looking in. "All places" shows everything.
   const state = sp.state === undefined ? (grp?.state ?? "") : sp.state === "all" ? "" : sp.state;
@@ -120,8 +125,21 @@ export default async function VacantPage({
             </span>
           </div>
 
+          {grp && !unlocked && (
+            <div className="vr-rise mt-5 flex items-start gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm font-medium leading-snug text-amber-900 ring-1 ring-amber-200 sm:items-center sm:text-[15px]">
+              <span aria-hidden="true" className="shrink-0 text-base leading-snug">
+                👀
+              </span>
+              <p>
+                Your group has {grp.member_count} of {grp.people_needed} places taken. You can look around now.
+                Contacting an agent opens when your group is full.
+              </p>
+            </div>
+          )}
+
           {grp && (
             <>
+              {unlocked && (
               <div className="vr-rise mt-5 flex items-start gap-3 rounded-xl bg-brand-600 px-4 py-3 text-sm font-medium leading-snug text-white shadow-sm sm:items-center sm:text-[15px]">
                 <span aria-hidden="true" className="shrink-0 text-base leading-snug">
                   🔑
@@ -132,6 +150,7 @@ export default async function VacantPage({
                   you, the group leader. You can share it with your group.
                 </p>
               </div>
+              )}
 
               <form method="get" className="mt-5 flex flex-wrap items-center gap-3">
                 <select name="state" defaultValue={state || "all"} className={select} aria-label="City or town">
@@ -188,21 +207,22 @@ export default async function VacantPage({
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-        {!unlocked ? (
+        {!grp ? (
           <EmptyState
             icon={HomeIcon}
-            title="Vacant apartments are for complete groups"
+            title={isMemberOnly ? "Your group leader looks for apartments here" : "Vacant apartments are for group leaders"}
             action={
               <Link
                 href="/groups"
                 className="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
               >
-                Go to Groups
+                {isMemberOnly ? "Go to my group" : "Go to Groups"}
               </Link>
             }
           >
-            They open for the leader of a group while the group is full and still looking. If your group just found a
-            place, congratulations: the apartments close, and the agents you contacted stay listed below.
+            {isMemberOnly
+              ? "You are a member of a group, and only the group leader can look for apartments and contact agents in the app. You can still search for an apartment on your own, outside the app, and tell your group in the group chat."
+              : "Start a group, or ask to join one. The leader of a group can look at agents' apartments, and can contact an agent once the group is full. If your group just found a place, congratulations: the agents you contacted stay listed below."}
           </EmptyState>
         ) : rows.length === 0 ? (
           <EmptyState

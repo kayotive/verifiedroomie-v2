@@ -20,6 +20,7 @@ type Detail = {
   agent_photo: string | null;
   agent_id_verified: boolean;
   contacted: boolean;
+  can_contact?: boolean;
   refunded?: boolean;
   whatsapp: string | null;
   media: { kind: string; category: string | null; path: string }[];
@@ -107,6 +108,12 @@ export default async function VacantDetailPage({ params }: { params: Promise<{ i
           {d.agent_id_verified ? " · 🪪 ID verified" : ""}
         </p>
       </div>
+      {d.agent_id_verified && (
+        <p className="mt-1 text-xs text-slate-500">
+          ID verified means our team checked this agent&apos;s ID document. It does not mean we have seen the apartment
+          or vouch for their agency. Always view the place in person first.
+        </p>
+      )}
 
       <div className="mt-6 rounded-3xl border border-slate-200 bg-white p-5 shadow-card">
         {d.contacted && d.whatsapp ? (
@@ -129,6 +136,10 @@ export default async function VacantDetailPage({ params }: { params: Promise<{ i
             {d.refunded
               ? "You took your Connect Point back for this apartment, so the agent's number is hidden."
               : "This agent is no longer available."}
+          </p>
+        ) : d.can_contact === false ? (
+          <p className="text-slate-700">
+            You can look around now. Contacting this agent opens when your group is full.
           </p>
         ) : (
           <ContactVacant apartmentId={d.id} points={me.connect_points} />

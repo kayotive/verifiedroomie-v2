@@ -70,10 +70,18 @@ export default async function AgentPage({
     .limit(1)
     .maybeSingle();
 
-  const [{ data: aptData }, { data: askData }] = await Promise.all([
+  const [{ data: aptData }, { data: askData }, { data: statData }] = await Promise.all([
     supabase.rpc("my_vacant"),
     supabase.rpc("agent_contacts"),
+    supabase.rpc("agent_contact_stats"),
   ]);
+  const stats = (statData ?? null) as {
+    received: number;
+    replied: number;
+    waiting: number;
+    taken_back: number;
+    rented: number;
+  } | null;
   const apts = (aptData ?? []) as Apt[];
   const asks = (askData ?? []) as Ask[];
 
@@ -152,6 +160,26 @@ export default async function AgentPage({
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
+        {stats && stats.received > 0 && (
+          <div className="mb-8">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[
+                { n: stats.received, label: "Groups contacted you", tone: "bg-brand-50 text-brand-900" },
+                { n: stats.replied, label: "You replied to", tone: "bg-green-50 text-green-900" },
+                { n: stats.waiting, label: "Waiting for your reply", tone: "bg-amber-50 text-amber-900" },
+                { n: stats.taken_back, label: "Points taken back (no reply)", tone: "bg-red-50 text-red-900" },
+              ].map((s) => (
+                <div key={s.label} className={`rounded-2xl p-4 ${s.tone}`}>
+                  <p className="text-3xl font-extrabold">{s.n}</p>
+                  <p className="mt-1 text-sm font-medium">{s.label}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-slate-500">
+              Replying quickly keeps groups happy. A group leader can take the point back if you do not reply in 3 days.
+            </p>
+          </div>
+        )}
         {apts.length === 0 ? (
           <EmptyState
             icon={HomeIcon}
@@ -259,7 +287,7 @@ export default async function AgentPage({
             <h2 className="text-xl font-extrabold text-slate-900">Groups that asked about your apartments</h2>
             <p className="mt-1 text-sm text-slate-600">
               Only the group leader pays and gets your WhatsApp number. The leader may share it with the group. Expect a
-              message there, and decide on WhatsApp or by call whether you want to take them as clients. Tap a face to
+              message from the leader on WhatsApp, and decide there or by call whether you want to take them as clients. Tap a face to
               enlarge it.
             </p>
             <div className="mt-4 flex flex-col gap-3">
@@ -287,8 +315,8 @@ export default async function AgentPage({
                     ) : (
                       <div className="mt-2 max-w-xs">
                         <p className="mb-1.5 text-sm text-slate-600">
-                          Message the group on WhatsApp, then tap below. If nobody replies in 3 days, the leader can ask
-                          for the point back.
+                          The leader has your WhatsApp number and will message you. When you have replied to them, tap
+                          below. If nobody replies in 3 days, the leader can ask for the point back.
                         </p>
                         <RpcButton fn="mark_contact_replied" args={{ p_contact: k.id }} tone="soft">
                           I replied to this group
