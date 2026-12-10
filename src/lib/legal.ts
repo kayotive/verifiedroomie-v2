@@ -161,7 +161,7 @@ export const terms: LegalDoc = {
         "The leader accepts or declines requests. A declined request or a declined invitation is not refunded. A request or invitation that nobody answers within 7 days ends by itself and the point is returned. Points are also returned if the group is closed, marked as housed or deleted, if it fills up while an invitation is waiting, or if the person joins another group or deletes their account.",
         "The group's WhatsApp chat link is shown only to the leader and accepted members. Do not share it with anyone else.",
         "A leader may remove a member. A removed person cannot ask to join that group again and cannot be invited to it again. A person who leaves by choice may return once. After leaving a second time, they cannot ask to join that group again.",
-        "A leader cannot simply walk away. A leader who wants to leave must first make another member the leader, or close the group.",
+        "A leader cannot simply walk away. A leader who wants to leave must first make another member the leader. A leader cannot close a group while other people are in it, except to say the group has found a place. If a leader is away for 14 days, leadership passes to the member who has been in the group longest.",
         "A group that is open for 30 days without filling up pauses itself. The leader can open it again.",
         "When a group ends (found a place, or closed), each member can still see the past group card, with the housemates and the chat link, for 7 days. We keep a record of who was in each group so that complaints and safety problems can be looked into.",
       ],

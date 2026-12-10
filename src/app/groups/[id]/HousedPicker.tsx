@@ -75,7 +75,7 @@ export default function HousedPicker({ groupId }: { groupId: string }) {
       ) : (
         <p className="mt-2 text-sm text-slate-700">You did not contact an agent, so we will just close the group as housed.</p>
       )}
-      <p className="mt-3 text-xs text-slate-600">The group closes and waiting requests get their Connect Points back.</p>
+      <p className="mt-3 text-xs text-slate-600">This tells everyone in the group that you are housed. The group closes and waiting requests get their Connect Points back.</p>
       <div className="mt-3 flex gap-2">
         <button
           type="button"

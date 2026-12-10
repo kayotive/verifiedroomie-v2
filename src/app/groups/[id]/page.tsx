@@ -456,15 +456,17 @@ export default async function GroupPage({
               </RpcButton>
             )}
             <HousedPicker groupId={g.id} />
-            <RpcButton
-              fn="close_group"
-              args={{ p_group: g.id, p_status: "closed" }}
-              tone="danger"
-              confirm="Close your group? It will be removed from the list, and waiting requests get their Connect Points back."
-              className="sm:col-span-2"
-            >
-              Close my group
-            </RpcButton>
+            {g.member_count <= 1 && (
+              <RpcButton
+                fn="close_group"
+                args={{ p_group: g.id, p_status: "closed" }}
+                tone="danger"
+                confirm="Close your group? It will be removed from the list, and waiting requests get their Connect Points back."
+                className="sm:col-span-2"
+              >
+                Close my group
+              </RpcButton>
+            )}
           </div>
           <EditGroup
             groupId={g.id}
@@ -489,7 +491,7 @@ export default async function GroupPage({
 
       {isOwner && live && g.member_count > 1 && (
         <p className="mt-8 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
-          Want to step away? Tap Make leader on another member above. Then you can leave and the group carries on.
+          You lead this group, so you cannot close it while other people are in it. To step away, tap Make leader on another member above, and then leave. If you are all housed, tap We found a place. If a leader is away for 14 days, leadership passes to the member who has been here longest.
         </p>
       )}
 

@@ -26,6 +26,7 @@ const JOB_LABELS: Record<string, { title: string; what: string }> = {
   "remind-full-groups": { title: "Remind full groups", what: "Asks leaders of full groups to mark them housed or close them." },
   "remind-stale-vacant": { title: "Remind agents to confirm", what: "Asks agents on day 25 to confirm an apartment is still available." },
   "remind-overdue-proofs": { title: "Remind owners about proof", what: "Reminds owners who were asked for proof and have not sent it." },
+  "pass-idle-leaders": { title: "Hand over idle group leaders", what: "Every morning, passes leadership of a group to its longest-standing active member when the leader has been away for 14 days." },
   "daily-health-email": { title: "Daily health email", what: "Checks all these jobs every morning and emails admins if one failed. All-fine note on Mondays." },
   "remind-silent-agents": { title: "Nudge silent agents", what: "On day 2, asks an agent to reply to a group that contacted them." },
 };

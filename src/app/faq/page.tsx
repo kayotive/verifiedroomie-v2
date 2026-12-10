@@ -198,7 +198,7 @@ const groups: Group[] = [
       },
       {
         q: "What if the leader wants to leave?",
-        a: "The leader taps Make leader on another member, and then can leave. Or the leader can close the group.",
+        a: "The leader taps Make leader on another member, and then can leave. A leader cannot close a group while other people are in it. If the leader is away for 14 days, leadership passes to the member who has been in the group longest.",
       },
       {
         q: "Can I leave a group and come back?",
