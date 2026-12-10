@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { IdReviewActions } from "./IdReviewActions";
+import EnlargeImage from "./EnlargeImage";
 
 const docLabels: Record<string, string> = {
   nin: "NIN",
@@ -68,18 +69,16 @@ export default async function AdminIdentityPage() {
           {docs.map((d) => (
             <li key={d.id} className="rounded-2xl border border-gray-200 p-3">
               <div className="flex flex-col items-start gap-1">
-  {d.profiles.avatar_url ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={d.profiles.avatar_url}
-      alt=""
-      className="h-14 w-14 rounded-full border border-gray-200 object-cover"
-    />
-  ) : (
-    <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 text-[10px] text-gray-400">
-      No photo
-    </div>
-  )}
+  <EnlargeImage
+    src={d.profiles.avatar_url}
+    alt="Profile photo"
+    className="h-14 w-14 rounded-full border border-gray-200 object-cover"
+    placeholder={
+      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 text-[10px] text-gray-400">
+        No photo
+      </div>
+    }
+  />
   <p className="font-semibold text-gray-900">{d.profiles.full_name || "New user"}</p>
 </div>
               <p className="text-sm text-gray-600">{docLabels[d.document_type]}</p>
@@ -89,8 +88,9 @@ export default async function AdminIdentityPage() {
                     Open PDF →
                   </a>
                 ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={d.url} alt="ID document" className="mt-2 w-full rounded-xl border border-gray-200" />
+                  <div className="mt-2">
+                    <EnlargeImage src={d.url} alt="Submitted ID document" className="w-full rounded-xl border border-gray-200" />
+                  </div>
                 )
               ) : (
                 <p className="mt-2 text-sm text-red-700">Could not load the document.</p>
