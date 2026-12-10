@@ -25,6 +25,7 @@ export default function AvatarZoom({
 }) {
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(false);
+  const [broken, setBroken] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLSpanElement>(null);
 
@@ -126,13 +127,25 @@ export default function AvatarZoom({
         }}
         className="inline-flex shrink-0 cursor-zoom-in rounded-full transition hover:ring-4 hover:ring-brand-200 focus-visible:ring-4 focus-visible:ring-brand-300"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={src}
-          alt=""
-          style={{ width: size, height: size }}
-          className={`rounded-full object-cover ${className}`}
-        />
+        {broken ? (
+          <span
+            title="Cannot display this photo (it may be an iPhone HEIC photo or a damaged file)"
+            style={{ width: size, height: size, fontSize: size * 0.4 }}
+            className="flex flex-col items-center justify-center rounded-full border-2 border-dashed border-red-400 bg-red-50 text-center font-bold leading-none text-red-600"
+          >
+            !
+            {size >= 64 && <span className="mt-1 px-2 text-[10px] font-semibold leading-tight">Cannot display</span>}
+          </span>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={src}
+            alt=""
+            style={{ width: size, height: size }}
+            className={`rounded-full object-cover ${className}`}
+            onError={() => setBroken(true)}
+          />
+        )}
       </span>
 
       {/* Rendered on the page itself so a hovering card cannot clip or shift it */}

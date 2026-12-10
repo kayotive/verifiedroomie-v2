@@ -115,6 +115,12 @@ export default function PhotoPicker({
     const f = e.target.files?.[0];
     e.target.value = "";
     if (!f) return;
+    if (/image\/hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name)) {
+      onError(
+        "That photo is in an iPhone format (HEIC) that we cannot use. Please choose it again from your Photos gallery, or set Settings > Camera > Formats > Most Compatible and take it again."
+      );
+      return;
+    }
     if (!f.type.startsWith("image/")) {
       onError("Please choose an image file.");
       return;

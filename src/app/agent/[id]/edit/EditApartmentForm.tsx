@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { compressImage, videoSeconds } from "@/lib/compressImage";
+import { compressImage, videoSeconds, isHeic, HEIC_MESSAGE } from "@/lib/compressImage";
 import { hashImage } from "@/lib/imageHash";
 import { prettyPhone, slotsFor } from "@/lib/vacant";
 
@@ -49,6 +49,11 @@ export default function EditApartmentForm({ apt, userId }: { apt: EditApartment;
     return (e: React.ChangeEvent<HTMLInputElement>) => {
       const f = e.target.files?.[0];
       if (!f) return;
+      if (isHeic(f)) {
+        setError(HEIC_MESSAGE);
+        e.target.value = "";
+        return;
+      }
       if (f.size > MAX_PHOTO) {
         setError("That photo is too large. Photos must be under 10 MB.");
         e.target.value = "";
@@ -239,7 +244,7 @@ export default function EditApartmentForm({ apt, userId }: { apt: EditApartment;
             )}
             <input
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp"
               onChange={pick(s.key)}
               className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:font-semibold file:text-brand-700"
             />

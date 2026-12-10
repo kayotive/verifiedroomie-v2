@@ -39,6 +39,14 @@ export async function compressImage(
   }
 }
 
+/** iPhone "HEIC/HEIF" pictures: most browsers (and our admins' computers) cannot show them. */
+export function isHeic(file: File): boolean {
+  return /image\/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name);
+}
+
+export const HEIC_MESSAGE =
+  "That photo is in an iPhone format (HEIC) that we cannot use. Please choose it again from your Photos gallery, or on your iPhone go to Settings > Camera > Formats > Most Compatible and take it again.";
+
 /** Reads a video's length in seconds (0 if it cannot be read). */
 export function videoSeconds(file: File): Promise<number> {
   return new Promise((resolve) => {

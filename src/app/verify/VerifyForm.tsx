@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { isHeic, HEIC_MESSAGE } from "@/lib/compressImage";
 
 const MAX_SIZE = 10 * 1024 * 1024; // 10 MB
 
@@ -17,6 +18,11 @@ export default function VerifyForm() {
   function onPick(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
     if (!f) return;
+    if (isHeic(f)) {
+      setError(HEIC_MESSAGE);
+      e.target.value = "";
+      return;
+    }
     if (f.size > MAX_SIZE) {
       setError("That file is too large. Please keep it under 10 MB.");
       e.target.value = "";

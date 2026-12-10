@@ -5,7 +5,7 @@ import Link from "next/link";
 import { hashImage } from "@/lib/imageHash";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { compressImage, videoSeconds } from "@/lib/compressImage";
+import { compressImage, videoSeconds, isHeic, HEIC_MESSAGE } from "@/lib/compressImage";
 import { checkListingField, checkListingCombined } from "@/lib/bioCheck";
 import { LOCATIONS, OTHER_AREA, areaText, stateLabel } from "@/lib/locations";
 
@@ -106,6 +106,11 @@ export default function NewListingPage() {
       const input = e.target;
       const f = input.files?.[0];
       if (!f) return;
+      if (isHeic(f)) {
+        setError(HEIC_MESSAGE);
+        input.value = "";
+        return;
+      }
       const limit = kind === "photo" ? MAX_PHOTO : MAX_VIDEO;
       if (f.size > limit) {
         setError(

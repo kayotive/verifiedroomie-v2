@@ -1,5 +1,6 @@
 "use client";
 
+import SafeImg from "./SafeImg";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -87,8 +88,7 @@ export default function PhotoViewer({
           ×
         </button>
 
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <SafeImg
           src={photos[index].url}
           alt={photos[index].label ?? "Photo"}
           onClick={(e) => e.stopPropagation()}
@@ -140,8 +140,7 @@ export default function PhotoViewer({
             aria-label={`Open photo ${i + 1}${p.label ? `, ${p.label}` : ""}`}
             className={`block overflow-hidden rounded-lg text-left ${i === 0 ? firstWrapClass : ""}`}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p.url} alt={p.label ?? "Photo"} className={i === 0 && firstClass ? firstClass : thumbClass} />
+            <SafeImg src={p.url} alt={p.label ?? "Photo"} className={i === 0 && firstClass ? firstClass : thumbClass} />
           </button>
         ))}
       </div>

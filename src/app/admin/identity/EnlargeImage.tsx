@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import SafeImg from "@/components/SafeImg";
 
 /** A picture that opens full screen when clicked, with a Close button (Esc and a click outside also close it). */
 export default function EnlargeImage({
@@ -42,8 +43,7 @@ export default function EnlargeImage({
         className="block cursor-zoom-in text-left"
         title="Click to enlarge"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={alt} className={className} />
+        <SafeImg src={src} alt={alt} className={className} />
       </button>
       {open && (
         <div
@@ -59,8 +59,7 @@ export default function EnlargeImage({
           >
             ✕ Close
           </button>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <SafeImg
             src={src}
             alt={alt}
             onClick={(e) => e.stopPropagation()}
