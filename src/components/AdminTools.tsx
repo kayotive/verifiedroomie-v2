@@ -273,6 +273,14 @@ export default async function AdminTools() {
     },
     {
       group: "Money and records",
+      href: "/admin/audit",
+      icon: ListIcon,
+      title: "Admin: audit",
+      job: "See people, money, points and role changes.",
+      how: "Totals by role and gender, every successful purchase with a grand total and CSV, where all the Connect Points are, and who switched role.",
+    },
+    {
+      group: "Money and records",
       href: "/admin/history",
       icon: ListIcon,
       title: "Admin: action history",

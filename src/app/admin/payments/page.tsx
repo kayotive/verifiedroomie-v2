@@ -8,7 +8,8 @@ import PaymentActions from "./PaymentActions";
 type Row = {
   id: string;
   tx_ref: string;
-  user_id: string;
+  user_id: string | null;
+  account_left?: boolean;
   person_name: string | null;
   person_email: string | null;
   plan_id: string;
@@ -111,9 +112,13 @@ export default async function AdminPaymentsPage({
               {naira(r.amount_kobo / 100)} <span className="text-sm font-semibold text-slate-500">for {r.points} points · {r.plan_id}</span>
             </p>
             <p className="mt-1 text-sm text-slate-700">
-              <Link href={`/admin/people/${r.user_id}?from=${encodeURIComponent(`/admin/payments?tab=${tab}`)}`} className="font-semibold text-brand-700">
-                {r.person_name || "Unknown person"}
-              </Link>
+              {r.user_id ? (
+                <Link href={`/admin/people/${r.user_id}?from=${encodeURIComponent(`/admin/payments?tab=${tab}`)}`} className="font-semibold text-brand-700">
+                  {r.person_name || "Unknown person"}
+                </Link>
+              ) : (
+                <span className="font-semibold text-slate-900">{r.person_name || "Unknown person"} (left the app)</span>
+              )}
               {r.person_email ? ` · ${r.person_email}` : ""}
             </p>
             <p className="mt-1 break-all text-xs text-slate-500">Reference: {r.tx_ref}</p>

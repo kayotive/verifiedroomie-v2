@@ -434,8 +434,9 @@ export const privacy: LegalDoc = {
           text: "when a group ends, its members can see the past group card for 7 days. We keep a record of who was in the group, and of who left or was removed, for as long as the accounts concerned exist, so that we can handle complaints and safety problems. If you lead a group and delete your account, the group is deleted.",
         },
         {
+          // CONFIRM WITH LAWYER/ACCOUNTANT: how long purchase records must be kept.
           label: "Payments",
-          text: "your purchase history is removed when you delete your account. Squad keeps its own record of a payment under its own rules.",
+          text: "when you delete your account, we keep a financial record of each purchase you made (the date, amount, package and the name and email you had when you paid), because we must keep accounting and tax records. We also keep a log of Connect Point movements that holds no name or email. Squad keeps its own record of a payment under its own rules.",
         },
         {
           label: "Records that an account was deleted",
