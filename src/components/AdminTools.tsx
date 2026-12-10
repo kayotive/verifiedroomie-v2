@@ -133,6 +133,13 @@ export default async function AdminTools() {
     supabase.rpc("admin_payment_counts"),
     supabase.rpc("admin_open_proofs"),
   ]);
+  const { count: photosWaiting } = await supabase
+    .from("profiles")
+    .select("id", { count: "exact", head: true })
+    .eq("photo_status", "unreviewed")
+    .eq("is_suspended", false)
+    .eq("is_admin", false)
+    .not("avatar_url", "is", null);
   const { data: health } = await supabase.rpc("admin_job_health");
   const hj = (health ?? {}) as { jobs?: { state: string }[]; emails_unsent?: number; payments_stuck?: number };
   const healthProblems =
@@ -211,6 +218,7 @@ export default async function AdminTools() {
       title: "Admin: profile photos",
       job: "Review profile photos.",
       how: "Flag photos that break the rules so the person has to change them.",
+      badge: photosWaiting ?? 0,
     },
     {
       group: "Listings",
