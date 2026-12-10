@@ -1,4 +1,5 @@
 import { Avatar, Pill } from "@/components/ui";
+import RpcButton from "@/components/RpcButton";
 import { genderWord, groupLabel, naira } from "@/lib/groups";
 
 export type PastGroup = {
@@ -84,6 +85,23 @@ export default function PastGroupCard({ g }: { g: PastGroup }) {
           );
         })}
       </ul>
+
+      {housed && g.my_role === "member" && (
+        <div className="mt-4 max-w-xs">
+          <p className="mb-1.5 text-xs text-slate-600">
+            Your leader says the group found a place. If that is not true, tell us and our team will look into it.
+          </p>
+          <RpcButton
+            fn="report_group_not_housed"
+            args={{ p_group: g.id }}
+            tone="soft"
+            confirm="Tell our team that your group has NOT found a place?"
+            successText="Thank you. Our team will look into it."
+          >
+            This is not true
+          </RpcButton>
+        </div>
+      )}
 
       {g.link ? (
         <div className="mt-4">
