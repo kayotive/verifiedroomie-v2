@@ -28,4 +28,4 @@ export const HISTORY_LABELS: Record<string, { icon: string; text: string }> = {
 };
 
 export const dayTime = (d: string) =>
-  new Date(d).toLocaleString("en-NG", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+  new Date(d).toLocaleString("en-NG", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Africa/Lagos" });
