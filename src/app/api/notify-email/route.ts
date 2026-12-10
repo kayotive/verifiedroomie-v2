@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { safeEqual } from "@/lib/safeEqual";
 import { createClient } from "@supabase/supabase-js";
 import { sendNotificationEmail, type Notification } from "@/lib/notifyEmail";
 
@@ -9,7 +10,7 @@ import { sendNotificationEmail, type Notification } from "@/lib/notifyEmail";
 export async function POST(request: NextRequest) {
   // Only Supabase (which knows the secret) may call this
   const secret = process.env.EMAIL_WEBHOOK_SECRET;
-  if (!secret || request.headers.get("x-webhook-secret") !== secret) {
+  if (!secret || !safeEqual(request.headers.get("x-webhook-secret"), secret)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

@@ -27,8 +27,13 @@ function siteBase() {
 }
 
 function absoluteLink(link: string | null, fallback: string) {
-  const target = link && link.trim() ? link.trim() : fallback;
-  if (/^https?:\/\//i.test(target)) return target;
+  let target = link && link.trim() ? link.trim() : fallback;
+  // Only links that stay on our own site are used in emails; anything else falls back to the safe page.
+  if (/^https?:\/\//i.test(target)) {
+    if (target.startsWith(`${siteBase()}/`) || target === siteBase()) return target;
+    target = fallback;
+  }
+  if (target.startsWith("//")) target = fallback;
   return `${siteBase()}${target.startsWith("/") ? "" : "/"}${target}`;
 }
 
@@ -430,6 +435,9 @@ export async function sendNotificationEmail(
     });
     if (!res.ok) {
       console.error("Resend error", res.status, await res.text());
+      // A permanent refusal (for example a bad address) will never work, so it is skipped and not retried forever.
+      // Busy (429) and server errors (5xx) are temporary, so they are tried again.
+      if (res.status >= 400 && res.status < 500 && res.status !== 429 && res.status !== 408) return "skipped";
       return "failed";
     }
     return "sent";
