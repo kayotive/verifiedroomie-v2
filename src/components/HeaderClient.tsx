@@ -81,7 +81,7 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
   } else if (!limited && viewer.role === "owner") {
     links = [
       { href: "/dashboard", label: "Dashboard" },
-      { href: "/people", label: "People" },
+      { href: "/people", label: "People seeking" },
       { href: "/requests", label: "Requests", badge: viewer.pendingRequests },
       { href: "/safety", label: "Safety tips" },
     ];
@@ -92,9 +92,9 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
     ];
   } else if (!limited) {
     links = [
-      { href: "/feed", label: "Listings" },
-      { href: "/groups", label: "Groups" },
-      { href: "/vacant", label: "Vacant" },
+      { href: "/feed", label: "Owners' listings" },
+      { href: "/groups", label: "Looking together groups" },
+      { href: "/vacant", label: "Agents' vacant apartments" },
       { href: "/saved", label: "Saved" },
       { href: "/requests", label: "Requests", badge: viewer.pendingRequests },
       { href: "/safety", label: "Safety tips" },

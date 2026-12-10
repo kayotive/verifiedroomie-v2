@@ -112,7 +112,7 @@ export default async function PersonPage({
           {person.gender ? genderLabels[person.gender] : ""}
           {person.occupation ? ` · ${occupationLabels[person.occupation]}` : ""}
         </p>
-        <p className="text-sm text-gray-600">
+        <p className="text-base text-gray-600">
           {person.religion ?? ""}
           {person.smoking ? ` · ${smokingLabels[person.smoking]}` : ""}
         </p>

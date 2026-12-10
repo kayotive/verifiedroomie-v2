@@ -279,7 +279,7 @@ export default async function ListingDetailsPage({
 <p className="text-sm font-semibold text-gray-800">I already have an apartment</p>
 {!isMine && (
   <p className="mt-1">
-    <ActivityBadge iso={l.last_active_at} className="text-xs text-gray-600" />
+    <ActivityBadge iso={l.last_active_at} className="text-sm text-gray-600" />
   </p>
 )}
 <div className="mt-1 flex flex-wrap gap-1">

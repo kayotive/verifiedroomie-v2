@@ -167,10 +167,13 @@ export function activity(iso: string | null | undefined) {
 /** Small status signal: green = online now (last 2 minutes), amber = active in the last hour, grey = older. */
 export function ActivityBadge({
   iso,
-  className = "text-xs text-slate-500",
+  className = "text-sm text-slate-500",
+  stacked = false,
 }: {
   iso: string | null | undefined;
   className?: string;
+  /** Dot above the words, centred (used under a profile photo). */
+  stacked?: boolean;
 }) {
   const act = activity(iso);
   if (!act) return null;
@@ -181,14 +184,18 @@ export function ActivityBadge({
         ? "bg-amber-400"
         : "bg-slate-300";
   return (
-    <span className={`inline-flex items-center gap-1.5 ${className}`}>
-      <span className="relative flex h-2 w-2">
+    <span
+      className={`inline-flex gap-2 ${
+        stacked ? "flex-col items-center text-center leading-tight" : "items-center"
+      } ${className}`}
+    >
+      <span className="relative flex h-3.5 w-3.5 shrink-0">
         {act.level === "online" && (
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-60" />
         )}
-        <span className={`relative inline-flex h-2 w-2 rounded-full ${dot}`} />
+        <span className={`relative inline-flex h-3.5 w-3.5 rounded-full ${dot}`} />
       </span>
-      <span className={act.level === "online" ? "font-semibold text-green-700" : ""}>
+      <span className={act.level === "online" ? "font-bold text-green-700" : "font-medium"}>
         {act.label}
       </span>
     </span>

@@ -337,12 +337,15 @@ export default async function PeoplePage({
                         className="group flex h-full flex-col rounded-3xl border border-slate-200 bg-white p-6 transition duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-card"
                       >
                         <div className="flex items-start gap-4">
-                          <Avatar
-                            src={p.avatar_url}
-                            name={p.full_name}
-                            size={72}
-                            className="ring-4 ring-brand-50"
-                          />
+                          <div className="flex w-[88px] shrink-0 flex-col items-center gap-2">
+                            <Avatar
+                              src={p.avatar_url}
+                              name={p.full_name}
+                              size={72}
+                              className="ring-4 ring-brand-50"
+                            />
+                            <ActivityBadge iso={p.last_active_at} stacked className="text-sm text-slate-500" />
+                          </div>
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
                               <p className="truncate text-lg font-bold text-slate-900">
@@ -409,10 +412,7 @@ export default async function PeoplePage({
                         </div>
 
                         <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-sm">
-                          <span className="flex flex-col text-slate-500">
-                            <span>Joined {timeAgo(p.created_at)}</span>
-                            <ActivityBadge iso={p.last_active_at} />
-                          </span>
+                          <span className="text-slate-500">Joined {timeAgo(p.created_at)}</span>
                           <span className="font-semibold text-brand-700 transition group-hover:translate-x-0.5">
                             View profile →
                           </span>
