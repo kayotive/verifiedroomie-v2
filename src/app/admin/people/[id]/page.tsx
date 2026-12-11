@@ -109,6 +109,9 @@ export default async function AdminPersonPage({
         <Avatar src={p.photo} name={p.name ?? "?"} size={72} />
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-extrabold text-slate-900">{p.name || "No name yet"}</h1>
+          <Link href={`/admin/audit/person/${id}`} className="mt-1 inline-block text-sm font-semibold text-brand-700">
+            Open the full audit of this person →
+          </Link>
           <p className="truncate text-sm text-slate-600">{p.email}</p>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             <Pill tone="brand">{ROLE_LABELS[p.user_type ?? ""] ?? "Not set up"}</Pill>

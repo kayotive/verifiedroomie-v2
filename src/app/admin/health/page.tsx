@@ -28,6 +28,7 @@ const JOB_LABELS: Record<string, { title: string; what: string }> = {
   "remind-overdue-proofs": { title: "Remind owners about proof", what: "Reminds owners who were asked for proof and have not sent it." },
   "pass-idle-leaders": { title: "Hand over idle group leaders", what: "Every morning, passes leadership of a group to its longest-standing active member when the leader has been away for 14 days." },
   "daily-health-email": { title: "Daily health email", what: "Checks all these jobs every morning and emails admins if one failed. All-fine note on Mondays." },
+  "daily-audit-email": { title: "Daily audit email", what: "Every morning, emails admins a summary of the last 24 hours: new people, money, points, role changes, ID views and warning flags." },
   "remind-silent-agents": { title: "Nudge silent agents", what: "On day 2, asks an agent to reply to a group that contacted them." },
 };
 

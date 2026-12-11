@@ -73,6 +73,13 @@ export async function settlePayment(ref: string): Promise<SettleResult> {
   const paid = Number(json.data?.transaction_amount);
   if (paid !== pay.amount_kobo && paid !== pay.amount_kobo / 100) {
     console.error("Squad amount mismatch", { ref, paid, expected: pay.amount_kobo });
+    // Keep a permanent note so it shows in Admin: audit > Checks, not only in the server log
+    await admin.from("payment_mismatches").insert({
+      tx_ref: ref,
+      expected_kobo: pay.amount_kobo,
+      squad_amount: paid,
+      note: "Squad reported a different amount from the one we asked for. No points were added.",
+    });
     return "mismatch";
   }
 

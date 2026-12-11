@@ -25,6 +25,7 @@ export const HISTORY_LABELS: Record<string, { icon: string; text: string }> = {
   appeal_rejected: { icon: "📬", text: "Rejected an appeal" },
   broadcast_sent: { icon: "📢", text: "Sent an announcement" },
   points_credited: { icon: "💳", text: "Added points by hand" },
+  refund_recorded: { icon: "↩️", text: "Recorded a refund" },
 };
 
 export const dayTime = (d: string) =>

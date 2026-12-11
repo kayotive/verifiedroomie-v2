@@ -267,6 +267,15 @@ function build(n: Notification) {
       url: absoluteLink(n.link, "/groups"),
     };
   }
+  if (kind === "audit_digest") {
+    return {
+      subject: "VerifiedRoomie daily audit",
+      headline: message,
+      extra: "This is the daily summary of the last 24 hours: people, money, points, role changes and any warning flags.",
+      buttonText: "Open the audit",
+      url: absoluteLink(n.link, "/admin/audit"),
+    };
+  }
   if (kind === "system_health") {
     return {
       subject: "VerifiedRoomie health check",

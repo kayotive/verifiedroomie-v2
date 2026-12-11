@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Pill } from "@/components/ui";
 import { naira } from "@/lib/groups";
+import RefundButton from "./RefundButton";
 
 const TABS = [
   { key: "overview", label: "People" },
@@ -10,6 +11,10 @@ const TABS = [
   { key: "points", label: "Points" },
   { key: "roles", label: "Role changes" },
   { key: "activity", label: "Activity" },
+  { key: "business", label: "Business" },
+  { key: "flags", label: "Warning flags" },
+  { key: "documents", label: "Documents viewed" },
+  { key: "checks", label: "Checks" },
 ] as const;
 
 const ROLE: Record<string, string> = { owner: "Owners", seeker: "Seekers", agent: "Agents", not_set: "Not set up yet" };
@@ -22,6 +27,7 @@ const REASON: Record<string, { label: string; note: string }> = {
   opening_balance: { label: "Opening balance", note: "Points people already held when this audit began." },
   account_deleted: { label: "Lost on account delete", note: "Unused points that left with the person." },
   launch_reset: { label: "Launch reset", note: "The one-time reset before launch." },
+  refund_reversal: { label: "Taken back after a refund", note: "Points removed when money was refunded." },
 };
 
 const day = (d: string) =>
@@ -95,6 +101,7 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
     { label: "Last 7 days", from: ago(6), to: dateOnly(now) },
     { label: "Last 30 days", from: ago(29), to: dateOnly(now) },
     { label: "This month", from: monthStart, to: dateOnly(now) },
+    { label: "Last month", from: dateOnly(new Date(now.getFullYear(), now.getMonth() - 1, 1)), to: dateOnly(new Date(now.getFullYear(), now.getMonth(), 0)) },
     { label: "All time", from: "", to: "" },
   ];
 
@@ -129,6 +136,13 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
       {/* PEOPLE */}
       {!error && tab === "overview" && (
         <div className="mt-6 space-y-6">
+          <form action="/admin/people" method="get" className="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+            <label className="min-w-[220px] flex-1 text-sm font-semibold text-slate-700">
+              Find one person, then open their full audit
+              <input name="q" placeholder="Name or email" className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 font-normal" />
+            </label>
+            <button className="rounded-xl bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700">Search</button>
+          </form>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Stat label="People on the app" value={d.total_users ?? 0} tone="brand" />
             <Stat label="Joined in the last 7 days" value={d.new_7d ?? 0} note={`${d.new_30d ?? 0} in the last 30 days`} />
@@ -220,6 +234,8 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
             <Stat label="Money in (these dates)" value={naira((d.totals?.amount_kobo ?? 0) / 100)} tone="green" note={`${d.totals?.count ?? 0} successful purchases`} />
             <Stat label="Points sold (these dates)" value={d.totals?.points ?? 0} note={`${d.totals?.buyers ?? 0} buyers`} />
             <Stat label="Money in, all time" value={naira((d.all_time_amount_kobo ?? 0) / 100)} tone="brand" />
+            <Stat label="Refunded (these dates)" value={naira((d.refunds_kobo ?? 0) / 100)} tone={Number(d.refunds_kobo) > 0 ? "amber" : "slate"} note={`Net: ${naira(((d.totals?.amount_kobo ?? 0) - (d.refunds_kobo ?? 0)) / 100)}`} />
+            <Stat label="Money in, all time, after refunds" value={naira(((d.all_time_amount_kobo ?? 0) - (d.all_time_refunds_kobo ?? 0)) / 100)} tone="green" />
             <Stat label="Started but never paid" value={d.started_not_paid ?? 0} note="Checkouts opened and not completed" tone={Number(d.started_not_paid) > 0 ? "amber" : "slate"} />
           </div>
           {Number(d.totals?.by_hand ?? 0) > 0 && (
@@ -260,6 +276,36 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-4">
+            <p className="font-bold text-slate-900">By month (compare with Squad&apos;s settlement report)</p>
+            <ul className="mt-2 space-y-1.5 text-sm">
+              {(d.by_month ?? []).length === 0 && <li className="text-slate-500">No purchases yet.</li>}
+              {(d.by_month ?? []).map((m: { month: string; count: number; amount_kobo: number; refunds_kobo: number }) => (
+                <li key={m.month} className="flex justify-between gap-3">
+                  <span className="text-slate-700">
+                    {m.month} · {m.count} {m.count === 1 ? "purchase" : "purchases"}
+                    {m.refunds_kobo > 0 ? ` · ${naira(m.refunds_kobo / 100)} refunded` : ""}
+                  </span>
+                  <span className="font-bold text-slate-900">{naira((m.amount_kobo - m.refunds_kobo) / 100)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          {(d.refunds ?? []).length > 0 && (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+              <p className="font-bold text-slate-900">Refunds recorded (these dates)</p>
+              <ul className="mt-2 space-y-2 text-sm">
+                {(d.refunds ?? []).map((r: { at: string; amount_kobo: number; points_taken: number; reason: string; tx_ref: string; buyer_name: string | null }, i: number) => (
+                  <li key={i}>
+                    <span className="font-semibold text-slate-900">{naira(r.amount_kobo / 100)}</span> to {r.buyer_name || "a buyer"} on {day(r.at)}
+                    {r.points_taken > 0 ? `, ${r.points_taken} points taken back` : ""}
+                    <span className="block text-xs text-slate-600">{r.reason}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-4">
             <p className="font-bold text-slate-900">Every successful purchase</p>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[720px] text-left text-sm">
@@ -287,6 +333,7 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
                       amount_kobo: number;
                       by_hand: boolean;
                       tx_ref: string;
+                      refunded_kobo: number;
                     }) => (
                       <tr key={r.id} className="border-t border-slate-100 align-top">
                         <td className="py-2 pr-3 whitespace-nowrap text-slate-600">{day(r.paid_at)}</td>
@@ -308,7 +355,11 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
                         </td>
                         <td className="py-2 pr-3 capitalize text-slate-700">{r.plan_id}</td>
                         <td className="py-2 pr-3 text-right">{r.points}</td>
-                        <td className="py-2 text-right font-bold text-slate-900">{naira(r.amount_kobo / 100)}</td>
+                        <td className="py-2 text-right font-bold text-slate-900">
+                          {naira(r.amount_kobo / 100)}
+                          {r.refunded_kobo > 0 && <div className="text-xs font-semibold text-amber-700">{naira(r.refunded_kobo / 100)} refunded</div>}
+                          <RefundButton paymentId={r.id} maxKobo={r.amount_kobo - r.refunded_kobo} />
+                        </td>
                       </tr>
                     )
                   )}
@@ -461,6 +512,196 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
             <Stat label="People currently in groups" value={d.group_members ?? 0} />
             <Stat label="Apartment contacts made by groups" value={d.vacant_contacts ?? 0} />
           </div>
+        </div>
+      )}
+
+      {/* BUSINESS */}
+      {!error && tab === "business" && (
+        <div className="mt-6 space-y-6">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4">
+            <p className="font-bold text-slate-900">From joining to paying</p>
+            <ul className="mt-3 space-y-2">
+              {(d.funnel ?? []).map((f: { step: string; n: number }, i: number, arr: { n: number }[]) => {
+                const top = Math.max(Number(arr[0]?.n ?? 0), 1);
+                return (
+                  <li key={f.step} className="text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-slate-700">{f.step}</span>
+                      <span className="font-bold text-slate-900">
+                        {f.n} <span className="text-xs font-semibold text-slate-500">{Math.round((Number(f.n) / top) * 100)}%</span>
+                      </span>
+                    </div>
+                    <div className="mt-1 h-2.5 rounded-full bg-slate-100">
+                      <div className="h-2.5 rounded-full bg-brand-500" style={{ width: `${Math.max(2, Math.round((Number(f.n) / top) * 100))}%` }} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Stat label="People who paid" value={d.payers ?? 0} />
+            <Stat label="Bought more than once" value={d.repeat_buyers ?? 0} note="A sign the points are worth it" />
+            <Stat label="Average per paying person" value={Number(d.payers) > 0 ? naira(Math.round(d.revenue_kobo / 100 / d.payers)) : "—"} />
+            <Stat label="Money in, all time" value={naira((d.revenue_kobo ?? 0) / 100)} tone="green" />
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <CountList title="Connection requests that were answered or are waiting" data={d.requests} />
+            <div className="rounded-2xl border border-slate-200 bg-white p-4">
+              <p className="font-bold text-slate-900">Money in per week (last 12 weeks)</p>
+              <ul className="mt-2 space-y-1.5 text-sm">
+                {(d.weekly_money ?? []).length === 0 && <li className="text-slate-500">No purchases yet.</li>}
+                {(d.weekly_money ?? []).map((w: { week: string; amount_kobo: number }) => (
+                  <li key={w.week} className="flex justify-between gap-3">
+                    <span className="text-slate-700">Week of {w.week}</span>
+                    <span className="font-bold text-slate-900">{naira(w.amount_kobo / 100)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-4">
+            <p className="font-bold text-slate-900">Points sold and spent per week (last 8 weeks)</p>
+            <p className="mt-1 text-xs text-slate-500">If spending stays below selling for long, people are stocking up. If spending is higher, they come back to buy.</p>
+            <ul className="mt-2 space-y-1.5 text-sm">
+              {(d.weekly_points ?? []).length === 0 && <li className="text-slate-500">Nothing recorded yet.</li>}
+              {(d.weekly_points ?? []).map((w: { week: string; spent: number; sold: number }) => (
+                <li key={w.week} className="flex justify-between gap-3">
+                  <span className="text-slate-700">Week of {w.week}</span>
+                  <span className="text-slate-900">
+                    <b>{w.sold}</b> sold · <b>{w.spent}</b> spent
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className="text-xs text-slate-500">
+            Note: a request nobody answers is removed after 7 days and the point is returned, so these counts show requests that
+            are waiting, accepted or declined, not every request ever sent.
+          </p>
+        </div>
+      )}
+
+      {/* WARNING FLAGS */}
+      {!error && tab === "flags" && (
+        <div className="mt-6 space-y-4">
+          <p className="max-w-3xl text-sm text-slate-600">
+            Patterns worth a look. A flag is not proof of anything: open the person, read what they did, then decide. These lists
+            are also counted in your daily audit email.
+          </p>
+          {(d.flags ?? []).map((f: { key: string; title: string; help: string; people: { id: string; name: string; detail: string }[] }) => (
+            <div key={f.key} className={`rounded-2xl border p-4 ${f.people.length > 0 ? "border-amber-200 bg-amber-50" : "border-slate-200 bg-white"}`}>
+              <div className="flex flex-wrap items-center gap-2">
+                <Pill tone={f.people.length > 0 ? "amber" : "live"}>{f.people.length > 0 ? `${f.people.length} to look at` : "All clear"}</Pill>
+                <p className="font-bold text-slate-900">{f.title}</p>
+              </div>
+              <p className="mt-1 text-xs text-slate-600">{f.help}</p>
+              {f.people.length > 0 && (
+                <ul className="mt-2 divide-y divide-amber-100 text-sm">
+                  {f.people.map((p, i) => (
+                    <li key={`${p.id}-${i}`} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
+                      <Link href={`/admin/audit/person/${p.id}`} className="font-semibold text-brand-700">
+                        {p.name}
+                      </Link>
+                      <span className="text-slate-700">{p.detail}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* DOCUMENTS VIEWED */}
+      {!error && tab === "documents" && (
+        <div className="mt-6 space-y-6">
+          <p className="max-w-3xl text-sm text-slate-600">
+            Every time an admin opens someone&apos;s ID document, it is written down here with who looked, whose document and when. If
+            anyone ever asks who saw their ID, this is the answer. The same admin opening the same document again within 10 minutes
+            counts once.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Stat label="Documents opened in the last 30 days" value={d.views_30d ?? 0} tone="brand" />
+            {(d.by_admin ?? []).map((a: { admin: string; n: number }) => (
+              <Stat key={a.admin} label={`Opened by ${a.admin} (30 days)`} value={a.n} />
+            ))}
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-4">
+            <ul className="divide-y divide-slate-100 text-sm">
+              {(d.rows ?? []).length === 0 && <li className="py-4 text-center text-slate-500">Nobody has opened a document since this log began.</li>}
+              {(d.rows ?? []).map((r: { at: string; doc_kind: string; person_id: string | null; admin_name: string | null; person_name: string | null }, i: number) => (
+                <li key={i} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <span>
+                    <span className="font-semibold text-slate-900">{r.admin_name ?? "A removed admin"}</span> opened the ID of{" "}
+                    {r.person_id && r.person_name ? (
+                      <Link href={`/admin/audit/person/${r.person_id}`} className="font-semibold text-brand-700">
+                        {r.person_name}
+                      </Link>
+                    ) : (
+                      <span className="font-semibold text-slate-900">a person who left</span>
+                    )}
+                  </span>
+                  <span className="text-xs text-slate-500">{day(r.at)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+
+      {/* CHECKS */}
+      {!error && tab === "checks" && (
+        <div className="mt-6 space-y-4">
+          {[
+            {
+              ok: Number(d.ledger_total) === Number(d.in_circulation),
+              title: "Points record adds up",
+              text: `${d.ledger_total} points recorded, ${d.in_circulation} held by people.`,
+            },
+            {
+              ok: Number(d.ledger_purchase_points) <= Number(d.paid_points),
+              title: "Points sold match purchases",
+              text: `Paid purchases total ${d.paid_points} points. The ledger shows ${d.ledger_purchase_points} points added by purchase or by hand since it began (earlier purchases are not in it).`,
+            },
+            {
+              ok: Number(d.paid_without_date) === 0,
+              title: "Every paid purchase has a date",
+              text: `${d.paid_without_date} paid purchases are missing a paid date.`,
+            },
+            {
+              ok: Number(d.waiting_over_hour) === 0,
+              title: "No checkout stuck for over an hour",
+              text: `${d.waiting_over_hour} started over an hour ago and never confirmed. See Admin: payments.`,
+            },
+            {
+              ok: (d.mismatches ?? []).length === 0,
+              title: "Squad amounts matched what we asked for",
+              text: `${(d.mismatches ?? []).length} payment(s) where Squad reported a different amount.`,
+            },
+          ].map((c) => (
+            <div key={c.title} className={`rounded-2xl border p-4 ${c.ok ? "border-green-200 bg-green-50" : "border-red-200 bg-red-50"}`}>
+              <div className="flex items-center gap-2">
+                <Pill tone={c.ok ? "live" : "red"}>{c.ok ? "OK" : "Look at this"}</Pill>
+                <p className="font-bold text-slate-900">{c.title}</p>
+              </div>
+              <p className="mt-1 text-sm text-slate-700">{c.text}</p>
+            </div>
+          ))}
+          {(d.mismatches ?? []).length > 0 && (
+            <div className="rounded-2xl border border-red-200 bg-white p-4">
+              <p className="font-bold text-slate-900">Amount mismatches</p>
+              <ul className="mt-2 space-y-2 text-sm">
+                {(d.mismatches ?? []).map((m: { at: string; tx_ref: string; expected_kobo: number; squad_amount: number; note: string }, i: number) => (
+                  <li key={i}>
+                    <span className="break-all font-semibold text-slate-900">{m.tx_ref}</span> · we asked {naira(m.expected_kobo / 100)}, Squad said {m.squad_amount} · {day(m.at)}
+                    <span className="block text-xs text-slate-600">{m.note} Check it in the Squad dashboard.</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <p className="text-xs text-slate-500">Money handed back so far, all time: {naira((d.refunded_kobo ?? 0) / 100)}.</p>
         </div>
       )}
     </main>

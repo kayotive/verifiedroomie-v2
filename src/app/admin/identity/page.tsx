@@ -15,6 +15,7 @@ type PendingId = {
   id: string;
   document_type: string;
   document_path: string;
+  user_id: string;
   created_at: string;
   profiles: { full_name: string; avatar_url: string | null };
 };
@@ -35,7 +36,7 @@ export default async function AdminIdentityPage() {
 
   const { data: idRows } = await supabase
     .from("id_verifications")
-    .select("id, document_type, document_path, created_at, profiles(full_name, avatar_url)")
+    .select("id, user_id, document_type, document_path, created_at, profiles(full_name, avatar_url)")
     .eq("status", "pending")
     .order("created_at", { ascending: true });
   const pending = (idRows ?? []) as unknown as PendingId[];
@@ -49,6 +50,13 @@ export default async function AdminIdentityPage() {
       return { ...r, url: data?.signedUrl ?? null };
     })
   );
+
+  // Write down that this admin opened these documents (shown in Admin: audit > Documents)
+  if (docs.some((d) => d.url)) {
+    await supabase.rpc("log_document_views", {
+      p_items: docs.filter((d) => d.url).map((d) => ({ person_id: d.user_id, kind: "id_document" })),
+    });
+  }
 
   return (
     <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
