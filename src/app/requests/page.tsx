@@ -47,7 +47,7 @@ type Person = {
   looking_types: string[] | null;
   user_type: string | null;
 };
-type ListingInfo = { area: string | null; place_name: string | null; contribution_amount: number | null };
+type ListingInfo = { apartment_type: string | null; area: string | null; place_name: string | null; contribution_amount: number | null };
 type Row = {
   id: string;
   status: string;
@@ -72,11 +72,6 @@ function PersonLine({ p, size = 56, listing }: { p: Person; size?: number; listi
     .filter(Boolean)
     .join(" · ");
   const isOwner = p.user_type === "owner";
-  const types = (p.looking_types ?? []).length
-    ? TYPE_OPTIONS.filter((o) => (p.looking_types ?? []).includes(o.value))
-        .map((o) => o.label)
-        .join(", ")
-    : "Any";
 
   return (
     <div className="flex min-w-0 items-start gap-3">
@@ -98,8 +93,10 @@ function PersonLine({ p, size = 56, listing }: { p: Person; size?: number; listi
             📍 Looking in: {lookingText(p.looking_state, p.looking_area)}
           </p>
         )}
-        {!isOwner && p.user_type === "seeker" && (
-          <p className="text-xs font-semibold text-slate-700">🏢 Apartment type: {types}</p>
+        {isOwner && listing && (
+          <p className="text-xs font-semibold text-slate-700">
+            🏢 {TYPE_OPTIONS.find((o) => o.value === listing.apartment_type)?.label ?? "Apartment"}
+          </p>
         )}
         {isOwner && listing && (
           <p className="text-xs font-semibold text-brand-700">
@@ -163,7 +160,7 @@ export default async function RequestsPage() {
   if (listingIds.length) {
     const { data: ls } = await supabase
       .from("listings")
-      .select("id, area, place_name, contribution_amount")
+      .select("id, apartment_type, area, place_name, contribution_amount")
       .in("id", listingIds);
     (ls ?? []).forEach((l) => listingMap.set(l.id as string, l as unknown as ListingInfo));
   }
