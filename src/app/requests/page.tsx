@@ -8,6 +8,8 @@ import RequestActions from "./RequestActions";
 import CancelRequest from "./CancelRequest";
 import RemoveConnection from "./RemoveConnection";
 import { lookingText } from "@/lib/locations";
+import { SEEKER_NO_APARTMENT } from "@/lib/seekerText";
+import { TYPE_OPTIONS } from "@/lib/apartmentTypes";
 
 const genderLabels: Record<string, string> = { male: "Male", female: "Female", other: "Other" };
 const occupationLabels: Record<string, string> = {
@@ -42,20 +44,24 @@ type Person = {
   roomie_gender_preference: string | null;
   looking_state: string | null;
   looking_area: string | null;
+  looking_types: string[] | null;
+  user_type: string | null;
 };
+type ListingInfo = { area: string | null; place_name: string | null; contribution_amount: number | null };
 type Row = {
   id: string;
   status: string;
   created_at: string;
   requester_id: string;
   receiver_id: string;
+  listing_id: string | null;
   hidden_by_requester: boolean;
   hidden_by_receiver: boolean;
   requester: Person;
   receiver: Person;
 };
 
-function PersonLine({ p, size = 56 }: { p: Person; size?: number }) {
+function PersonLine({ p, size = 56, listing }: { p: Person; size?: number; listing?: ListingInfo | null }) {
   const age = p.birth_year ? new Date().getFullYear() - p.birth_year : null;
   const details = [
     p.gender ? genderLabels[p.gender] : null,
@@ -65,22 +71,40 @@ function PersonLine({ p, size = 56 }: { p: Person; size?: number }) {
   ]
     .filter(Boolean)
     .join(" · ");
+  const isOwner = p.user_type === "owner";
+  const types = (p.looking_types ?? []).length
+    ? TYPE_OPTIONS.filter((o) => (p.looking_types ?? []).includes(o.value))
+        .map((o) => o.label)
+        .join(", ")
+    : "Any";
 
   return (
-    <div className="flex min-w-0 items-center gap-3">
+    <div className="flex min-w-0 items-start gap-3">
       <Avatar src={p.avatar_url} name={p.full_name} size={size} />
       <div className="min-w-0">
-        <p className="truncate font-bold text-slate-900">
+        <p className="break-words font-bold text-slate-900">
           {p.full_name || "New user"}
           {age ? `, ${age}` : ""}
         </p>
-        {details && <p className="truncate text-sm text-slate-600">{details}</p>}
-        <p className="truncate text-xs font-semibold text-brand-700">
-          Looking for: {prefLabels[p.roomie_gender_preference ?? "any"]}
+        {details && <p className="text-sm text-slate-600">{details}</p>}
+        <p className="mt-1 text-xs font-semibold text-brand-700">
+          {isOwner ? "Accepting" : "Looking for"}: {prefLabels[p.roomie_gender_preference ?? "any"]}
         </p>
-        {p.looking_state && (
-          <p className="truncate text-xs font-semibold text-brand-700">
-            📍 {lookingText(p.looking_state, p.looking_area)}
+        <p className="text-xs font-semibold text-slate-700">
+          {isOwner ? "I already have an apartment" : SEEKER_NO_APARTMENT}
+        </p>
+        {!isOwner && p.looking_state && (
+          <p className="text-xs font-semibold text-brand-700">
+            📍 Looking in: {lookingText(p.looking_state, p.looking_area)}
+          </p>
+        )}
+        {!isOwner && p.user_type === "seeker" && (
+          <p className="text-xs font-semibold text-slate-700">🏢 Apartment type: {types}</p>
+        )}
+        {isOwner && listing && (
+          <p className="text-xs font-semibold text-brand-700">
+            📍 {[listing.place_name, listing.area].filter(Boolean).join(", ")}
+            {listing.contribution_amount ? ` · ₦${listing.contribution_amount.toLocaleString("en-NG")}` : ""}
           </p>
         )}
       </div>
@@ -113,11 +137,11 @@ export default async function RequestsPage() {
     .single();
   const browseHref = me?.user_type === "owner" ? "/people" : "/feed";
 
-  const personFields = "full_name, avatar_url, gender, birth_year, occupation, religion, smoking, bio, roomie_gender_preference, looking_state, looking_area";
+  const personFields = "full_name, avatar_url, gender, birth_year, occupation, religion, smoking, bio, roomie_gender_preference, looking_state, looking_area, looking_types, user_type";
   const { data } = await supabase
     .from("connections")
     .select(
-      `id, status, created_at, requester_id, receiver_id, hidden_by_requester, hidden_by_receiver,
+      `id, status, created_at, requester_id, receiver_id, listing_id, hidden_by_requester, hidden_by_receiver,
        requester:profiles!connections_requester_id_fkey(${personFields}),
        receiver:profiles!connections_receiver_id_fkey(${personFields})`
     )
@@ -133,6 +157,17 @@ export default async function RequestsPage() {
       !(r.requester_id === user.id ? r.hidden_by_requester : r.hidden_by_receiver)
   );
   const sent = rows.filter((r) => r.requester_id === user.id && r.status !== "accepted");
+
+  const listingIds = [...new Set(rows.map((r) => r.listing_id).filter(Boolean))] as string[];
+  const listingMap = new Map<string, ListingInfo>();
+  if (listingIds.length) {
+    const { data: ls } = await supabase
+      .from("listings")
+      .select("id, area, place_name, contribution_amount")
+      .in("id", listingIds);
+    (ls ?? []).forEach((l) => listingMap.set(l.id as string, l as unknown as ListingInfo));
+  }
+  const listingOf = (r: Row) => (r.listing_id ? listingMap.get(r.listing_id) ?? null : null);
 
   const phones = new Map<string, string | null>();
   await Promise.all(
@@ -161,7 +196,7 @@ export default async function RequestsPage() {
           <ul className="grid gap-4 md:grid-cols-2">
             {incoming.map((r) => (
               <li key={r.id} className="min-w-0 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-                <PersonLine p={r.requester} size={64} />
+                <PersonLine p={r.requester} size={64} listing={listingOf(r)} />
                 {r.requester.bio && (
                   <div className="mt-4 rounded-2xl bg-slate-50 p-4">
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">About</p>
@@ -207,7 +242,7 @@ export default async function RequestsPage() {
                   className="min-w-0 rounded-3xl border border-brand-200 bg-brand-50/60 p-5"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <PersonLine p={other} size={64} />
+                    <PersonLine p={other} size={64} listing={listingOf(r)} />
                     <RemoveConnection id={r.id} kind="connection" />
                   </div>
                   {phone ? (
@@ -252,7 +287,7 @@ export default async function RequestsPage() {
                 className="min-w-0 rounded-3xl border border-slate-200 bg-white p-5"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <PersonLine p={r.receiver} />
+                  <PersonLine p={r.receiver} listing={listingOf(r)} />
                   {r.status !== "pending" && <RemoveConnection id={r.id} kind="declined" />}
                 </div>
                 {r.status === "pending" ? (
