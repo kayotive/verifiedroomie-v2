@@ -8,6 +8,7 @@ import ConnectButton from "../../listings/[id]/ConnectButton";
 import ReportBlock from "@/components/ReportBlock";
 import { lookingText } from "@/lib/locations";
 import { ActivityBadge } from "@/components/ui";
+import { SEEKER_NO_APARTMENT } from "@/lib/seekerText";
 
 const genderLabels: Record<string, string> = { male: "Male", female: "Female", other: "Other" };
 const occupationLabels: Record<string, string> = {
@@ -122,7 +123,7 @@ export default async function PersonPage({
         <p className="mt-1 text-sm font-medium text-gray-800">
   🏠 Looking for: {prefLabels[person.roomie_gender_preference ?? "any"]}
 </p>
-<p className="text-sm font-semibold text-gray-800">With an apartment already</p>
+<p className="text-sm font-semibold text-gray-800">{SEEKER_NO_APARTMENT}</p>
 {person.looking_state && (
   <p className="mt-1 text-sm font-medium text-gray-800">
     📍 Looking in: {lookingText(person.looking_state, person.looking_area)}

@@ -7,6 +7,7 @@ import { ShieldCheckIcon, UsersIcon } from "@/components/icons";
 import PhotoVerifiedBadge from "@/components/PhotoVerifiedBadge";
 import { LOCATIONS, lookingText } from "@/lib/locations";
 import { TYPE_OPTIONS } from "@/lib/apartmentTypes";
+import { SEEKER_NO_APARTMENT } from "@/lib/seekerText";
 
 const PAGE_SIZE = 12;
 
@@ -380,7 +381,7 @@ export default async function PeoplePage({
                         <p className="mt-1 text-xs font-semibold text-brand-700">
                           Looking for: {prefLabels[p.roomie_gender_preference ?? "any"]}
                         </p>
-                        <p className="mt-0.5 text-xs font-semibold text-slate-700">With an apartment already</p>
+                        <p className="mt-0.5 text-xs font-semibold text-slate-700">{SEEKER_NO_APARTMENT}</p>
                         {connectionWith.get(p.id) === "accepted" && (
                           <span className="mt-3 inline-flex self-start rounded-md bg-green-600 px-2.5 py-1 text-xs font-bold text-white shadow-sm">
                             Connected ✓

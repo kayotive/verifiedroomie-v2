@@ -10,6 +10,7 @@ import PauseProfile from "./PauseProfile";
 import SwitchRole from "./SwitchRole";
 import { lookingText } from "@/lib/locations";
 import { TYPE_OPTIONS } from "@/lib/apartmentTypes";
+import { SEEKER_NO_APARTMENT } from "@/lib/seekerText";
 
 const genderLabels: Record<string, string> = { male: "Male", female: "Female", other: "Other" };
 const occupationLabels: Record<string, string> = {
@@ -102,7 +103,7 @@ export default async function ProfilePage() {
             <p className="mt-3 text-sm font-medium text-gray-800">
               🏠 {p.user_type === "owner" ? "Accepting" : "Looking for"}: {prefLabels[p.roomie_gender_preference ?? "any"]}
             </p>
-            <p className="text-sm font-semibold text-gray-800">{p.user_type === "owner" ? "I already have an apartment" : "With an apartment already"}</p>
+            <p className="text-sm font-semibold text-gray-800">{p.user_type === "owner" ? "I already have an apartment" : SEEKER_NO_APARTMENT}</p>
           </>
         )}
 {p.user_type === "seeker" && p.looking_state && (
