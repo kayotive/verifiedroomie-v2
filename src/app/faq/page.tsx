@@ -47,8 +47,8 @@ const groups: Group[] = [
         a: "Yes, but not more than once every 7 days. When you switch, requests still waiting are cancelled and the Connect Points spent on them go back to the people who sent them.",
       },
       {
-        q: "Can I change my name or gender later?",
-        a: "No. Your full name and gender are locked after you sign up, so other members can trust what they see. You can change your photo, bio and most other details from My profile.",
+        q: "Can I change my name, gender or date of birth later?",
+        a: "No. Your full name, gender and date of birth are locked after you sign up, so other members can trust what they see. You can change your photo, bio and most other details from My profile.",
       },
     ],
   },
@@ -89,6 +89,10 @@ const groups: Group[] = [
       {
         q: "How do I connect with someone?",
         a: "Open a listing or a profile and send a connection request. The other person gets a notification and an email, and can accept or decline.",
+      },
+      {
+        q: "What does the other person see when I send a request?",
+        a: "Your profile card: your photo, name, age and details, who you are looking for (or accepting), and whether you have an apartment. A seeker's card also shows the place they are looking in. An owner's card shows the apartment type, the area and the price. Owners do not see what type of apartment a seeker wants.",
       },
       {
         q: "When do I see someone's phone number?",
@@ -132,7 +136,7 @@ const groups: Group[] = [
       },
       {
         q: "Do Connect Points expire?",
-        a: "No. Credits never expire.",
+        a: "No. Connect Points never expire.",
       },
       {
         q: "Will anyone ask me for money to contact them?",
@@ -258,7 +262,7 @@ const groups: Group[] = [
       },
       {
         q: "How do I delete my account?",
-        a: "Open Profile and choose Delete account. Your profile, photos, ID document, listing and requests are removed straight away, and unused Connect Points are lost. If you lead a group, the group is deleted. This cannot be undone.",
+        a: "Open Profile and choose Delete account. Your profile, photos, ID document, listing and requests are removed straight away, and unused Connect Points are lost. If you lead a group, the group is deleted. We keep only the financial record of any points you bought, because the law requires accounting records. This cannot be undone.",
       },
       {
         q: "Why was I logged out?",
