@@ -27,9 +27,15 @@ const REQUEST_DAYS = 7;
 function expiryText(createdAt: string) {
   const left = new Date(createdAt).getTime() + REQUEST_DAYS * 86400000 - Date.now();
   if (left <= 0) return "Expiring soon";
-  if (left < 86400000) return "Expires in less than a day";
-  const days = Math.ceil(left / 86400000);
-  return `Expires in ${days} ${days === 1 ? "day" : "days"}`;
+  // Count down in whole days and hours, rounding down, so it visibly changes every hour
+  const days = Math.floor(left / 86400000);
+  const hours = Math.floor((left % 86400000) / 3600000);
+  if (days >= 1) {
+    const d = `${days} ${days === 1 ? "day" : "days"}`;
+    return hours > 0 ? `Expires in ${d} ${hours} ${hours === 1 ? "hour" : "hours"}` : `Expires in ${d}`;
+  }
+  if (hours >= 1) return `Expires in ${hours} ${hours === 1 ? "hour" : "hours"}`;
+  return "Expires in less than an hour";
 }
 
 type Person = {
