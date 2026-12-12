@@ -326,7 +326,11 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Admin records",
-          text: "a log of actions our team takes on accounts, listings and reports (for example approving or rejecting an ID, suspending an account, removing a listing, asking for proof, or sending an announcement), with the reason.",
+          text: "a log of actions our team takes on accounts, listings and reports (for example approving or rejecting an ID, suspending an account, removing a listing, asking for proof, or sending an announcement), with the reason. We also record each time a member of our team opens an identity document, and which one.",
+        },
+        {
+          label: "Points record",
+          text: "every change to your Connect Points balance (the date, the amount, the reason and the balance afterwards).",
         },
         {
           label: "Messages to us",
@@ -351,6 +355,7 @@ export const privacy: LegalDoc = {
         "To check apartments and agents, ask for proof, and remove duplicate or false listings.",
         "To send you announcements about the service.",
         "To keep users safe, prevent fraud, handle reports and appeals, and enforce our Terms.",
+        "To run automatic checks for unusual activity, for example many accounts using the same phone number or many role changes in a short time. These checks only mark an account for a person on our team to look at. They never suspend or remove anyone by themselves.",
         "To email you about requests, account activity and appeals.",
         "To answer your messages and stop spam.",
         "To follow the law.",
@@ -436,7 +441,7 @@ export const privacy: LegalDoc = {
         {
           // CONFIRM WITH LAWYER/ACCOUNTANT: how long purchase records must be kept.
           label: "Payments",
-          text: "when you delete your account, we keep a financial record of each purchase you made (the date, amount, package and the name and email you had when you paid), because we must keep accounting and tax records. We also keep a log of Connect Point movements that holds no name or email. Squad keeps its own record of a payment under its own rules.",
+          text: "when you delete your account, we keep a financial record of each purchase you made (the date, amount, package and the name and email you had when you paid), because we must keep accounting and tax records. We also keep the points record and the record of identity-document openings by our team. They carry an account number only, with no name or email. Squad keeps its own record of a payment under its own rules.",
         },
         {
           label: "Records that an account was deleted",
@@ -444,7 +449,7 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Admin records",
-          text: "the log of actions our team takes about your account is removed when you delete your account.",
+          text: "the log of actions our team takes about your account is removed when you delete your account. The points record and the record of identity-document openings stay, with an account number only and no name or email, so that we can check our own accounts and look into misuse.",
         },
         {
           label: "Removing a card from your Requests page",
