@@ -123,12 +123,12 @@ const groups: Group[] = [
       {
         q: "Do I have to pay to use VerifiedRoomie?",
         a: PAYMENTS_LIVE
-          ? "Browsing and creating a profile are free. You buy Connect Points only when you want to contact someone, in the packages shown on the home page. Payment is handled by Squad."
+          ? "Browsing and creating a profile are free. You buy Connect Points only when you want to contact someone, in the packages shown on the home page. Payment is handled by Paystack."
           : "Not right now. Payments are not open yet and no money can be charged. When they start, you will see the packages on the home page.",
       },
       {
         q: "I paid but my points did not arrive. What now?",
-        a: "Payments are handled by Squad. Points are added as soon as Squad confirms the payment, which is usually within a minute. If they have not arrived after a few minutes, contact us with the date, the amount and your email, and we will check with Squad and add the points.",
+        a: "Payments are handled by Paystack. Points are added as soon as Paystack confirms the payment, which is usually within a minute. If they have not arrived after a few minutes, contact us with the date, the amount and your email, and we will check with Paystack and add the points.",
       },
       {
         q: "Can I get my money back for points I bought?",

@@ -251,7 +251,7 @@ export default async function AdminTools() {
       icon: WalletIcon,
       title: "Admin: payments",
       job: "Solve \"I paid and got nothing\".",
-      how: "See every purchase, re-check a payment with Squad, or add the points by hand with a written reason.",
+      how: "See every purchase, re-check a payment with Paystack, or add the points by hand with a written reason.",
       badge: stuckPayments,
     },
     {

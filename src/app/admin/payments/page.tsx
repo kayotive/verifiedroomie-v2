@@ -62,10 +62,10 @@ export default async function AdminPaymentsPage({
       <h1 className="mt-3 text-3xl font-extrabold text-slate-900">Admin: payments</h1>
       <p className="mt-1 max-w-3xl text-slate-600">
         Every Connect Points purchase. When someone taps Buy, a payment is created here as &quot;started&quot;. It turns
-        &quot;Paid&quot; by itself when Squad confirms it. &quot;Needs a look&quot; lists payments started more than 15
+        &quot;Paid&quot; by itself when Paystack confirms it. &quot;Needs a look&quot; lists payments started more than 15
         minutes ago that were never confirmed. Most are people who closed the page without paying. A few may be people who
-        paid and got nothing: if someone writes to you, find their payment here. Press <b>Check with Squad</b>{" "}
-        first: it asks Squad directly and adds the points if the payment really went through.
+        paid and got nothing: if someone writes to you, find their payment here. Press <b>Check with Paystack</b>{" "}
+        first: it asks Paystack directly and adds the points if the payment really went through.
       </p>
 
       <div className="mt-5 flex flex-wrap gap-2">

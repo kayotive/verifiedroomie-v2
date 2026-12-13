@@ -3,10 +3,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { PLANS } from "@/lib/plans";
 import { SITE_URL } from "@/lib/site";
-import { adminClient, squadBase, squadSecret } from "@/lib/squad";
+import { adminClient, paystackBase, paystackSecret } from "@/lib/payments";
 import { RETURN_COOKIE, safeReturnPath } from "@/lib/returnTo";
 
-// Starts a Squad checkout for the logged-in person. The price comes from our own PLANS list,
+// Starts a Paystack checkout for the logged-in person. The price comes from our own PLANS list,
 // never from the browser, so nobody can pay less by editing the request.
 export async function POST(request: NextRequest) {
   const supabase = await createClient();
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
   const plan = PLANS.find((p) => p.id === planId);
   if (!plan) return NextResponse.json({ error: "Unknown package." }, { status: 400 });
 
-  if (!squadSecret()) {
+  if (!paystackSecret()) {
     return NextResponse.json({ error: "Payments are not set up yet." }, { status: 503 });
   }
 
@@ -59,27 +59,26 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Could not start the payment." }, { status: 500 });
   }
 
-  const res = await fetch(`${squadBase()}/transaction/initiate`, {
+  const res = await fetch(`${paystackBase()}/transaction/initialize`, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${squadSecret()}`,
+      Authorization: `Bearer ${paystackSecret()}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
       amount: amountKobo,
       email: user.email,
       currency: "NGN",
-      initiate_type: "inline",
-      transaction_ref: ref,
+      reference: ref,
       callback_url: `${SITE_URL}/payment/complete?ref=${encodeURIComponent(ref)}`,
       metadata: { user_id: user.id, plan_id: plan.id },
     }),
   });
 
-  const json = (await res.json().catch(() => null)) as { data?: { checkout_url?: string } } | null;
-  const url = json?.data?.checkout_url;
+  const json = (await res.json().catch(() => null)) as { data?: { authorization_url?: string } } | null;
+  const url = json?.data?.authorization_url;
   if (!res.ok || !url) {
-    console.error("Squad initiate failed", res.status, json);
+    console.error("Paystack initialize failed", res.status, json);
     return NextResponse.json({ error: "The payment page could not be opened. Please try again." }, { status: 502 });
   }
 

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { adminClient } from "@/lib/squad";
+import { adminClient } from "@/lib/payments";
 
 // Called by the admin screen right after a listing was removed. Deletes that listing's photo and
 // video files from storage. Only an admin may use it, and it never touches a file that another

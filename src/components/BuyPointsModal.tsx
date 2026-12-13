@@ -30,7 +30,7 @@ export default function BuyPointsModal({
     onClose();
   }
 
-  // Opens Squad's secure payment page. Points are added only after Squad confirms the payment.
+  // Opens Paystack's secure payment page. Points are added only after Paystack confirms the payment.
   async function choose(plan: Plan) {
     setError("");
     setPaying(plan.id);

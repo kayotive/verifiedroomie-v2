@@ -2,11 +2,11 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { settlePayment } from "@/lib/squad";
+import { settlePayment } from "@/lib/payments";
 import { RETURN_COOKIE, safeReturnPath } from "@/lib/returnTo";
 
-// Where Squad sends the person after they pay. This page only SHOWS the result.
-// The points are added by settlePayment, after Squad confirms the payment, never by the URL.
+// Where Paystack sends the person after they pay. This page only SHOWS the result.
+// The points are added by settlePayment, after Paystack confirms the payment, never by the URL.
 export default async function PaymentCompletePage({
   searchParams,
 }: {

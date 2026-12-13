@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import RpcButton from "@/components/RpcButton";
 
 const MESSAGES: Record<string, string> = {
-  credited: "Squad confirmed the payment. The points were added.",
+  credited: "Paystack confirmed the payment. The points were added.",
   already: "This payment was already paid.",
-  pending: "Squad says it is still pending. The person may not have finished paying. Try again later.",
-  failed: "Squad says this payment did not succeed. No points were added.",
-  mismatch: "Squad reports a different amount from what we asked for. Check it in the Squad dashboard.",
-  unknown: "Squad does not know this reference. The person may have closed the page before paying.",
+  pending: "Paystack says it is still pending. The person may not have finished paying. Try again later.",
+  failed: "Paystack says this payment did not succeed. No points were added.",
+  mismatch: "Paystack reports a different amount from what we asked for. Check it in the Paystack dashboard.",
+  unknown: "Paystack does not know this reference. The person may have closed the page before paying.",
 };
 
 export default function PaymentActions({ id, txRef }: { id: string; txRef: string }) {
@@ -46,24 +46,24 @@ export default function PaymentActions({ id, txRef }: { id: string; txRef: strin
         disabled={busy}
         className="inline-flex items-center justify-center rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
       >
-        {busy ? "Asking Squad…" : "1. Check with Squad"}
+        {busy ? "Asking Paystack…" : "1. Check with Paystack"}
       </button>
       {msg && <p className="rounded-lg bg-slate-50 p-2.5 text-sm text-slate-700">{msg}</p>}
       {!open ? (
         <button type="button" onClick={() => setOpen(true)} className="text-left text-sm font-semibold text-slate-600 underline">
-          2. Squad could not settle it, but I can see the money in my Squad dashboard
+          2. Paystack could not settle it, but I can see the money in my Paystack dashboard
         </button>
       ) : (
         <div className="flex flex-col gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
           <p className="text-sm text-amber-900">
-            Only do this after you have seen the payment in your Squad dashboard. The points are added and it is
+            Only do this after you have seen the payment in your Paystack dashboard. The points are added and it is
             written to the history with your note.
           </p>
           <input
             value={note}
             onChange={(e) => setNote(e.target.value)}
             maxLength={300}
-            placeholder="What you checked, e.g. Squad shows ₦1,500 success for this reference"
+            placeholder="What you checked, e.g. Paystack shows ₦1,500 success for this reference"
             className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100"
           />
           <RpcButton

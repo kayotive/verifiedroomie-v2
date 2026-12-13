@@ -28,7 +28,7 @@ export const LAST_UPDATED = "9 December 2026";
 export const LEGAL_VERSION = "2026-12-09";
 
 /**
- * Switch to true on the day real payments go live (after Squad approves the business).
+ * Switch to true on the day real payments go live (after Paystack approves the business).
  * The FAQ then says that points can be bought; until then it says payments are not open yet.
  */
 export const PAYMENTS_LIVE = false;
@@ -184,7 +184,7 @@ export const terms: LegalDoc = {
         "A seeker uses one connect point to send a request to an owner.",
         "A connect point is also used to ask to join a search group, to invite a seeker to a group, and for a group leader to contact an agent. The sections on groups and agents explain each case.",
         "New accounts start with no connect points. Points are bought in packages and do not expire. We may change the packages and prices.",
-        "Payments are handled by our payment provider, Squad. We add the points to your account only after Squad confirms the payment. If you paid and the points did not arrive, contact us with your payment details and we will check with Squad and fix it.",
+        "Payments are handled by our payment provider, Paystack. We add the points to your account only after Paystack confirms the payment. If you paid and the points did not arrive, contact us with your payment details and we will check with Paystack and fix it.",
         "The point is not returned if the owner declines the request, or if you cancel it yourself.",
         "The point is returned if the request is not answered within 7 days and expires, if the listing is deleted, if the owner deletes their account, or if the owner switches to a seeker account.",
         "When a request is accepted, each person's phone number is shown to the other.",
@@ -399,7 +399,7 @@ export const privacy: LegalDoc = {
         { label: "Vercel", text: "website hosting." },
         { label: "Resend", text: "sending emails." },
         { label: "Google", text: "our support email inbox." },
-        { label: "Squad", text: "online payments for Connect Points. Squad handles your card or bank details; we receive only the result of the payment." },
+        { label: "Paystack", text: "online payments for Connect Points. Paystack handles your card or bank details; we receive only the result of the payment." },
         { label: "Cloudflare", text: "a bot check (Turnstile) on sign-up and login, which helps stop automated abuse." },
       ],
       after: [
@@ -441,7 +441,7 @@ export const privacy: LegalDoc = {
         {
           // CONFIRM WITH LAWYER/ACCOUNTANT: how long purchase records must be kept.
           label: "Payments",
-          text: "when you delete your account, we keep a financial record of each purchase you made (the date, amount, package and the name and email you had when you paid), because we must keep accounting and tax records. We also keep the points record and the record of identity-document openings by our team. They carry an account number only, with no name or email. Squad keeps its own record of a payment under its own rules.",
+          text: "when you delete your account, we keep a financial record of each purchase you made (the date, amount, package and the name and email you had when you paid), because we must keep accounting and tax records. We also keep the points record and the record of identity-document openings by our team. They carry an account number only, with no name or email. Paystack keeps its own record of a payment under its own rules.",
         },
         {
           label: "Records that an account was deleted",

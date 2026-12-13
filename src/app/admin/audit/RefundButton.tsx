@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-// Records money that was handed back to a buyer (you refund in Squad first). Keeps the totals true.
+// Records money that was handed back to a buyer (you refund in Paystack first). Keeps the totals true.
 export default function RefundButton({ paymentId, maxKobo }: { paymentId: string; maxKobo: number }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -42,7 +42,7 @@ export default function RefundButton({ paymentId, maxKobo }: { paymentId: string
   }
   return (
     <div className="mt-2 w-64 rounded-xl border border-slate-200 bg-slate-50 p-3 text-left text-xs">
-      <p className="text-slate-600">Record money you handed back in Squad. Up to ₦{(maxKobo / 100).toLocaleString("en-NG")}.</p>
+      <p className="text-slate-600">Record money you handed back in Paystack. Up to ₦{(maxKobo / 100).toLocaleString("en-NG")}.</p>
       <label className="mt-2 block font-semibold text-slate-700">
         Amount (₦)
         <input value={naira} onChange={(e) => setNaira(e.target.value)} inputMode="decimal" className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 font-normal" />

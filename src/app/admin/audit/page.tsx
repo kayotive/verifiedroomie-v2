@@ -114,7 +114,7 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
       <p className="mt-1 max-w-3xl text-slate-600">
         One place to see who is on the app, how much money came in, where the Connect Points are, who changed role and what
         is going on. Everything here is read-only and comes straight from the app&apos;s own records, so you do not need to
-        open the database or Squad. Times are Lagos time.
+        open the database or Paystack. Times are Lagos time.
       </p>
 
       <div className="mt-5 flex flex-wrap gap-2">
@@ -276,7 +276,7 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-4">
-            <p className="font-bold text-slate-900">By month (compare with Squad&apos;s settlement report)</p>
+            <p className="font-bold text-slate-900">By month (compare with Paystack&apos;s settlement report)</p>
             <ul className="mt-2 space-y-1.5 text-sm">
               {(d.by_month ?? []).length === 0 && <li className="text-slate-500">No purchases yet.</li>}
               {(d.by_month ?? []).map((m: { month: string; count: number; amount_kobo: number; refunds_kobo: number }) => (
@@ -676,8 +676,8 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
             },
             {
               ok: (d.mismatches ?? []).length === 0,
-              title: "Squad amounts matched what we asked for",
-              text: `${(d.mismatches ?? []).length} payment(s) where Squad reported a different amount.`,
+              title: "Paystack amounts matched what we asked for",
+              text: `${(d.mismatches ?? []).length} payment(s) where Paystack reported a different amount.`,
             },
           ].map((c) => (
             <div key={c.title} className={`rounded-2xl border p-4 ${c.ok ? "border-green-200 bg-green-50" : "border-red-200 bg-red-50"}`}>
@@ -694,8 +694,8 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
               <ul className="mt-2 space-y-2 text-sm">
                 {(d.mismatches ?? []).map((m: { at: string; tx_ref: string; expected_kobo: number; squad_amount: number; note: string }, i: number) => (
                   <li key={i}>
-                    <span className="break-all font-semibold text-slate-900">{m.tx_ref}</span> · we asked {naira(m.expected_kobo / 100)}, Squad said {m.squad_amount} · {day(m.at)}
-                    <span className="block text-xs text-slate-600">{m.note} Check it in the Squad dashboard.</span>
+                    <span className="break-all font-semibold text-slate-900">{m.tx_ref}</span> · we asked {naira(m.expected_kobo / 100)}, Paystack said {naira(m.squad_amount / 100)} · {day(m.at)}
+                    <span className="block text-xs text-slate-600">{m.note} Check it in the Paystack dashboard.</span>
                   </li>
                 ))}
               </ul>

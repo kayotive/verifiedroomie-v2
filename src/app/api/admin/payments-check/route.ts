@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { settlePayment } from "@/lib/squad";
+import { settlePayment } from "@/lib/payments";
 
-// "Check with Squad": asks Squad whether this payment really succeeded, and adds the points (once) if it did.
+// "Check with Paystack": asks Paystack whether this payment really succeeded, and adds the points (once) if it did.
 // This is the same check the webhook runs, so it is always safe to press.
 export async function POST(request: Request) {
   let ref = "";
@@ -26,6 +26,6 @@ export async function POST(request: Request) {
     const result = await settlePayment(ref);
     return NextResponse.json({ result });
   } catch {
-    return NextResponse.json({ error: "Could not reach Squad. Try again in a minute." }, { status: 502 });
+    return NextResponse.json({ error: "Could not reach Paystack. Try again in a minute." }, { status: 502 });
   }
 }
