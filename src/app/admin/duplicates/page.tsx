@@ -66,7 +66,7 @@ export default async function DuplicatesPage({
   const { data: factRows } = ids.length ? await supabase.rpc("admin_listing_facts", { p_ids: ids }) : { data: [] };
   const facts = new Map(((Array.isArray(factRows) ? factRows : []) as Facts[]).map((f) => [f.id, f]));
   const day = (d: string) =>
-    new Date(d).toLocaleString("en-NG", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+    new Date(d).toLocaleString("en-NG", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 
   // The one who listed first is most likely the real owner
   const firstOf = (a: string, b: string) => {
