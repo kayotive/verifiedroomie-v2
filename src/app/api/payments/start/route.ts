@@ -45,6 +45,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Too many attempts. Please try again later." }, { status: 429 });
   }
 
+  // So you can see who paid on the Paystack transaction page (the email is still the customer's identity)
+  const { data: prof } = await supabase
+    .from("profiles")
+    .select("full_name, user_type")
+    .eq("id", user.id)
+    .maybeSingle();
+  const buyerName = String(prof?.full_name ?? "").slice(0, 100) || "(no name)";
+  const buyerType = String(prof?.user_type ?? "").slice(0, 20) || "unknown";
+
   const ref = `VR-${crypto.randomUUID()}`;
   const amountKobo = plan.price * 100;
 
@@ -71,7 +80,15 @@ export async function POST(request: NextRequest) {
       currency: "NGN",
       reference: ref,
       callback_url: `${SITE_URL}/payment/complete?ref=${encodeURIComponent(ref)}`,
-      metadata: { user_id: user.id, plan_id: plan.id },
+      metadata: {
+        user_id: user.id,
+        plan_id: plan.id,
+        custom_fields: [
+          { display_name: "Name", variable_name: "buyer_name", value: buyerName },
+          { display_name: "Account type", variable_name: "account_type", value: buyerType },
+          { display_name: "Package", variable_name: "package", value: `${plan.name} (${plan.connections} points)` },
+        ],
+      },
     }),
   });
 

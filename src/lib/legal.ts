@@ -399,7 +399,7 @@ export const privacy: LegalDoc = {
         { label: "Vercel", text: "website hosting." },
         { label: "Resend", text: "sending emails." },
         { label: "Google", text: "our support email inbox." },
-        { label: "Paystack", text: "online payments for Connect Points. Paystack handles your card or bank details; we receive only the result of the payment." },
+        { label: "Paystack", text: "online payments for Connect Points. Paystack handles your card or bank details. We send Paystack your name, email address and the package you chose, and we receive only the result of the payment." },
         { label: "Cloudflare", text: "a bot check (Turnstile) on sign-up and login, which helps stop automated abuse." },
       ],
       after: [
