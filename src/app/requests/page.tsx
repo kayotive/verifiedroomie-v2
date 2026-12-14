@@ -21,8 +21,8 @@ const occupationLabels: Record<string, string> = {
 const prefLabels: Record<string, string> = { male: "Male roomie", female: "Female roomie", any: "Any gender" };
 const smokingLabels: Record<string, string> = { non_smoker: "Non-smoker", smoker: "Smoker" };
 
-// Must match the 7 days in the database function public.expire_requests()
-const REQUEST_DAYS = 7;
+// Must match the 3 days in the database function public.expire_requests()
+const REQUEST_DAYS = 3;
 
 function expiryText(createdAt: string) {
   const left = new Date(createdAt).getTime() + REQUEST_DAYS * 86400000 - Date.now();

@@ -47,7 +47,7 @@ export default async function InvitePanel({ groupId, points }: { groupId: string
       <h2 className="text-lg font-bold text-slate-900">Invite people</h2>
       <p className="mt-1 text-sm text-slate-600">
         These people chose to be invited. They look in your city or town and are of your gender. An invitation costs
-        1 Connect Point (you have {points}). If they do not answer in 7 days, your point comes back. Accepting is free
+        1 Connect Point (you have {points}). If they do not answer in 3 days, your point comes back. Accepting is free
         for them.{points < 1 ? " You have none left: tap Invite and you can buy more." : ""}
       </p>
 
@@ -118,7 +118,7 @@ export default async function InvitePanel({ groupId, points }: { groupId: string
                     fn="invite_to_group"
                     args={{ p_group: groupId, p_user: p.user_id }}
                     spendsPoint
-                    confirm={`Invite ${p.first_name} to your group? It costs 1 Connect Point. It is returned if they do not answer in 7 days.`}
+                    confirm={`Invite ${p.first_name} to your group? It costs 1 Connect Point. It is returned if they do not answer in 3 days.`}
                     className="mt-3"
                   >
                     Invite for 1 Connect Point

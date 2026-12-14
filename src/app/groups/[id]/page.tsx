@@ -23,7 +23,7 @@ const occupationLabels: Record<string, string> = {
 };
 const smokingLabels: Record<string, string> = { non_smoker: "Non-smoker", smoker: "Smoker" };
 
-const REQUEST_DAYS = 7;
+const REQUEST_DAYS = 3;
 function expiryText(createdAt: string) {
   const left = new Date(createdAt).getTime() + REQUEST_DAYS * 86400000 - Date.now();
   if (left <= 0) return "Expiring soon";

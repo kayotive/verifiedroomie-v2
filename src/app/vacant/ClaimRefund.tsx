@@ -28,7 +28,7 @@ export default function ClaimRefund({
           fn="claim_contact_refund"
           args={{ p_contact: contactId }}
           tone="soft"
-          confirm="Take your Connect Point back? Only do this if the agent never replied to you."
+          confirm="Take your Connect Point back? Only do this if the agent never replied to you, on WhatsApp too. You can do this at most 2 times in 30 days."
           successText="Your point is back."
         >
           No reply yet? Take my point back

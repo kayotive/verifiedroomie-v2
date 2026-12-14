@@ -37,6 +37,44 @@ function absoluteLink(link: string | null, fallback: string) {
   return `${siteBase()}${target.startsWith("/") ? "" : "/"}${target}`;
 }
 
+// Only these kinds of notification are also sent by email. Everything else stays in the app (the bell).
+// This keeps us inside the daily email limit and keeps the inbox for things that need a person to act,
+// receipts, safety and account matters. To email another kind, add its name here.
+const EMAIL_KINDS = new Set([
+  "request_received",
+  "request_accepted",
+  "group_request_received",
+  "group_request_accepted",
+  "group_request_reminder",
+  "group_invite_received",
+  "group_invite_reminder",
+  "group_full",
+  "group_apartments_open",
+  "group_full_reminder",
+  "group_paused",
+  "vacant_contact",
+  "vacant_reply_nudge",
+  "vacant_approved",
+  "vacant_rejected",
+  "vacant_stale",
+  "vacant_pending",
+  "vacant_proof_requested",
+  "listing_proof_requested",
+  "proof_overdue",
+  "listing_removed",
+  "points_credited",
+  "id_verified",
+  "id_rejected",
+  "photo_flagged",
+  "audit_digest",
+  "system_health",
+]);
+
+// Every reminder is emailed as well as shown in the app, because a reminder only works if the person sees it.
+function shouldEmail(kind: string) {
+  return EMAIL_KINDS.has(kind) || kind.includes("reminder");
+}
+
 // Decide the subject, the extra sentence and the button for each kind of notification
 function build(n: Notification) {
   const kind = (n.kind ?? "").toLowerCase();
@@ -105,11 +143,20 @@ function build(n: Notification) {
       url: absoluteLink(n.link, "/groups"),
     };
   }
+  if (kind === "request_reminder") {
+    return {
+      subject: "A connection request is waiting for your answer",
+      headline: message,
+      extra: "Requests that are not answered end after 3 days.",
+      buttonText: "Answer the request",
+      url: absoluteLink(n.link, "/requests"),
+    };
+  }
   if (kind === "group_request_reminder") {
     return {
       subject: "A group request is waiting for your answer",
       headline: message,
-      extra: "Requests that are not answered end after 7 days.",
+      extra: "Requests that are not answered end after 3 days.",
       buttonText: "Answer the request",
       url: absoluteLink(n.link, "/groups"),
     };
@@ -118,7 +165,7 @@ function build(n: Notification) {
     return {
       subject: "A group invited you to join them",
       headline: message,
-      extra: "Open it to see who is in the group. Accepting is free. If you do not answer, the invitation ends after 7 days.",
+      extra: "Open it to see who is in the group. Accepting is free. If you do not answer, the invitation ends after 3 days.",
       buttonText: "See the invitation",
       url: absoluteLink(n.link, "/groups"),
     };
@@ -127,7 +174,7 @@ function build(n: Notification) {
     return {
       subject: "A group is waiting for your answer",
       headline: message,
-      extra: "Invitations that are not answered end after 7 days.",
+      extra: "Invitations that are not answered end after 3 days.",
       buttonText: "Answer the invitation",
       url: absoluteLink(n.link, "/groups"),
     };
@@ -419,6 +466,9 @@ export async function sendNotificationEmail(
   apiKey: string,
   n: Notification
 ): Promise<Sent> {
+  // Kinds that are in-app only are skipped here (the notification is still stamped as handled by the caller)
+  if (!shouldEmail((n.kind ?? "").toLowerCase())) return "skipped";
+
   // Find the person's email address
   const { data: found, error: userError } = await admin.auth.admin.getUserById(n.user_id);
   const to = found?.user?.email;

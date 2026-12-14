@@ -104,7 +104,7 @@ const groups: Group[] = [
       },
       {
         q: "When do I get my Connect Point back?",
-        a: "When a request is not answered within 7 days, when the listing or group is deleted or closed, when the other person deletes their account, when an owner switches to a seeker account, when the group you invited someone to fills up, and when a group leader takes a point back from an agent who never replied. You do not get it back if the request is declined or if you cancel it yourself.",
+        a: "When a request is not answered within 3 days, when the listing or group is deleted or closed, when the other person deletes their account, when an owner switches to a seeker account, when the group you invited someone to fills up, and when a group leader takes a point back from an agent who never replied (up to 2 times in 30 days). You do not get it back if the request is declined, if you cancel it yourself, or if you join a group and your other waiting requests are cancelled.",
       },
       {
         q: "How will I know when someone sends me a request?",

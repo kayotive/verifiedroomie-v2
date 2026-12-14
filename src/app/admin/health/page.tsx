@@ -18,10 +18,10 @@ type Job = {
 type Health = { checked_at: string; jobs: Job[]; emails_unsent: number; payments_stuck: number };
 
 const JOB_LABELS: Record<string, { title: string; what: string }> = {
-  "expire-requests": { title: "Expire old requests", what: "Ends requests nobody answered in 7 days and returns the point." },
+  "expire-requests": { title: "Expire old requests", what: "Ends requests nobody answered in 3 days and returns the point." },
   "notify-email-retry": { title: "Resend missed emails", what: "Tries again for notification emails that did not go out." },
-  "expire-group-requests": { title: "Expire group requests", what: "Ends join requests nobody answered in 7 days and returns the point." },
-  "expire-group-invites": { title: "Expire group invitations", what: "Ends unanswered invitations after 7 days and returns the point." },
+  "expire-group-requests": { title: "Expire group requests", what: "Ends join requests nobody answered in 3 days and returns the point." },
+  "expire-group-invites": { title: "Expire group invitations", what: "Ends unanswered invitations after 3 days and returns the point." },
   "auto-pause-groups": { title: "Pause idle groups", what: "Pauses a group that has been open for 30 days without filling up." },
   "remind-full-groups": { title: "Remind full groups", what: "Asks leaders of full groups to mark them housed or close them." },
   "remind-stale-vacant": { title: "Remind agents to confirm", what: "Asks agents on day 25 to confirm an apartment is still available." },

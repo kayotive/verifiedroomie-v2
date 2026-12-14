@@ -576,7 +576,7 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
             </ul>
           </div>
           <p className="text-xs text-slate-500">
-            Note: a request nobody answers is removed after 7 days and the point is returned, so these counts show requests that
+            Note: a request nobody answers is removed after 3 days and the point is returned, so these counts show requests that
             are waiting, accepted or declined, not every request ever sent.
           </p>
         </div>

@@ -158,7 +158,7 @@ export const terms: LegalDoc = {
       ],
       bullets: [
         "To join a group, a seeker sends a request that costs one Connect Point. A group leader can also invite a seeker who has switched on \"Open to being invited\". An invitation costs the leader one Connect Point. Accepting an invitation is free.",
-        "The leader accepts or declines requests. A declined request or a declined invitation is not refunded. A request or invitation that nobody answers within 7 days ends by itself and the point is returned. Points are also returned if the group is closed, marked as housed or deleted, if it fills up while an invitation is waiting, or if the person joins another group or deletes their account.",
+        "The leader accepts or declines requests. A declined request or a declined invitation is not refunded. A request or invitation that nobody answers within 3 days ends by itself and the point is returned. If you join a group yourself, your other waiting requests are cancelled and their points are not returned. Points are also returned if the group is closed, marked as housed or deleted, if it fills up while an invitation is waiting, or if the person joins another group or deletes their account.",
         "The group's WhatsApp chat link is shown only to the leader and accepted members. Do not share it with anyone else.",
         "A leader may remove a member. A removed person cannot ask to join that group again and cannot be invited to it again. A person who leaves by choice may return once. After leaving a second time, they cannot ask to join that group again.",
         "A leader cannot simply walk away. A leader who wants to leave must first make another member the leader. A leader cannot close a group while other people are in it, except to say the group has found a place. If a leader is away for 14 days, leadership passes to the member who has been in the group longest.",
@@ -185,8 +185,8 @@ export const terms: LegalDoc = {
         "A connect point is also used to ask to join a search group, to invite a seeker to a group, and for a group leader to contact an agent. The sections on groups and agents explain each case.",
         "New accounts start with no connect points. Points are bought in packages and do not expire. We may change the packages and prices.",
         "Payments are handled by our payment provider, Paystack. We add the points to your account only after Paystack confirms the payment. If you paid and the points did not arrive, contact us with your payment details and we will check with Paystack and fix it.",
-        "The point is not returned if the owner declines the request, or if you cancel it yourself.",
-        "The point is returned if the request is not answered within 7 days and expires, if the listing is deleted, if the owner deletes their account, or if the owner switches to a seeker account.",
+        "The point is not returned if the owner declines the request, if you cancel it yourself, or if you join a group and your other waiting requests are cancelled.",
+        "The point is returned if the request is not answered within 3 days and expires, if the listing is deleted, if the owner deletes their account, or if the owner switches to a seeker account.",
         "When a request is accepted, each person's phone number is shown to the other.",
         "Connect points have no cash value. Points you have bought are not refunded as money, and they cannot be transferred, sold or exchanged.",
         "We may add points to your account by hand to correct a mistake, such as a payment that did not arrive.",
@@ -432,7 +432,7 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Requests nobody answers",
-          text: "are removed automatically after 7 days, and the connect point is returned to the sender. The same applies to requests to join a group and to group invitations. If an agent deletes their account or an apartment, the Connect Point of any group that contacted them about it is returned.",
+          text: "are removed automatically after 3 days, and the connect point is returned to the sender. The same applies to requests to join a group and to group invitations. If an agent deletes their account or an apartment, the Connect Point of any group that contacted them about it is returned.",
         },
         {
           label: "Groups",
