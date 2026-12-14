@@ -145,7 +145,7 @@ export const terms: LegalDoc = {
       bullets: [
         "Each owner may have one listing.",
         "A listing must describe a real place that you have the right to offer, with accurate price, area, availability and photos of that place.",
-        "You must confirm availability regularly. A listing that has not been confirmed for 30 days stops showing to seekers until you confirm it again.",
+        "You must confirm availability regularly. A listing that has not been confirmed for 30 days stops showing to seekers until you confirm it again. We send a reminder after 25 days, and we may ask you whether you found your roommate after you accept a connection. If you found someone, please close your listing.",
         "Do not put phone numbers or other contact details in your bio, listing description or photos. Contact details are shared only through the connection process described below.",
         "We may hide, edit or remove any listing that breaks these Terms. When we remove a listing, the owner is told why.",
         "A listing that copies another person's photos or text may be treated as a duplicate and removed.",

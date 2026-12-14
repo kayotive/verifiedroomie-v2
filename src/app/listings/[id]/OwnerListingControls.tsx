@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 const STALE_DAYS = 30;
@@ -33,10 +33,13 @@ export default function OwnerListingControls({
   lastConfirmedAt: string;
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const supabase = createClient();
   const [loading, setLoading] = useState(false);
   const [confirming, setConfirming] = useState(false); // delete confirmation
   const [choosingReason, setChoosingReason] = useState(false);
+  // Opens by itself when the owner arrives from the "Did you find your roommate?" message
+  const [choosingFound, setChoosingFound] = useState(searchParams.get("found") === "1");
   const [error, setError] = useState("");
 
   const days = daysSince(lastConfirmedAt);
@@ -59,7 +62,10 @@ export default function OwnerListingControls({
 
   async function hide(reason: string) {
     const ok = await updateListing({ room_available: false, hidden_reason: reason });
-    if (ok) setChoosingReason(false);
+    if (ok) {
+      setChoosingReason(false);
+      setChoosingFound(false);
+    }
   }
 
   function showAgain() {
@@ -131,6 +137,12 @@ export default function OwnerListingControls({
           <p className="text-center text-xs text-gray-500">
             {reasonLabel}. Seekers can&apos;t see this listing until you show it again.
           </p>
+          {(hiddenReason === "found_here" || hiddenReason === "found_elsewhere") && (
+            <p className="text-center text-sm font-semibold text-emerald-800">
+              🎉 Congratulations! Nobody can see this listing now. You can delete it whenever you like (below),
+              or show it again if things change.
+            </p>
+          )}
           <button
             onClick={showAgain}
             disabled={loading}
@@ -140,6 +152,43 @@ export default function OwnerListingControls({
           </button>
         </>
       )}
+
+      {roomAvailable &&
+        (!choosingFound ? (
+          <button
+            onClick={() => setChoosingFound(true)}
+            className="rounded-xl border-2 border-emerald-600 bg-emerald-50 px-4 py-3 font-semibold text-emerald-800 hover:bg-emerald-100"
+          >
+            🎉 I found my roommate
+          </button>
+        ) : (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+            <p className="text-sm font-medium text-emerald-900">
+              Great news! Where did you find them? Your listing will be hidden from everyone straight away.
+            </p>
+            <div className="mt-2 flex flex-col gap-2">
+              {reasonOptions
+                .filter((o) => o.value !== "paused")
+                .map((o) => (
+                  <button
+                    key={o.value}
+                    onClick={() => hide(o.value)}
+                    disabled={loading}
+                    className="rounded-xl border border-emerald-300 bg-white px-3 py-2 text-left text-sm font-semibold text-gray-800 hover:bg-emerald-100 disabled:opacity-60"
+                  >
+                    {o.label}
+                  </button>
+                ))}
+            </div>
+            <button
+              onClick={() => setChoosingFound(false)}
+              disabled={loading}
+              className="mt-2 text-sm font-semibold text-gray-600 hover:text-gray-800"
+            >
+              Not yet
+            </button>
+          </div>
+        ))}
 
       {roomAvailable &&
         (!choosingReason ? (

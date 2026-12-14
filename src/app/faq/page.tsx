@@ -166,7 +166,7 @@ const groups: Group[] = [
       },
       {
         q: "Why did my listing disappear from seekers?",
-        a: "A listing that has not been confirmed for 30 days stops showing until you confirm that it is still available. Open it from your dashboard and confirm. Our team may also hide or remove a listing that breaks the rules, and you will be told why.",
+        a: "A listing that has not been confirmed for 30 days stops showing until you confirm that it is still available. We remind you by notice and email on day 25. Open it from your dashboard and confirm. If you found your roommate, tap “I found my roommate” on your listing and it is hidden straight away. Five days after you accept a connection we also ask you whether you found someone. Our team may also hide or remove a listing that breaks the rules, and you will be told why.",
       },
       {
         q: "Why did the team ask me for proof?",

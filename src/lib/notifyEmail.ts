@@ -51,6 +51,8 @@ const EMAIL_KINDS = new Set([
   "group_full",
   "group_apartments_open",
   "group_full_reminder",
+  "listing_stale",
+  "listing_outcome_nudge",
   "group_paused",
   "vacant_contact",
   "vacant_reply_nudge",
@@ -141,6 +143,24 @@ function build(n: Notification) {
       extra: "Don't be discouraged. There are more groups waiting for you.",
       buttonText: "See other groups",
       url: absoluteLink(n.link, "/groups"),
+    };
+  }
+  if (kind === "listing_stale") {
+    return {
+      subject: "Is your listing still available?",
+      headline: message,
+      extra: "Listings that are not confirmed for 30 days are hidden from the feed. It takes one tap.",
+      buttonText: "Confirm my listing",
+      url: absoluteLink(n.link, "/dashboard"),
+    };
+  }
+  if (kind === "listing_outcome_nudge") {
+    return {
+      subject: "Did you find your roommate?",
+      headline: message,
+      extra: "If you found someone, tell us and we will hide your listing. If you are still looking, just ignore this.",
+      buttonText: "Tell us",
+      url: absoluteLink(n.link, "/dashboard"),
     };
   }
   if (kind === "request_reminder") {
