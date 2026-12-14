@@ -19,6 +19,7 @@ type Detail = {
   agent_name: string;
   agent_photo: string | null;
   agent_id_verified: boolean;
+  agent_founding?: boolean;
   contacted: boolean;
   can_contact?: boolean;
   refunded?: boolean;
@@ -106,6 +107,7 @@ export default async function VacantDetailPage({ params }: { params: Promise<{ i
         <p className="text-sm font-medium text-slate-600">
           Posted by agent {d.agent_name}
           {d.agent_id_verified ? " · 🪪 ID verified" : ""}
+          {d.agent_founding ? " · ⭐ Founding agent" : ""}
         </p>
       </div>
       {d.agent_id_verified && (

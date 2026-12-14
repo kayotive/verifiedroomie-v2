@@ -56,7 +56,7 @@ export default async function AgentPage({
 
   const { data: me } = await supabase
     .from("profiles")
-    .select("user_type, id_verified, full_name")
+    .select("user_type, id_verified, full_name, founding_agent")
     .eq("id", user.id)
     .single();
   if (!me?.user_type) redirect("/onboarding");
@@ -105,6 +105,11 @@ export default async function AgentPage({
                 Post vacant apartments. Groups of people who are looking together can contact you on WhatsApp.
                 Posting is free.
               </p>
+              {me.founding_agent && (
+                <p className="mt-2 inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-sm font-semibold text-amber-800 ring-1 ring-amber-200">
+                  ⭐ Founding agent: thank you for joining us at the start. This label shows on your apartments.
+                </p>
+              )}
             </div>
             {idOk && (
               <Link
