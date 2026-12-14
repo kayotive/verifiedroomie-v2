@@ -183,7 +183,7 @@ export const terms: LegalDoc = {
       bullets: [
         "A seeker uses one connect point to send a request to an owner.",
         "A connect point is also used to ask to join a search group, to invite a seeker to a group, and for a group leader to contact an agent. The sections on groups and agents explain each case.",
-        "New accounts start with no connect points. An apartment owner who posts their first listing receives one free connect point. Agents do not need connect points. Points are bought in packages and do not expire. We may change the packages and prices.",
+        "New accounts start with no connect points, except accounts created between 18 and 24 December 2026, which start with one free connect point. An apartment owner who posts their first listing receives one free connect point. Agents do not need connect points. Points are bought in packages and do not expire. We may change the packages and prices.",
         "Payments are handled by our payment provider, Paystack. We add the points to your account only after Paystack confirms the payment. If you paid and the points did not arrive, contact us with your payment details and we will check with Paystack and fix it.",
         "The point is not returned if the owner declines the request, if you cancel it yourself, or if you join a group and your other waiting requests are cancelled.",
         "The point is returned if the request is not answered within 3 days and expires, if the listing is deleted, if the owner deletes their account, or if the owner switches to a seeker account.",
