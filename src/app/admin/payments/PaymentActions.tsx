@@ -10,7 +10,18 @@ const MESSAGES: Record<string, string> = {
   pending: "Paystack says it is still pending. The person may not have finished paying. Try again later.",
   failed: "Paystack says this payment did not succeed. No points were added.",
   mismatch: "Paystack reports a different amount from what we asked for. Check it in the Paystack dashboard.",
-  unknown: "Paystack does not know this reference. The person may have closed the page before paying.",
+  unknown: "Paystack does not know this reference. The person may have closed the page before paying. No money was taken. You can dismiss it.",
+};
+
+const ABANDONED =
+  "Paystack says the person opened the payment page but did not pay. No money was taken. You can dismiss it.";
+
+const DISMISS_MESSAGES: Record<string, string> = {
+  dismissed: "Dismissed. It stays under All, with a Dismissed label.",
+  credited: "Paystack says this payment did go through, so the points were added instead.",
+  in_progress: "Paystack says the person is still in the middle of paying, so it cannot be dismissed yet.",
+  mismatch: "Paystack reports a different amount from what we asked for. Check it in the Paystack dashboard.",
+  error: "Could not reach Paystack. Try again in a minute.",
 };
 
 export default function PaymentActions({ id, txRef }: { id: string; txRef: string }) {
@@ -29,9 +40,27 @@ export default function PaymentActions({ id, txRef }: { id: string; txRef: strin
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ref: txRef }),
       });
-      const j = (await res.json()) as { result?: string; error?: string };
-      setMsg(j.error ?? MESSAGES[j.result ?? ""] ?? "Done.");
+      const j = (await res.json()) as { result?: string; state?: string; error?: string };
+      setMsg(j.error ?? (j.result === "pending" && j.state === "abandoned" ? ABANDONED : MESSAGES[j.result ?? ""]) ?? "Done.");
       if (j.result === "credited" || j.result === "already") router.refresh();
+    } catch {
+      setMsg("Could not reach the server. Try again.");
+    }
+    setBusy(false);
+  }
+
+  async function dismiss() {
+    setBusy(true);
+    setMsg("");
+    try {
+      const res = await fetch("/api/admin/payments-dismiss", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const j = (await res.json()) as { result?: string; error?: string };
+      setMsg(j.error ?? DISMISS_MESSAGES[j.result ?? ""] ?? "Done.");
+      if (j.result === "dismissed" || j.result === "credited") router.refresh();
     } catch {
       setMsg("Could not reach the server. Try again.");
     }
@@ -49,6 +78,14 @@ export default function PaymentActions({ id, txRef }: { id: string; txRef: strin
         {busy ? "Asking Paystack…" : "1. Check with Paystack"}
       </button>
       {msg && <p className="rounded-lg bg-slate-50 p-2.5 text-sm text-slate-700">{msg}</p>}
+      <button
+        type="button"
+        onClick={dismiss}
+        disabled={busy}
+        className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+      >
+        Dismiss (they never paid)
+      </button>
       {!open ? (
         <button type="button" onClick={() => setOpen(true)} className="text-left text-sm font-semibold text-slate-600 underline">
           2. Paystack could not settle it, but I can see the money in my Paystack dashboard

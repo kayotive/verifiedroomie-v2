@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Pill } from "@/components/ui";
 import { naira } from "@/lib/groups";
 import PaymentActions from "./PaymentActions";
+import DismissAll from "./DismissAll";
 
 type Row = {
   id: string;
@@ -21,6 +22,7 @@ type Row = {
   credited_by_hand: boolean;
   credit_note: string | null;
   stuck: boolean;
+  dismissed?: boolean;
 };
 
 const TABS = [
@@ -65,7 +67,8 @@ export default async function AdminPaymentsPage({
         &quot;Successful&quot; by itself when Paystack confirms it. &quot;Needs a look&quot; lists payments started more than 15
         minutes ago that were never confirmed. Most are people who closed the page without paying. A few may be people who
         paid and got nothing: if someone writes to you, find their payment here. Press <b>Check with Paystack</b>{" "}
-        first: it asks Paystack directly and adds the points if the payment really went through.
+        first: it asks Paystack directly and adds the points if the payment really went through. If Paystack says the
+        person never paid, press <b>Dismiss</b>: the card leaves this list but stays under All.
       </p>
 
       <div className="mt-5 flex flex-wrap gap-2">
@@ -93,6 +96,8 @@ export default async function AdminPaymentsPage({
         ))}
       </div>
 
+      {tab === "stuck" && rows.length > 0 && <DismissAll />}
+
       <div className="mt-6 grid items-start gap-4 lg:grid-cols-2">
         {rows.length === 0 && (
           <p className="rounded-2xl bg-slate-50 p-6 text-center text-slate-600">
@@ -102,8 +107,8 @@ export default async function AdminPaymentsPage({
         {rows.map((r) => (
           <article key={r.id} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-card">
             <div className="flex flex-wrap items-center gap-2">
-              <Pill tone={r.status === "paid" ? "live" : r.stuck ? "amber" : "slate"}>
-                {r.status === "paid" ? "Successful" : r.stuck ? "Not confirmed" : "Just started"}
+              <Pill tone={r.status === "paid" ? "live" : r.dismissed ? "slate" : r.stuck ? "amber" : "slate"}>
+                {r.status === "paid" ? "Successful" : r.dismissed ? "Dismissed (never paid)" : r.stuck ? "Not confirmed" : "Just started"}
               </Pill>
               {r.credited_by_hand && <Pill tone="brand">Added by hand</Pill>}
               <span className="text-xs text-slate-500">{day(r.created_at)}</span>
@@ -124,7 +129,7 @@ export default async function AdminPaymentsPage({
             <p className="mt-1 break-all text-xs text-slate-500">Reference: {r.tx_ref}</p>
             {r.paid_at && <p className="text-xs text-slate-500">Paid: {day(r.paid_at)}</p>}
             {r.credit_note && <p className="mt-2 rounded-lg bg-slate-50 p-2.5 text-sm text-slate-700">Your note: {r.credit_note}</p>}
-            {r.status !== "paid" && <PaymentActions id={r.id} txRef={r.tx_ref} />}
+            {r.status !== "paid" && !r.dismissed && <PaymentActions id={r.id} txRef={r.tx_ref} />}
           </article>
         ))}
       </div>
