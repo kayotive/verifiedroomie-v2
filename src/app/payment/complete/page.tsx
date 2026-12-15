@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { settlePayment } from "@/lib/payments";
 import { RETURN_COOKIE, safeReturnPath } from "@/lib/returnTo";
+import AutoRefresh from "./AutoRefresh";
 
 // Where Paystack sends the person after they pay. This page only SHOWS the result.
 // The points are added by settlePayment, after Paystack confirms the payment, never by the URL.
@@ -60,11 +61,23 @@ export default async function PaymentCompletePage({
       )}
       {outcome === "pending" && (
         <>
+          <AutoRefresh />
           <p className="text-5xl">⏳</p>
           <h1 className="mt-4 text-2xl font-bold text-gray-900">Confirming your payment</h1>
-          <p className="mt-2 text-gray-700">
-            We have not had confirmation from the bank yet. This can take a minute. Refresh this
-            page shortly. If you were charged, your points will be added automatically.
+          <p className="mt-4 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-base font-extrabold text-amber-950">
+            Please don&apos;t close this page. This can take a minute.
+          </p>
+          <p className="mt-3 text-gray-700">
+            We are waiting for the bank to confirm. This page checks again by itself. If you were
+            charged, your points will be added automatically.
+          </p>
+          <p className="mt-3 text-sm text-gray-600">
+            If you paid but didn&apos;t get your points, and your bank debited you successfully
+            without a refund,{" "}
+            <Link href="/contact" className="font-semibold underline">
+              write to us
+            </Link>{" "}
+            with the reference below and we&apos;ll fix it.
           </p>
         </>
       )}

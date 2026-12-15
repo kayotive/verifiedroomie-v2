@@ -22,6 +22,15 @@ export default function BuyPointsModal({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
+  // If the person comes back with the Back button, do not leave the "Opening Paystack" cover on
+  useEffect(() => {
+    function onShow(e: PageTransitionEvent) {
+      if (e.persisted) setPaying(null);
+    }
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+
   if (!open) return null;
 
   function close() {
@@ -87,6 +96,27 @@ export default function BuyPointsModal({
           and your credits never expire.
         </p>
 
+        <div
+          role="note"
+          className="mt-5 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-amber-950 sm:p-5"
+        >
+          <p className="flex items-start gap-2 text-base font-extrabold sm:text-lg">
+            <span aria-hidden="true">⚠️</span>
+            <span>
+              Please don&apos;t leave the payment screen. Wait for the whole process to finish and
+              see a success or failure screen before you close your browser.
+            </span>
+          </p>
+          <p className="mt-2 text-sm font-medium text-amber-900">
+            If you paid but didn&apos;t get your points, and your bank debited you successfully
+            without a refund,{" "}
+            <a href="/contact" target="_blank" rel="noopener" className="font-bold underline">
+              write to us
+            </a>{" "}
+            and we&apos;ll fix it.
+          </p>
+        </div>
+
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {PLANS.map((plan) => (
             <div
@@ -147,6 +177,22 @@ export default function BuyPointsModal({
           </button>
         </div>
       </div>
+      {paying !== null && (
+        <div
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-white/95 p-6 text-center"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="max-w-sm">
+            <p className="text-5xl" aria-hidden="true">
+              ⏳
+            </p>
+            <h3 className="mt-4 text-2xl font-extrabold text-slate-900">Opening Paystack...</h3>
+            <p className="mt-3 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-base font-extrabold text-amber-950">
+              Please don&apos;t close this page. Stay until you see a success or failure screen.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
