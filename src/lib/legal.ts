@@ -13,19 +13,19 @@
 // ---------------------------------------------------------------------------
 
 /** The company or person who runs VerifiedRoomie, as registered. CONFIRM WITH LAWYER. */
-export const LEGAL_NAME = "VerifiedRoomie";
+export const LEGAL_NAME = "Atel Solprovider Enterprise (trading as VerifiedRoomie)";
 
 /** Registered address. Leave empty until you have one; the pages leave it out when empty. */
-export const LEGAL_ADDRESS = "";
+export const LEGAL_ADDRESS = "Abuja, Nigeria";
 
 /** Support email. Change it when you set up an address on your own domain. */
 export const SUPPORT_EMAIL = "askverifiedroomie@gmail.com";
 
 /** Shown at the top of every legal page. Update it each time the text changes. */
-export const LAST_UPDATED = "9 December 2026";
+export const LAST_UPDATED = "15 December 2026";
 
 /** Saved with each new account so there is a record of what they agreed to. */
-export const LEGAL_VERSION = "2026-12-09";
+export const LEGAL_VERSION = "2026-12-15";
 
 /**
  * Switch to true on the day real payments go live (after Paystack approves the business).
