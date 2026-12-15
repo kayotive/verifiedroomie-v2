@@ -174,7 +174,6 @@ export default async function ListingDetailsPage({
   const photos = l.listing_media
     .filter((m) => m.kind === "photo")
     .sort((a, b) => photoOrder.indexOf(a.category ?? "") - photoOrder.indexOf(b.category ?? ""));
-  const video = l.listing_media.find((m) => m.kind === "video");
 
   const age = p.birth_year ? new Date().getFullYear() - p.birth_year : null;
   const firstName = p.full_name.split(" ")[0];
@@ -244,13 +243,6 @@ export default async function ListingDetailsPage({
     label: categoryLabels[m.category ?? ""] ?? "Photo",
   }))}
 />
-
-      {video && (
-        <div className="mt-4">
-          <h2 className="mb-1 font-semibold text-gray-900">Walkthrough video</h2>
-          <video controls preload="metadata" src={url(video.path)} className="w-full rounded-xl" />
-        </div>
-      )}
 
       <section className="mt-5 flex items-center gap-3 rounded-2xl border border-gray-200 p-3">
         <div className="flex flex-col items-center gap-1.5">

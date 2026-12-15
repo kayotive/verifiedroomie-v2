@@ -54,7 +54,7 @@ const steps = [
   },
   {
     title: "Get verified",
-    body: "Upload a government ID and, if you are an owner, photos and a walkthrough video of your space.",
+    body: "Upload a government ID and, if you are an owner, photos of your space.",
   },
   {
     title: "Discover matches",
@@ -75,7 +75,7 @@ const safety = [
   {
     icon: CameraIcon,
     title: "Real apartment media",
-    body: "Owners upload photos, an optional walkthrough video and a map pin, so you know what to expect.",
+    body: "Owners upload photos and a map pin, so you know what to expect.",
   },
   {
     icon: EyeIcon,

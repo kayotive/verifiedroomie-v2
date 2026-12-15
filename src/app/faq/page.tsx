@@ -62,7 +62,7 @@ const groups: Group[] = [
       },
       {
         q: "What does “Apartment verified” mean?",
-        a: "Our team reviewed the apartment's photos, video and location before the badge was added to the listing. We may also ask an owner for proof that the place is theirs to offer, such as a tenancy or ownership document or a utility bill.",
+        a: "Our team reviewed the apartment's photos and location before the badge was added to the listing. We may also ask an owner for proof that the place is theirs to offer, such as a tenancy or ownership document or a utility bill.",
       },
       {
         q: "How do I get my ID verified?",
@@ -123,7 +123,7 @@ const groups: Group[] = [
       {
         q: "Do I have to pay to use VerifiedRoomie?",
         a: PAYMENTS_LIVE
-          ? "Browsing and creating a profile are free. You buy Connect Points only when you want to contact someone, in the packages shown on the home page. Payment is handled by Paystack."
+          ? "Browsing and creating a profile are free. You buy Connect Points only when you want to contact someone, in the packages shown on the home page. You can top up any time, even if you still have points: open Connect Points in your account menu. Payment is handled by Paystack."
           : "Not right now. Payments are not open yet and no money can be charged. When they start, you will see the packages on the home page.",
       },
       {
@@ -150,7 +150,7 @@ const groups: Group[] = [
     items: [
       {
         q: "How do I post an apartment?",
-        a: "Choose “I have an apartment” when you set up your profile, then add a listing with the yearly rent, area, move-in date, a short description, clear photos and an optional walkthrough video.",
+        a: "Choose “I have an apartment” when you set up your profile, then add a listing with the yearly rent, area, move-in date, a short description, clear photos.",
       },
       {
         q: "Why isn't my apartment verified yet?",

@@ -166,7 +166,7 @@ export default async function AdminTools() {
       icon: MapPinIcon,
       title: "Admin: owner apartment verification",
       job: "Check the rooms that owners list.",
-      how: "Look at the photos, video and location, then mark the apartment verified.",
+      how: "Look at the photos and location, then mark the apartment verified.",
       badge: aptWaiting ?? 0,
     },
     {

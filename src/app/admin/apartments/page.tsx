@@ -48,7 +48,7 @@ export default async function AdminApartmentsPage() {
       </Link>
       <h1 className="mb-1 mt-2 text-2xl font-bold text-gray-900">Admin: owner apartment verification</h1>
       <p className="mb-5 text-sm text-gray-500">
-        Owners who list a room can earn the Apartment verified badge. Open the listing, check that the photos, video and
+        Owners who list a room can earn the Apartment verified badge. Open the listing, check that the photos and
         location look genuine, then mark it verified. Not sure about one? Ask the owner for proof, and remove the listing if they cannot give it.
       </p>
 

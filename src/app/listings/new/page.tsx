@@ -5,7 +5,7 @@ import Link from "next/link";
 import { hashImage } from "@/lib/imageHash";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { compressImage, videoSeconds, isHeic, HEIC_MESSAGE } from "@/lib/compressImage";
+import { compressImage, isHeic, HEIC_MESSAGE } from "@/lib/compressImage";
 import { checkListingField, checkListingCombined } from "@/lib/bioCheck";
 import { LOCATIONS, OTHER_AREA, areaText, stateLabel } from "@/lib/locations";
 
@@ -26,8 +26,6 @@ const OPTIONAL_PHOTOS = [
 ];
 
 const MAX_PHOTO = 10 * 1024 * 1024; // 10 MB
-const MAX_VIDEO = 30 * 1024 * 1024; // 30 MB
-const MAX_VIDEO_SECONDS = 60;
 
 function FileField({
   label,
@@ -101,7 +99,7 @@ export default function NewListingPage() {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
 
-  function pickFile(key: string, kind: "photo" | "video") {
+  function pickFile(key: string) {
     return async (e: React.ChangeEvent<HTMLInputElement>) => {
       const input = e.target;
       const f = input.files?.[0];
@@ -111,23 +109,10 @@ export default function NewListingPage() {
         input.value = "";
         return;
       }
-      const limit = kind === "photo" ? MAX_PHOTO : MAX_VIDEO;
-      if (f.size > limit) {
-        setError(
-          kind === "photo"
-            ? "That photo is too large. Photos must be under 10 MB."
-            : "That video is too large. Please keep it under 30 MB (try recording at 720p)."
-        );
+      if (f.size > MAX_PHOTO) {
+        setError("That photo is too large. Photos must be under 10 MB.");
         input.value = "";
         return;
-      }
-      if (kind === "video") {
-        const secs = await videoSeconds(f);
-        if (secs > MAX_VIDEO_SECONDS) {
-          setError("That video is too long. Please keep it under 1 minute (20 to 45 seconds is ideal).");
-          input.value = "";
-          return;
-        }
       }
       setError("");
       setFiles((prev) => ({ ...prev, [key]: f }));
@@ -224,9 +209,8 @@ export default function NewListingPage() {
 
     try {
       for (const [key, file] of Object.entries(files)) {
-        const kind = key === "video" ? "video" : "photo";
         // Photos are shrunk before upload; the duplicate check below uses the original
-        const toUpload = kind === "photo" ? await compressImage(file) : file;
+        const toUpload = await compressImage(file);
         const ext = toUpload.name.split(".").pop()?.toLowerCase() || "jpg";
         const path = `${user.id}/${listing.id}/${key}-${Date.now()}.${ext}`;
 
@@ -235,12 +219,12 @@ export default function NewListingPage() {
           .upload(path, toUpload, { contentType: toUpload.type });
         if (uploadError) throw uploadError;
 
-        const hashes = kind === "photo" ? await hashImage(file) : null;
+        const hashes = await hashImage(file);
         const { error: mediaError } = await supabase
           .from("listing_media")
           .insert({
             listing_id: listing.id,
-            kind,
+            kind: "photo",
             category: key,
             path,
             photo_hash: hashes?.exact ?? null,
@@ -384,14 +368,13 @@ export default function NewListingPage() {
   </span>
 </h2>
         {REQUIRED_PHOTOS.map((p) => (
-          <FileField key={p.key} label={p.label} required accept="image/jpeg,image/png,image/webp" file={files[p.key]} onPick={pickFile(p.key, "photo")} />
+          <FileField key={p.key} label={p.label} required accept="image/jpeg,image/png,image/webp" file={files[p.key]} onPick={pickFile(p.key)} />
         ))}
 
         <h2 className="mt-2 text-lg font-semibold text-gray-900">Optional</h2>
         {OPTIONAL_PHOTOS.map((p) => (
-          <FileField key={p.key} label={`${p.label} photo`} accept="image/jpeg,image/png,image/webp" file={files[p.key]} onPick={pickFile(p.key, "photo")} />
+          <FileField key={p.key} label={`${p.label} photo`} accept="image/jpeg,image/png,image/webp" file={files[p.key]} onPick={pickFile(p.key)} />
         ))}
-        <FileField label="Apartment walkthrough video (20 to 45 seconds, under 30 MB)" accept="video/mp4,video/quicktime,video/webm" file={files.video} onPick={pickFile("video", "video")} />
 
         {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 

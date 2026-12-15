@@ -302,7 +302,7 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Listings",
-          text: "apartment type, yearly price, city and area, move-in date, description, house rules, photos and video.",
+          text: "apartment type, yearly price, city and area, move-in date, description, house rules and photos.",
         },
         {
           label: "Identity documents",
@@ -314,7 +314,7 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Agents",
-          text: "for estate agents: the vacant apartments you post (details, photos, video if any), the WhatsApp number you give, and the groups that contact you.",
+          text: "for estate agents: the vacant apartments you post (details and photos), the WhatsApp number you give, and the groups that contact you.",
         },
         {
           label: "Payments",
@@ -424,11 +424,11 @@ export const privacy: LegalDoc = {
       bullets: [
         {
           label: "Deleting a listing",
-          text: "removes the listing, its photos and its video straight away. Connections made through it end, and requests still waiting return the connect point to the seeker.",
+          text: "removes the listing and its photos straight away. Connections made through it end, and requests still waiting return the connect point to the seeker.",
         },
         {
           label: "Deleting your account",
-          text: "removes your profile, phone number, listing, photos, video, identity documents, profile photo, group memberships, requests, invitations, saved listings, blocks, notifications and any messages you sent us while logged in. If you are an agent, your vacant apartments and their photos are removed too. This happens the moment you confirm, and you cannot undo it.",
+          text: "removes your profile, phone number, listing, photos, identity documents, profile photo, group memberships, requests, invitations, saved listings, blocks, notifications and any messages you sent us while logged in. If you are an agent, your vacant apartments and their photos are removed too. This happens the moment you confirm, and you cannot undo it.",
         },
         {
           label: "Requests nobody answers",

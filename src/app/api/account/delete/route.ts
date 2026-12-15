@@ -54,7 +54,7 @@ export async function POST() {
 <p><strong>What has been removed</strong></p>
 <ul style="padding-left:20px;margin:0 0 12px">
 <li>Your profile and contact details</li>
-<li>Your listing, photos and videos, if you had any</li>
+<li>Your listing and photos, if you had any</li>
 <li>Any ID document you uploaded</li>
 <li>Your connection requests, saved listings and notifications</li>
 <li>Any unused Connect Points</li>

@@ -46,19 +46,3 @@ export function isHeic(file: File): boolean {
 
 export const HEIC_MESSAGE =
   "That photo is in an iPhone format (HEIC) that we cannot use. Please choose it again from your Photos gallery, or on your iPhone go to Settings > Camera > Formats > Most Compatible and take it again.";
-
-/** Reads a video's length in seconds (0 if it cannot be read). */
-export function videoSeconds(file: File): Promise<number> {
-  return new Promise((resolve) => {
-    const url = URL.createObjectURL(file);
-    const v = document.createElement("video");
-    v.preload = "metadata";
-    const done = (n: number) => {
-      URL.revokeObjectURL(url);
-      resolve(n);
-    };
-    v.onloadedmetadata = () => done(Number.isFinite(v.duration) ? v.duration : 0);
-    v.onerror = () => done(0);
-    v.src = url;
-  });
-}

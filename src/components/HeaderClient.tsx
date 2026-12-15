@@ -17,6 +17,7 @@ export type Viewer = {
   isSuspended: boolean;
   pendingRequests: number;
   unreadNotifications: number;
+  points: number;
 };
 
 type NavLink = { href: string; label: string; badge?: number };
@@ -262,6 +263,14 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
                     {!viewer.idVerified && (
                       <Link href="/verify" onClick={close} className={itemClass}>
                         Verify your ID
+                      </Link>
+                    )}
+                    {viewer.role !== "agent" && (
+                      <Link href="/points" onClick={close} className={`${itemClass} justify-between`}>
+                        <span>Connect Points</span>
+                        <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-bold text-brand-700">
+                          {viewer.points} · Buy
+                        </span>
                       </Link>
                     )}
                     <Link href="/blocked" onClick={close} className={itemClass}>

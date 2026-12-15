@@ -142,9 +142,12 @@ export default async function DashboardPage() {
                 )}
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
-                <span className="rounded-full bg-white/15 px-3 py-1">
-                  {profile.connect_points} Connect Points
-                </span>
+                <Link
+                  href="/points"
+                  className="rounded-full bg-white/15 px-3 py-1 transition hover:bg-white/25"
+                >
+                  {profile.connect_points} Connect Points · Buy more
+                </Link>
                 {profile.id_verified ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1">
                     <ShieldCheckIcon className="h-3.5 w-3.5" /> ID verified

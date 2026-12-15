@@ -12,7 +12,7 @@ export default async function SiteHeader() {
 
   const { data: p } = await supabase
     .from("profiles")
-    .select("full_name, avatar_url, user_type, is_admin, id_verified, is_suspended")
+    .select("full_name, avatar_url, user_type, is_admin, id_verified, is_suspended, connect_points")
     .eq("id", user.id)
     .single();
 
@@ -40,6 +40,7 @@ export default async function SiteHeader() {
           isSuspended: !!p?.is_suspended,
           pendingRequests: count ?? 0,
           unreadNotifications: unread ?? 0,
+          points: p?.connect_points ?? 0,
         }}
       />
       {/* Feedback button: only for members who finished setup and are not suspended */}
