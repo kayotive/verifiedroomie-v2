@@ -25,7 +25,7 @@ type Row = {
 
 const TABS = [
   { key: "stuck", label: "Needs a look" },
-  { key: "paid", label: "Paid" },
+  { key: "paid", label: "Successful" },
   { key: "all", label: "All" },
 ] as const;
 
@@ -62,7 +62,7 @@ export default async function AdminPaymentsPage({
       <h1 className="mt-3 text-3xl font-extrabold text-slate-900">Admin: payments</h1>
       <p className="mt-1 max-w-3xl text-slate-600">
         Every Connect Points purchase. When someone taps Buy, a payment is created here as &quot;started&quot;. It turns
-        &quot;Paid&quot; by itself when Paystack confirms it. &quot;Needs a look&quot; lists payments started more than 15
+        &quot;Successful&quot; by itself when Paystack confirms it. &quot;Needs a look&quot; lists payments started more than 15
         minutes ago that were never confirmed. Most are people who closed the page without paying. A few may be people who
         paid and got nothing: if someone writes to you, find their payment here. Press <b>Check with Paystack</b>{" "}
         first: it asks Paystack directly and adds the points if the payment really went through.
@@ -103,7 +103,7 @@ export default async function AdminPaymentsPage({
           <article key={r.id} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-card">
             <div className="flex flex-wrap items-center gap-2">
               <Pill tone={r.status === "paid" ? "live" : r.stuck ? "amber" : "slate"}>
-                {r.status === "paid" ? "Paid" : r.stuck ? "Not confirmed" : "Just started"}
+                {r.status === "paid" ? "Successful" : r.stuck ? "Not confirmed" : "Just started"}
               </Pill>
               {r.credited_by_hand && <Pill tone="brand">Added by hand</Pill>}
               <span className="text-xs text-slate-500">{day(r.created_at)}</span>
