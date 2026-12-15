@@ -31,6 +31,79 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
   const userRef = useRef<HTMLDivElement>(null);
+  const [unread, setUnread] = useState(viewer?.unreadNotifications ?? 0);
+  const [pending, setPending] = useState(viewer?.pendingRequests ?? 0);
+  const countsRef = useRef({ unread, pending });
+  countsRef.current = { unread, pending };
+
+  // Fresh numbers from the server (page load / refresh) win
+  useEffect(() => {
+    setUnread(viewer?.unreadNotifications ?? 0);
+    setPending(viewer?.pendingRequests ?? 0);
+  }, [viewer?.unreadNotifications, viewer?.pendingRequests]);
+
+  // Keep the bell and Requests badges live without a browser refresh
+  const canPoll = !!viewer && !viewer.isSuspended && !!viewer.role;
+  useEffect(() => {
+    if (!canPoll) return;
+    const supabase = createClient();
+    let stopped = false;
+    let busy = false;
+    async function check() {
+      if (stopped || busy || document.visibilityState !== "visible") return;
+      busy = true;
+      try {
+        const { data } = await supabase.auth.getSession();
+        const uid = data.session?.user.id;
+        if (!uid) return;
+        const [n, r] = await Promise.all([
+          supabase
+            .from("notifications")
+            .select("id", { count: "exact", head: true })
+            .eq("user_id", uid)
+            .is("read_at", null),
+          supabase
+            .from("connections")
+            .select("id", { count: "exact", head: true })
+            .eq("receiver_id", uid)
+            .eq("status", "pending"),
+        ]);
+        if (stopped) return;
+        const prev = countsRef.current;
+        const nextUnread = n.error || n.count == null ? prev.unread : n.count;
+        const nextPending = r.error || r.count == null ? prev.pending : r.count;
+        setUnread(nextUnread);
+        setPending(nextPending);
+        const grew = nextUnread > prev.unread || nextPending > prev.pending;
+        const here = window.location.pathname;
+        if (grew && (here.startsWith("/notifications") || here.startsWith("/requests"))) {
+          router.refresh();
+        }
+      } catch {
+        // ignore: try again next time
+      } finally {
+        busy = false;
+      }
+    }
+    const timer = setInterval(check, 20000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") check();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
+  }, [canPoll, router]);
+
+  // Also check right after moving to another page
+  useEffect(() => {
+    if (!canPoll) return;
+    window.dispatchEvent(new Event("focus"));
+  }, [pathname, canPoll]);
 
   useEffect(() => {
     function onDown(e: MouseEvent) {
@@ -83,7 +156,7 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
     links = [
       { href: "/dashboard", label: "Dashboard" },
       { href: "/people", label: "People seeking" },
-      { href: "/requests", label: "Requests", badge: viewer.pendingRequests },
+      { href: "/requests", label: "Requests", badge: pending },
       { href: "/safety", label: "Safety tips" },
     ];
   } else if (!limited && viewer.role === "agent") {
@@ -97,7 +170,7 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
       { href: "/groups", label: "Looking together groups" },
       { href: "/vacant", label: "Agents' vacant apartments" },
       { href: "/saved", label: "Saved" },
-      { href: "/requests", label: "Requests", badge: viewer.pendingRequests },
+      { href: "/requests", label: "Requests", badge: pending },
       { href: "/safety", label: "Safety tips" },
     ];
   }
@@ -190,8 +263,8 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
        href="/notifications"
        onClick={close}
        aria-label={
-         viewer.unreadNotifications
-           ? `Notifications, ${viewer.unreadNotifications} unread`
+         unread
+           ? `Notifications, ${unread} unread`
            : "Notifications"
        }
        className="relative rounded-full p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
@@ -209,9 +282,9 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
        </svg>
-       {viewer.unreadNotifications > 0 && (
+       {unread > 0 && (
          <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brand-600 px-1 text-[11px] font-bold leading-none text-white">
-           {viewer.unreadNotifications > 9 ? "9+" : viewer.unreadNotifications}
+           {unread > 9 ? "9+" : unread}
          </span>
        )}
      </Link>
