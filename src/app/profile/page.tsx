@@ -158,6 +158,11 @@ lookingTypes: p.looking_types ?? [],
         <Link href="/reset-password" className="font-semibold text-emerald-700">
           🔑 Change password
         </Link>
+        {p.is_admin && (
+          <Link href="/admin/security" className="font-semibold text-emerald-700">
+            🔐 Two-step login (admin)
+          </Link>
+        )}
         {!p.id_verified && (
           <Link href="/verify" className="font-semibold text-emerald-700">
             🪪 Verify your ID

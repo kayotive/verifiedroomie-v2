@@ -142,6 +142,8 @@ export default async function AdminTools() {
     .eq("is_suspended", false)
     .eq("is_admin", false)
     .not("avatar_url", "is", null);
+  const { data: myFactors } = await supabase.auth.mfa.listFactors();
+  const twoStepMissing = (myFactors?.totp ?? []).length === 0 ? 1 : 0;
   const { data: health } = await supabase.rpc("admin_job_health");
   const hj = (health ?? {}) as { jobs?: { state: string }[]; emails_unsent?: number; payments_stuck?: number };
   const healthProblems =
@@ -255,6 +257,15 @@ export default async function AdminTools() {
       job: "Solve \"I paid and got nothing\".",
       how: "See every purchase, re-check a payment with Paystack, or add the points by hand with a written reason.",
       badge: stuckPayments,
+    },
+    {
+      group: "System",
+      href: "/admin/security",
+      icon: ShieldCheckIcon,
+      title: "Admin: two-step login",
+      job: "Protect your admin account with a code from your phone.",
+      how: "Scan a QR code once with an authenticator app. After that, every login asks for a 6-digit code.",
+      badge: twoStepMissing,
     },
     {
       group: "System",

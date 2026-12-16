@@ -118,11 +118,47 @@ export async function proxy(request: NextRequest) {
   }
 
   if (user && !isPublic && path !== "/suspended") {
+    // Two-step login: anyone who has set up an authenticator app (admins) must give the 6-digit
+    // code before using the app. The database also refuses admin work without the code.
+    const hasFactor = (user.factors ?? []).some((f) => f.status === "verified");
+    if (hasFactor && path !== "/mfa") {
+      try {
+        const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+          if (path.startsWith("/api/")) {
+            return NextResponse.json({ error: "Enter your two-step code first." }, { status: 401 });
+          }
+          const url = request.nextUrl.clone();
+          url.pathname = "/mfa";
+          url.search = "";
+          if (request.method === "GET") url.searchParams.set("next", path + request.nextUrl.search);
+          const redirect = NextResponse.redirect(url);
+          response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+          return redirect;
+        }
+      } catch {
+        // If the check cannot run, carry on: the database still refuses admin work without the code.
+      }
+    }
+
     const { data: me } = await supabase
       .from("profiles")
-      .select("is_suspended, last_active_at")
+      .select("is_suspended, last_active_at, is_admin")
       .eq("id", user.id)
       .single();
+
+    // Once the owner switches two-step on for all admins, an admin without it is taken to set it up.
+    if (me?.is_admin && !hasFactor && path !== "/admin/security" && !path.startsWith("/api/")) {
+      const { data: required } = await supabase.rpc("admin_mfa_required");
+      if (required === true) {
+        const url = request.nextUrl.clone();
+        url.pathname = "/admin/security";
+        url.search = "";
+        const redirect = NextResponse.redirect(url);
+        response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+        return redirect;
+      }
+    }
 
     // Suspended accounts can only see the /suspended page
     if (me?.is_suspended) {
