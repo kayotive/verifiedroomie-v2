@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PointsChip from "@/components/PointsChip";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import SearchFilters from "@/components/SearchFilters";
@@ -264,10 +265,7 @@ export default async function FeedPage({
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-sm">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200">
-                <span className="h-2 w-2 rounded-full bg-brand-600" />
-                {me.connect_points} Connect Points
-              </span>
+              <PointsChip points={me.connect_points} />
               {!!pending && (
                 <Link
                   href="/requests"
@@ -277,6 +275,28 @@ export default async function FeedPage({
                 </Link>
               )}
             </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+            {[
+              { href: "/requests", label: "My requests", badge: pending },
+              { href: "/saved", label: "Saved" },
+              { href: "/profile", label: "My profile" },
+              { href: "/points", label: "Buy points" },
+            ].map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-brand-50 hover:text-brand-700"
+              >
+                {l.label}
+                {!!l.badge && (
+                  <span className="rounded-full bg-brand-600 px-2 py-0.5 text-[11px] font-bold leading-none text-white">
+                    {l.badge}
+                  </span>
+                )}
+              </Link>
+            ))}
           </div>
 
           {seekerPlace && (

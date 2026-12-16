@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PointsChip from "@/components/PointsChip";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import GroupFilters from "@/components/GroupFilters";
@@ -119,10 +120,7 @@ export default async function GroupsPage({
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-sm">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200">
-                <span className="h-2 w-2 rounded-full bg-brand-600" />
-                {me.connect_points} Connect Points
-              </span>
+              <PointsChip points={me.connect_points} />
               {myGroupId ? (
                 <Link
                   href={`/groups/${myGroupId}`}

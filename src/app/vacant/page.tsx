@@ -1,5 +1,6 @@
 import ClaimRefund from "./ClaimRefund";
 import Link from "next/link";
+import PointsChip from "@/components/PointsChip";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Avatar, EmptyState, Pill } from "@/components/ui";
@@ -119,10 +120,7 @@ export default async function VacantPage({
                 Apartments posted by verified agents, for groups that are complete and ready to move.
               </p>
             </div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200">
-              <span className="h-2 w-2 rounded-full bg-brand-600" />
-              {me.connect_points} {me.connect_points === 1 ? "Connect Point" : "Connect Points"}
-            </span>
+            <PointsChip points={me.connect_points} />
           </div>
 
           {grp && !unlocked && (
