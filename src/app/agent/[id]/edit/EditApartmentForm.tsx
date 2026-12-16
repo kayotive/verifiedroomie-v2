@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { compressImage, isHeic, HEIC_MESSAGE } from "@/lib/compressImage";
+import { compressImage, convertHeic, isHeic, HEIC_MESSAGE, HEIC_WORKING } from "@/lib/compressImage";
 import { hashImage } from "@/lib/imageHash";
 import { prettyPhone, slotsFor } from "@/lib/vacant";
 
@@ -43,17 +43,23 @@ export default function EditApartmentForm({ apt, userId }: { apt: EditApartment;
   const existing = (key: string) => apt.media.find((m) => m.kind === "photo" && m.category === key);
 
   function pick(key: string) {
-    return (e: React.ChangeEvent<HTMLInputElement>) => {
-      const f = e.target.files?.[0];
+    return async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const input = e.target;
+      let f = input.files?.[0];
       if (!f) return;
       if (isHeic(f)) {
-        setError(HEIC_MESSAGE);
-        e.target.value = "";
-        return;
+        setError(HEIC_WORKING);
+        try {
+          f = await convertHeic(f);
+        } catch {
+          setError(HEIC_MESSAGE);
+          input.value = "";
+          return;
+        }
       }
       if (f.size > MAX_PHOTO) {
         setError("That photo is too large. Photos must be under 10 MB.");
-        e.target.value = "";
+        input.value = "";
         return;
       }
       setError("");

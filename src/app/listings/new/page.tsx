@@ -5,7 +5,7 @@ import Link from "next/link";
 import { hashImage } from "@/lib/imageHash";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { compressImage, isHeic, HEIC_MESSAGE } from "@/lib/compressImage";
+import { compressImage, convertHeic, isHeic, HEIC_MESSAGE, HEIC_WORKING } from "@/lib/compressImage";
 import { checkListingField, checkListingCombined } from "@/lib/bioCheck";
 import { LOCATIONS, OTHER_AREA, areaText, stateLabel } from "@/lib/locations";
 
@@ -102,12 +102,17 @@ export default function NewListingPage() {
   function pickFile(key: string) {
     return async (e: React.ChangeEvent<HTMLInputElement>) => {
       const input = e.target;
-      const f = input.files?.[0];
+      let f = input.files?.[0];
       if (!f) return;
       if (isHeic(f)) {
-        setError(HEIC_MESSAGE);
-        input.value = "";
-        return;
+        setError(HEIC_WORKING);
+        try {
+          f = await convertHeic(f);
+        } catch {
+          setError(HEIC_MESSAGE);
+          input.value = "";
+          return;
+        }
       }
       if (f.size > MAX_PHOTO) {
         setError("That photo is too large. Photos must be under 10 MB.");

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { convertHeic, HEIC_MESSAGE } from "@/lib/compressImage";
 
 const MAX_SIDE = 1280;
 
@@ -112,14 +113,16 @@ export default function PhotoPicker({
   }
 
   async function onPicked(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0];
+    let f = e.target.files?.[0];
     e.target.value = "";
     if (!f) return;
     if (/image\/hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name)) {
-      onError(
-        "That photo is in an iPhone format (HEIC) that we cannot use. Please choose it again from your Photos gallery, or set Settings > Camera > Formats > Most Compatible and take it again."
-      );
-      return;
+      try {
+        f = await convertHeic(f);
+      } catch {
+        onError(HEIC_MESSAGE);
+        return;
+      }
     }
     if (!f.type.startsWith("image/")) {
       onError("Please choose an image file.");

@@ -10,6 +10,8 @@ export async function compressImage(
   quality = 0.8
 ): Promise<File> {
   try {
+    // iPhone HEIC photos are turned into normal JPEGs first
+    if (isHeic(file)) file = await convertHeic(file);
     if (!file.type.startsWith("image/")) return file;
 
     const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
@@ -45,4 +47,18 @@ export function isHeic(file: File): boolean {
 }
 
 export const HEIC_MESSAGE =
-  "That photo is in an iPhone format (HEIC) that we cannot use. Please choose it again from your Photos gallery, or on your iPhone go to Settings > Camera > Formats > Most Compatible and take it again.";
+  "We could not read that iPhone photo. Please choose it again from your Photos gallery, or on your iPhone go to Settings > Camera > Formats > Most Compatible and take it again.";
+
+export const HEIC_WORKING = "Preparing your iPhone photo, one moment...";
+
+/**
+ * Turns an iPhone HEIC/HEIF photo into a normal JPEG, right on the person's phone or computer.
+ * The converter is only downloaded when someone actually picks a HEIC photo.
+ * Throws if the photo cannot be read.
+ */
+export async function convertHeic(file: File): Promise<File> {
+  const { heicTo } = await import("heic-to");
+  const blob = await heicTo({ blob: file, type: "image/jpeg", quality: 0.85 });
+  const base = file.name.replace(/\.[^.]+$/, "") || "photo";
+  return new File([blob], `${base}.jpg`, { type: "image/jpeg" });
+}
