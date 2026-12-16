@@ -186,6 +186,7 @@ export const terms: LegalDoc = {
         "New accounts start with no connect points, except accounts created between 18 and 24 December 2026, which start with one free connect point. An apartment owner who posts their first listing receives one free connect point. Agents do not need connect points. Points are bought in packages and do not expire. We may change the packages and prices.",
         "Payments are handled by our payment provider, Paystack. We add the points to your account only after Paystack confirms the payment. If you paid and the points did not arrive, contact us with your payment details and we will check with Paystack and fix it.",
         "The point is not returned if the owner declines the request, if you cancel it yourself, or if you join a group and your other waiting requests are cancelled.",
+        "When a request or invitation is declined, the two people stay hidden from each other and cannot send each other new requests, even if the owner posts a new listing.",
         "The point is returned if the request is not answered within 3 days and expires, if the listing is deleted, if the owner deletes their account, or if the owner switches to a seeker account.",
         "When a request is accepted, each person's phone number is shown to the other.",
         "Connect points have no cash value. Points you have bought are not refunded as money, and they cannot be transferred, sold or exchanged.",
@@ -322,7 +323,7 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Activity",
-          text: "connection requests, saved listings, blocks, reports, notifications, connect points, and when you were last active.",
+          text: "connection requests, saved listings, blocks, a record of who declined whom, reports, notifications, connect points, and when you were last active.",
         },
         {
           label: "Admin records",
@@ -428,7 +429,7 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Deleting your account",
-          text: "removes your profile, phone number, listing, photos, identity documents, profile photo, group memberships, requests, invitations, saved listings, blocks, notifications and any messages you sent us while logged in. If you are an agent, your vacant apartments and their photos are removed too. This happens the moment you confirm, and you cannot undo it.",
+          text: "removes your profile, phone number, listing, photos, identity documents, profile photo, group memberships, requests, invitations, saved listings, blocks, declined-request records, notifications and any messages you sent us while logged in. If you are an agent, your vacant apartments and their photos are removed too. This happens the moment you confirm, and you cannot undo it.",
         },
         {
           label: "Requests nobody answers",

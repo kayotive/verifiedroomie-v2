@@ -100,7 +100,7 @@ const groups: Group[] = [
       },
       {
         q: "What happens if my request is declined?",
-        a: "You'll get a notification. A declined request is not refunded. That owner's listing and that person stay hidden from each other for that listing only. If the owner posts a new listing, you can see each other again. If a Connect Point is returned to you for another reason, you'll get a notification for that too.",
+        a: "You'll get a notification. A declined request is not refunded. You and that person will not see each other again on the app, even if they post a new listing, and neither of you can send the other a new request. If a Connect Point is returned to you for another reason, you'll get a notification for that too.",
       },
       {
         q: "When do I get my Connect Point back?",

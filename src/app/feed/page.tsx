@@ -121,7 +121,7 @@ export default async function FeedPage({
   const staleCutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
 
   // Listings to leave out: ones where a request was declined (either way), and, if the box is
-  // ticked, ones this seeker is already connected with. A new listing is a new row, so it shows again.
+  // ticked, ones this seeker is already connected with.
   const hideConnected = sp.hideConnected === "1";
   const { data: relRows } = await supabase
     .from("connections")
@@ -136,6 +136,10 @@ export default async function FeedPage({
     )
   );
 
+  // Owners who declined this seeker, or whose invitation this seeker declined, stay hidden for good
+  const { data: declinedData } = await supabase.rpc("declined_user_ids");
+  const declinedOwners = (declinedData ?? []) as string[];
+
   let query = supabase
     .from("listings")
     .select(
@@ -149,6 +153,7 @@ export default async function FeedPage({
     .gte("last_confirmed_at", staleCutoff);
 
   if (leaveOutIds.length > 0) query = query.not("id", "in", `(${leaveOutIds.join(",")})`);
+  if (declinedOwners.length > 0) query = query.not("owner_id", "in", `(${declinedOwners.join(",")})`);
 
   if (loc) query = query.eq("state", loc.state);
   if (loc && area) query = query.eq("area", areaText(loc, area));

@@ -150,29 +150,21 @@ export default async function PeoplePage({
   const { data: hiddenData } = await supabase.rpc("hidden_user_ids");
   const blocked = (hiddenData ?? []) as string[];
 
-  // Also leave out seekers where a request was declined (either way), and, if the box is ticked,
-  // seekers this owner is already connected with. A new listing is a fresh start, so they show again.
+  // Also leave out seekers who declined or were declined by this owner, and, if the box is ticked,
+  // seekers this owner is already connected with.
   const hideConnected = sp.hideConnected === "1";
-  const { data: myListingRows } = await supabase
-    .from("listings")
-    .select("id")
-    .eq("owner_id", user.id);
-  const myListingIds = new Set((myListingRows ?? []).map((r) => r.id as string));
+  // People who declined each other (either way) stay hidden for good, even on a new listing
+  const { data: declinedData } = await supabase.rpc("declined_user_ids");
+  const declined = (declinedData ?? []) as string[];
   const { data: relRows } = await supabase
     .from("connections")
-    .select("requester_id, receiver_id, status, listing_id")
-    .in("status", ["rejected", "accepted"])
+    .select("requester_id, receiver_id, status")
+    .eq("status", "accepted")
     .or(`requester_id.eq.${user.id},receiver_id.eq.${user.id}`);
-  // A decline only hides the seeker for the listing it was about. Once that listing is gone
-  // (deleted and replaced), the connection row is gone too, so a new listing starts fresh.
-  const leaveOut = (relRows ?? [])
-    .filter(
-      (r) =>
-        (r.status === "rejected" && (!r.listing_id || myListingIds.has(r.listing_id as string))) ||
-        (r.status === "accepted" && hideConnected)
-    )
-    .map((r) => (r.requester_id === user.id ? r.receiver_id : r.requester_id) as string);
-  const hidden = Array.from(new Set([...blocked, ...leaveOut]));
+  const leaveOut = hideConnected
+    ? (relRows ?? []).map((r) => (r.requester_id === user.id ? r.receiver_id : r.requester_id) as string)
+    : [];
+  const hidden = Array.from(new Set([...blocked, ...declined, ...leaveOut]));
   if (hidden.length > 0) {
     query = query.not("id", "in", `(${hidden.join(",")})`);
   }

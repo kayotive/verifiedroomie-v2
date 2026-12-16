@@ -49,7 +49,8 @@ export default async function PersonPage({
     .maybeSingle();
 
  const { data: hiddenData } = await supabase.rpc("hidden_user_ids");
-  const hidden = (hiddenData ?? []) as string[];
+  const { data: declinedData } = await supabase.rpc("declined_user_ids");
+  const hidden = [...((hiddenData ?? []) as string[]), ...((declinedData ?? []) as string[])];
   if (
     !person ||
     person.user_type !== "seeker" ||
