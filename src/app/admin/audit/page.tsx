@@ -35,7 +35,41 @@ const day = (d: string) =>
 const dateOnly = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Africa/Lagos" });
 const isDate = (s?: string) => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
+const shortDay = (iso: string) =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" });
+
 type Counts = Record<string, number>;
+type SeriesData = { grain: string; rows: { label: string; day: string; n: number }[] };
+
+/** Bars for counts per day, week or month. Money is shown in naira. */
+function Bars({ title, note, series, money }: { title: string; note?: string; series?: SeriesData; money?: boolean }) {
+  const rows = series?.rows ?? [];
+  const max = Math.max(1, ...rows.map((r) => Number(r.n)));
+  const total = rows.reduce((a, r) => a + Number(r.n), 0);
+  const grain = series?.grain === "month" ? "month" : series?.grain === "week" ? "week" : "day";
+  const fmt = (n: number) => (money ? naira(n / 100) : Number(n).toLocaleString("en-NG"));
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="font-bold text-slate-900">{title}</p>
+        <p className="text-xs font-semibold text-slate-500">
+          Per {grain} · total {fmt(total)}
+        </p>
+      </div>
+      {note && <p className="mt-1 text-xs text-slate-500">{note}</p>}
+      {rows.length === 0 && <p className="mt-2 text-sm text-slate-500">Nothing in these dates.</p>}
+      <ul className="mt-2 max-h-[28rem] space-y-1 overflow-y-auto pr-1">
+        {rows.map((r) => (
+          <li key={r.day} className="flex items-center gap-3 text-sm">
+            <span className="w-28 shrink-0 text-slate-600">{r.label}</span>
+            <span className="h-3 rounded-full bg-brand-500" style={{ width: `${Math.max(Number(r.n) > 0 ? 2 : 0, Math.round((Number(r.n) / max) * 70))}%`, minWidth: Number(r.n) > 0 ? 6 : 0 }} />
+            <span className={`font-bold ${Number(r.n) > 0 ? "text-slate-900" : "text-slate-400"}`}>{fmt(Number(r.n))}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 function Stat({ label, value, note, tone = "slate" }: { label: string; value: string | number; note?: string; tone?: "slate" | "green" | "brand" | "amber" }) {
   const tones = {
@@ -98,12 +132,25 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
   const monthStart = dateOnly(new Date(now.getFullYear(), now.getMonth(), 1));
   const quick = [
     { label: "Today", from: dateOnly(now), to: dateOnly(now) },
+    { label: "Yesterday", from: ago(1), to: ago(1) },
     { label: "Last 7 days", from: ago(6), to: dateOnly(now) },
     { label: "Last 30 days", from: ago(29), to: dateOnly(now) },
     { label: "This month", from: monthStart, to: dateOnly(now) },
     { label: "Last month", from: dateOnly(new Date(now.getFullYear(), now.getMonth() - 1, 1)), to: dateOnly(new Date(now.getFullYear(), now.getMonth(), 0)) },
+    { label: "This year", from: dateOnly(new Date(now.getFullYear(), 0, 1)), to: dateOnly(now) },
     { label: "All time", from: "", to: "" },
   ];
+  const qs = from || to ? `&from=${from ?? ""}&to=${to ?? ""}` : "";
+  const rangeText =
+    from && to
+      ? from === to
+        ? shortDay(from)
+        : `${shortDay(from)} to ${shortDay(to)}`
+      : from
+        ? `from ${shortDay(from)}`
+        : to
+          ? `up to ${shortDay(to)}`
+          : "All time";
 
   return (
     <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
@@ -121,7 +168,7 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
         {TABS.map((t) => (
           <Link
             key={t.key}
-            href={`/admin/audit?tab=${t.key}`}
+            href={`/admin/audit?tab=${t.key}${qs}`}
             className={`rounded-full px-4 py-2 text-sm font-semibold ${
               tab === t.key ? "bg-brand-600 text-white" : "bg-white text-slate-700 ring-1 ring-slate-200"
             }`}
@@ -130,6 +177,46 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
           </Link>
         ))}
       </div>
+
+      {/* One date filter for every tab */}
+      <form method="get" className="mt-4 flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+        <input type="hidden" name="tab" value={tab} />
+        <label className="text-sm font-semibold text-slate-700">
+          From
+          <input type="date" name="from" defaultValue={from ?? ""} className="mt-1 block rounded-xl border border-slate-300 px-3 py-2 font-normal" />
+        </label>
+        <label className="text-sm font-semibold text-slate-700">
+          To
+          <input type="date" name="to" defaultValue={to ?? ""} className="mt-1 block rounded-xl border border-slate-300 px-3 py-2 font-normal" />
+        </label>
+        <button className="rounded-xl bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700">Show</button>
+        {tab === "money" && (
+          <a
+            href={`/api/admin/audit/purchases?from=${from ?? ""}&to=${to ?? ""}`}
+            className="rounded-xl border border-slate-300 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Download CSV
+          </a>
+        )}
+        <div className="flex w-full flex-wrap gap-2 pt-1">
+          {quick.map((q) => (
+            <Link
+              key={q.label}
+              href={`/admin/audit?tab=${tab}${q.from ? `&from=${q.from}&to=${q.to}` : ""}`}
+              className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200"
+            >
+              {q.label}
+            </Link>
+          ))}
+        </div>
+        <p className="w-full text-sm text-slate-600">
+          Showing: <b className="text-slate-900">{rangeText}</b> (Lagos time).{" "}
+          {tab === "flags" && "Warning flags are live checks, so the dates do not change them."}
+          {tab === "checks" && "Mismatches follow the dates; the other checks are live totals."}
+          {tab === "overview" && "The big numbers at the top are for right now; the cards and the daily list follow the dates."}
+          {tab === "points" && "Balances are for right now; where points came from and went follows the dates."}
+        </p>
+      </form>
 
       {error && <p className="mt-6 rounded-2xl bg-red-50 p-4 text-red-800">The report could not be loaded. Run the latest migration, then refresh.</p>}
 
@@ -143,8 +230,27 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
             </label>
             <button className="rounded-xl bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700">Search</button>
           </form>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Stat
+              label={`Joined (${rangeText})`}
+              value={d.joined_period ?? 0}
+              tone="green"
+              note={
+                d.joined_prev == null
+                  ? "Pick two dates to compare with the period before"
+                  : `${d.joined_prev} in the period before${Number(d.joined_prev) > 0 ? ` (${Number(d.joined_period) >= Number(d.joined_prev) ? "+" : "-"}${Math.abs(Math.round(((Number(d.joined_period) - Number(d.joined_prev)) / Number(d.joined_prev)) * 100))}%)` : ""}`
+              }
+            />
+            <Stat label={`Active (${rangeText})`} value={d.active_period ?? 0} note="Opened the app in these dates" />
+            <Stat label={`Accounts deleted (${rangeText})`} value={d.left_period ?? 0} />
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <CountList title="Who joined, by role (these dates)" data={d.joined_by_role} labels={ROLE} />
+            <CountList title="Who joined, by gender (these dates)" data={d.joined_by_gender} labels={GENDER} />
+          </div>
+          <Bars title="People joining" note="Grouped by day for short ranges, by week for medium ranges and by month for long ranges." series={d.series} />
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat label="People on the app" value={d.total_users ?? 0} tone="brand" />
+            <Stat label="Total people (now)" value={d.total_users ?? 0} tone="brand" />
             <Stat label="Joined in the last 7 days" value={d.new_7d ?? 0} note={`${d.new_30d ?? 0} in the last 30 days`} />
             <Stat label="Active in the last 7 days" value={d.active_7d ?? 0} />
             <Stat label="Accounts deleted (ever)" value={d.left_total ?? 0} />
@@ -181,54 +287,14 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
               </table>
             </div>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-4">
-            <p className="font-bold text-slate-900">New people per week (last 8 weeks)</p>
-            <ul className="mt-2 space-y-1.5">
-              {(d.weekly ?? []).length === 0 && <li className="text-sm text-slate-500">Nobody joined in this time.</li>}
-              {(d.weekly ?? []).map((w: { week: string; n: number }) => (
-                <li key={w.week} className="flex items-center gap-3 text-sm">
-                  <span className="w-16 shrink-0 text-slate-600">{w.week}</span>
-                  <span className="h-3 rounded-full bg-brand-500" style={{ width: `${Math.min(100, w.n * 8)}%`, minWidth: 8 }} />
-                  <span className="font-bold text-slate-900">{w.n}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+
         </div>
       )}
 
       {/* MONEY */}
       {!error && tab === "money" && (
         <div className="mt-6 space-y-6">
-          <form method="get" className="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4">
-            <input type="hidden" name="tab" value="money" />
-            <label className="text-sm font-semibold text-slate-700">
-              From
-              <input type="date" name="from" defaultValue={from ?? ""} className="mt-1 block rounded-xl border border-slate-300 px-3 py-2 font-normal" />
-            </label>
-            <label className="text-sm font-semibold text-slate-700">
-              To
-              <input type="date" name="to" defaultValue={to ?? ""} className="mt-1 block rounded-xl border border-slate-300 px-3 py-2 font-normal" />
-            </label>
-            <button className="rounded-xl bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700">Show</button>
-            <a
-              href={`/api/admin/audit/purchases?from=${from ?? ""}&to=${to ?? ""}`}
-              className="rounded-xl border border-slate-300 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Download CSV
-            </a>
-            <div className="flex w-full flex-wrap gap-2 pt-1">
-              {quick.map((q) => (
-                <Link
-                  key={q.label}
-                  href={`/admin/audit?tab=money${q.from ? `&from=${q.from}&to=${q.to}` : ""}`}
-                  className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200"
-                >
-                  {q.label}
-                </Link>
-              ))}
-            </div>
-          </form>
+          
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Stat label="Money in (these dates)" value={naira((d.totals?.amount_kobo ?? 0) / 100)} tone="green" note={`${d.totals?.count ?? 0} successful purchases`} />
@@ -238,6 +304,7 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
             <Stat label="Money in, all time, after refunds" value={naira(((d.all_time_amount_kobo ?? 0) - (d.all_time_refunds_kobo ?? 0)) / 100)} tone="green" />
             <Stat label="Started but never paid" value={d.started_not_paid ?? 0} note="Checkouts opened and not completed" tone={Number(d.started_not_paid) > 0 ? "amber" : "slate"} />
           </div>
+          <Bars title="Money in" series={d.series} money />
           {Number(d.totals?.by_hand ?? 0) > 0 && (
             <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
               {d.totals.by_hand} of these purchases were added by hand by an admin. Their notes show in the table.
@@ -401,10 +468,14 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
             <Stat label="Held by owners" value={d.by_role?.owner ?? 0} />
             <Stat label="Held by agents" value={d.by_role?.agent ?? 0} />
           </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Bars title="Points sold per period" note="Bought with money or added by hand." series={d.sold_series} />
+            <Bars title="Points spent per period" note="Requests, invitations and apartment contacts." series={d.spent_series} />
+          </div>
           <div className="rounded-2xl border border-slate-200 bg-white p-4">
-            <p className="font-bold text-slate-900">Where points came from and where they went</p>
+            <p className="font-bold text-slate-900">Where points came from and where they went ({rangeText})</p>
             <p className="mt-1 text-xs text-slate-500">
-              {d.ledger_since ? `Recorded since ${day(d.ledger_since)}. Before that, only each person's balance is known.` : "Nothing recorded yet."}
+              {d.ledger_since ? `Recorded since ${day(d.ledger_since)}. Before that, only each person's balance is known.` : "Nothing recorded yet."} Net change in these dates: {Number(d.ledger_period) > 0 ? "+" : ""}{d.ledger_period ?? 0}.
             </p>
             <ul className="mt-3 divide-y divide-slate-100 text-sm">
               {(d.by_reason ?? []).map((r: { reason: string; count: number; points: number }) => (
@@ -453,14 +524,14 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
       {!error && tab === "roles" && (
         <div className="mt-6 space-y-6">
           <div className="grid gap-3 sm:grid-cols-3">
-            <Stat label="Role switches (ever)" value={d.total_switches ?? 0} tone="brand" />
+            <Stat label={`Role switches (${rangeText})`} value={d.total_switches ?? 0} tone="brand" />
             <Stat label="People who switched" value={d.people_switched ?? 0} />
             <Stat label="Switched more than once" value={d.switched_more_than_once ?? 0} tone={Number(d.switched_more_than_once) > 0 ? "amber" : "slate"} note="A person can switch once every 7 days" />
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white p-4">
             <p className="font-bold text-slate-900">Direction</p>
             <ul className="mt-2 space-y-1.5 text-sm">
-              {(d.by_direction ?? []).length === 0 && <li className="text-slate-500">Nobody has switched yet.</li>}
+              {(d.by_direction ?? []).length === 0 && <li className="text-slate-500">Nobody switched in these dates.</li>}
               {(d.by_direction ?? []).map((x: { from: string; to: string; n: number }, i: number) => (
                 <li key={i} className="flex justify-between">
                   <span className="text-slate-700">
@@ -502,15 +573,16 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
       {!error && tab === "activity" && (
         <div className="mt-6 space-y-6">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <CountList title="Connection requests, by state" data={d.requests} />
-            <CountList title="Looking-together groups, by state" data={d.groups} />
-            <CountList title="Agent apartments, by state" data={d.apartments} />
-            <CountList title="Owner listings, by state" data={d.listings} />
-            <CountList title="ID checks, by state" data={d.id_checks} />
+            <CountList title="Connection requests made, by state (these dates)" data={d.requests} />
+            <CountList title="Looking-together groups created, by state (these dates)" data={d.groups} />
+            <CountList title="Agent apartments posted, by state (these dates)" data={d.apartments} />
+            <CountList title="Owner listings created, by state (these dates)" data={d.listings} />
+            <CountList title="ID checks sent in, by state (these dates)" data={d.id_checks} />
           </div>
+          <Bars title="Connection requests made" series={d.requests_series} />
           <div className="grid gap-3 sm:grid-cols-2">
-            <Stat label="People currently in groups" value={d.group_members ?? 0} />
-            <Stat label="Apartment contacts made by groups" value={d.vacant_contacts ?? 0} />
+            <Stat label="People who joined a group (these dates)" value={d.group_members ?? 0} />
+            <Stat label="Apartment contacts made by groups (these dates)" value={d.vacant_contacts ?? 0} />
           </div>
         </div>
       )}
@@ -520,6 +592,7 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
         <div className="mt-6 space-y-6">
           <div className="rounded-2xl border border-slate-200 bg-white p-4">
             <p className="font-bold text-slate-900">From joining to paying</p>
+            <p className="mt-1 text-xs text-slate-500">Follows the people who joined in these dates ({rangeText}).</p>
             <ul className="mt-3 space-y-2">
               {(d.funnel ?? []).map((f: { step: string; n: number }, i: number, arr: { n: number }[]) => {
                 const top = Math.max(Number(arr[0]?.n ?? 0), 1);
@@ -540,40 +613,18 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
             </ul>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat label="People who paid" value={d.payers ?? 0} />
+            <Stat label="People who paid (these dates)" value={d.payers ?? 0} />
             <Stat label="Bought more than once" value={d.repeat_buyers ?? 0} note="A sign the points are worth it" />
             <Stat label="Average per paying person" value={Number(d.payers) > 0 ? naira(Math.round(d.revenue_kobo / 100 / d.payers)) : "—"} />
-            <Stat label="Money in, all time" value={naira((d.revenue_kobo ?? 0) / 100)} tone="green" />
+            <Stat label="Money in (these dates)" value={naira((d.revenue_kobo ?? 0) / 100)} tone="green" />
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             <CountList title="Connection requests that were answered or are waiting" data={d.requests} />
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <p className="font-bold text-slate-900">Money in per week (last 12 weeks)</p>
-              <ul className="mt-2 space-y-1.5 text-sm">
-                {(d.weekly_money ?? []).length === 0 && <li className="text-slate-500">No purchases yet.</li>}
-                {(d.weekly_money ?? []).map((w: { week: string; amount_kobo: number }) => (
-                  <li key={w.week} className="flex justify-between gap-3">
-                    <span className="text-slate-700">Week of {w.week}</span>
-                    <span className="font-bold text-slate-900">{naira(w.amount_kobo / 100)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <Bars title="Money in" series={d.money_series} money />
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-4">
-            <p className="font-bold text-slate-900">Points sold and spent per week (last 8 weeks)</p>
-            <p className="mt-1 text-xs text-slate-500">If spending stays below selling for long, people are stocking up. If spending is higher, they come back to buy.</p>
-            <ul className="mt-2 space-y-1.5 text-sm">
-              {(d.weekly_points ?? []).length === 0 && <li className="text-slate-500">Nothing recorded yet.</li>}
-              {(d.weekly_points ?? []).map((w: { week: string; spent: number; sold: number }) => (
-                <li key={w.week} className="flex justify-between gap-3">
-                  <span className="text-slate-700">Week of {w.week}</span>
-                  <span className="text-slate-900">
-                    <b>{w.sold}</b> sold · <b>{w.spent}</b> spent
-                  </span>
-                </li>
-              ))}
-            </ul>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Bars title="Points sold" note="If spending stays below selling for long, people are stocking up. If spending is higher, they come back to buy." series={d.sold_series} />
+            <Bars title="Points spent" series={d.spent_series} />
           </div>
           <p className="text-xs text-slate-500">
             Note: a request nobody answers is removed after 3 days and the point is returned, so these counts show requests that
@@ -622,9 +673,9 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
             counts once.
           </p>
           <div className="grid gap-3 sm:grid-cols-3">
-            <Stat label="Documents opened in the last 30 days" value={d.views_30d ?? 0} tone="brand" />
+            <Stat label={`Documents opened (${rangeText})`} value={d.views_30d ?? 0} tone="brand" />
             {(d.by_admin ?? []).map((a: { admin: string; n: number }) => (
-              <Stat key={a.admin} label={`Opened by ${a.admin} (30 days)`} value={a.n} />
+              <Stat key={a.admin} label={`Opened by ${a.admin}`} value={a.n} />
             ))}
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white p-4">
@@ -690,7 +741,7 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
           ))}
           {(d.mismatches ?? []).length > 0 && (
             <div className="rounded-2xl border border-red-200 bg-white p-4">
-              <p className="font-bold text-slate-900">Amount mismatches</p>
+              <p className="font-bold text-slate-900">Amount mismatches ({rangeText})</p>
               <ul className="mt-2 space-y-2 text-sm">
                 {(d.mismatches ?? []).map((m: { at: string; tx_ref: string; expected_kobo: number; squad_amount: number; note: string }, i: number) => (
                   <li key={i}>
