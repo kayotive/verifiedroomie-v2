@@ -69,6 +69,7 @@ const EMAIL_KINDS = new Set([
   "id_rejected",
   "photo_flagged",
   "audit_digest",
+  "audit_weekly",
   "system_health",
 ]);
 
@@ -339,6 +340,15 @@ function build(n: Notification) {
       subject: "VerifiedRoomie daily audit",
       headline: message,
       extra: "This is the daily summary of the last 24 hours: people, money, points, role changes and any warning flags.",
+      buttonText: "Open the audit",
+      url: absoluteLink(n.link, "/admin/audit"),
+    };
+  }
+  if (kind === "audit_weekly") {
+    return {
+      subject: "VerifiedRoomie weekly audit",
+      headline: message,
+      extra: "This is your weekly summary of the last 7 days: people joining, active people, money in and warning flags.",
       buttonText: "Open the audit",
       url: absoluteLink(n.link, "/admin/audit"),
     };

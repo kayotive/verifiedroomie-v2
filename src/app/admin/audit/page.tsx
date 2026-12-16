@@ -190,14 +190,12 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
           <input type="date" name="to" defaultValue={to ?? ""} className="mt-1 block rounded-xl border border-slate-300 px-3 py-2 font-normal" />
         </label>
         <button className="rounded-xl bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700">Show</button>
-        {tab === "money" && (
-          <a
-            href={`/api/admin/audit/purchases?from=${from ?? ""}&to=${to ?? ""}`}
-            className="rounded-xl border border-slate-300 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            Download CSV
-          </a>
-        )}
+        <a
+          href={tab === "money" ? `/api/admin/audit/purchases?from=${from ?? ""}&to=${to ?? ""}` : `/api/admin/audit/export?tab=${tab}&from=${from ?? ""}&to=${to ?? ""}`}
+          className="rounded-xl border border-slate-300 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          Download CSV
+        </a>
         <div className="flex w-full flex-wrap gap-2 pt-1">
           {quick.map((q) => (
             <Link

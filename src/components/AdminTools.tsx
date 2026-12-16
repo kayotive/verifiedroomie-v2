@@ -121,6 +121,8 @@ const GROUP_STYLE: Record<string, { heading: string; dot: string; card: string; 
 
 export default async function AdminTools() {
   const supabase = await createClient();
+  const { data: todayData } = await supabase.rpc("admin_today_counts");
+  const today = (todayData ?? null) as { joined_today: number; joined_yesterday: number; active_today: number } | null;
 
   const [{ count: idWaiting }, { count: aptWaiting }, { data: vacantCounts }, { data: payCounts }, { data: proofs }] = await Promise.all([
     supabase.from("id_verifications").select("id", { count: "exact", head: true }).eq("status", "pending"),
@@ -297,6 +299,22 @@ export default async function AdminTools() {
         </h2>
         <p className="text-sm text-slate-500">A number on a tool means something is waiting for you.</p>
       </div>
+      {today && (
+        <Link
+          href="/admin/audit?tab=overview"
+          className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-2 rounded-3xl border border-brand-100 bg-brand-50/60 p-5 transition hover:border-brand-300"
+        >
+          <span>
+            <span className="block text-sm font-semibold text-slate-600">New people today</span>
+            <span className="block text-3xl font-extrabold text-slate-900">{Number(today.joined_today).toLocaleString("en-NG")}</span>
+          </span>
+          <span className="text-sm text-slate-600">
+            <b className="text-slate-900">{Number(today.joined_yesterday).toLocaleString("en-NG")}</b> yesterday ·{" "}
+            <b className="text-slate-900">{Number(today.active_today).toLocaleString("en-NG")}</b> active today
+          </span>
+          <span className="ml-auto text-sm font-semibold text-brand-700">Open the audit →</span>
+        </Link>
+      )}
       {["People and trust", "Listings", "Money and records", "System"].map((g) => {
         const c = GROUP_STYLE[g];
         return (
