@@ -28,10 +28,10 @@ export const LAST_UPDATED = "15 December 2026";
 export const LEGAL_VERSION = "2026-12-15";
 
 /**
- * Switch to true on the day real payments go live (after Paystack approves the business).
- * The FAQ then says that points can be bought; until then it says payments are not open yet.
+ * True from the soft open (18 Dec 2026): real payments are open through Paystack.
+ * The FAQ then says that points can be bought; when false it says payments are not open yet.
  */
-export const PAYMENTS_LIVE = false;
+export const PAYMENTS_LIVE = true;
 
 /** How long messages from logged-out visitors are kept. CONFIRM WITH LAWYER. */
 const VISITOR_MESSAGE_MONTHS = 12;
