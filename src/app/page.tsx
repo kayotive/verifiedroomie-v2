@@ -5,12 +5,8 @@ import Logo from "@/components/Logo";
 import ContactLinks from "@/components/ContactLinks";
 import { CheckIcon, InfoIcon, MapPinIcon, ShieldCheckIcon } from "@/components/icons";
 import {
-  MatchArt,
-  StepArt,
   SafetyArt,
-  type MatchKind,
   type SafetyKind,
-  type StepKind,
 } from "@/components/illustrations";
 
 const btnPrimary =
@@ -45,24 +41,28 @@ const audiences: { image: string; alt: string; title: string; body: string }[] =
   },
 ];
 
-const steps: { art: StepKind; title: string; body: string }[] = [
+const steps: { image: string; alt: string; title: string; body: string }[] = [
   {
-    art: "profile",
+    image: "/images/step-profile.jpg",
+    alt: "A smiling woman at her desk filling in her profile on her phone",
     title: "Create your profile",
     body: "Share your details, your lifestyle and a short bio.",
   },
   {
-    art: "verify",
+    image: "/images/step-verify.jpg",
+    alt: "A smiling man holding up an ID card and giving a thumbs up in his living room",
     title: "Get verified",
     body: "Upload a government ID and, if you are an owner, photos of your space.",
   },
   {
-    art: "discover",
+    image: "/images/step-discover.jpg",
+    alt: "A smiling woman looking at a city map and apartment photos on her phone",
     title: "Discover matches",
     body: "Search by city and area, and filter by gender and apartment type.",
   },
   {
-    art: "connect",
+    image: "/images/step-connect.jpg",
+    alt: "Two friends chatting and laughing on a sofa with their phones",
     title: "Connect safely",
     body: "Spend a Connect Point to send a request. Phone numbers are shared only once it's accepted.",
   },
@@ -272,7 +272,15 @@ export default async function HomePage() {
 
           <div className="mt-10 grid gap-5 lg:grid-cols-3">
             <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-              <MatchArt kind="owner" />
+              <div className="relative aspect-[3/2] w-full overflow-hidden bg-slate-100">
+                <Image
+                  src="/images/match-owner.jpg"
+                  alt="A smiling man holding up house keys beside his front door"
+                  fill
+                  sizes="(min-width: 1024px) 380px, (min-width: 640px) 90vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
               <div className="p-6">
                 <h3 className="text-lg font-bold text-slate-900">
                 I have an apartment and need a housemate to share rent.
@@ -283,7 +291,15 @@ export default async function HomePage() {
               </div>
             </div>
             <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-              <MatchArt kind="seeker" />
+              <div className="relative aspect-[3/2] w-full overflow-hidden bg-slate-100">
+                <Image
+                  src="/images/match-seeker.jpg"
+                  alt="A smiling woman with a backpack and suitcase checking her phone on a residential street"
+                  fill
+                  sizes="(min-width: 1024px) 380px, (min-width: 640px) 90vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
               <div className="p-6">
                 <h3 className="text-lg font-bold text-slate-900">
                 I don&apos;t have an apartment and need a housemate who has one.
@@ -294,7 +310,15 @@ export default async function HomePage() {
               </div>
             </div>
             <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-              <MatchArt kind="group" />
+              <div className="relative aspect-[3/2] w-full overflow-hidden bg-slate-100">
+                <Image
+                  src="/images/match-group.jpg"
+                  alt="Three smiling friends with their arms around each other outside an apartment building"
+                  fill
+                  sizes="(min-width: 1024px) 380px, (min-width: 640px) 90vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
               <div className="p-6">
                 <h3 className="text-lg font-bold text-slate-900">
                 I want to find other people to rent an apartment together.
@@ -310,7 +334,15 @@ export default async function HomePage() {
             {steps.map((s, i) => (
               <li key={s.title} className="relative overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200">
                 <div className="relative">
-                  <StepArt kind={s.art} />
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
+                    <Image
+                      src={s.image}
+                      alt={s.alt}
+                      fill
+                      sizes="(min-width: 1024px) 280px, (min-width: 640px) 45vw, 100vw"
+                      className="object-cover"
+                    />
+                  </div>
                   <span className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-extrabold text-brand-700 shadow-md">
                     {i + 1}
                   </span>
@@ -322,6 +354,7 @@ export default async function HomePage() {
               </li>
             ))}
           </ol>
+          <p className="mt-3 text-center text-xs text-slate-500">Illustrative images.</p>
 
           <div className="mt-10">
             <Link href={cta.href} className={btnPrimary}>
