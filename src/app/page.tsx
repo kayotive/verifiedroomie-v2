@@ -282,19 +282,14 @@ export default async function HomePage() {
                 Browse verified spaces and connect with owners looking for someone like you.
               </p>
             </div>
-            <div className="rounded-3xl border border-dashed border-slate-300 bg-white/60 p-7">
-              <div className="flex items-center justify-between">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-200 text-slate-500">
-                  <UsersIcon className="h-6 w-6" />
-                </span>
-                <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-600">
-                  Coming soon
-                </span>
-              </div>
-              <h3 className="mt-5 text-lg font-bold text-slate-700">
+            <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 text-white">
+                <UsersIcon className="h-6 w-6" />
+              </span>
+              <h3 className="mt-5 text-lg font-bold text-slate-900">
                 I want to find other people to rent an apartment together.
               </h3>
-              <p className="mt-2 leading-relaxed text-slate-500">
+              <p className="mt-2 leading-relaxed text-slate-600">
                 Team up with compatible people and search for a new place as a group.
               </p>
             </div>
