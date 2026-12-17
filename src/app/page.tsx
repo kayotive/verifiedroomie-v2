@@ -5,11 +5,9 @@ import Logo from "@/components/Logo";
 import ContactLinks from "@/components/ContactLinks";
 import { CheckIcon, InfoIcon, MapPinIcon, ShieldCheckIcon } from "@/components/icons";
 import {
-  AudienceArt,
   MatchArt,
   StepArt,
   SafetyArt,
-  type AudienceKind,
   type MatchKind,
   type SafetyKind,
   type StepKind,
@@ -20,24 +18,28 @@ const btnPrimary =
 const btnSecondary =
   "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3.5 font-semibold text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 hover:text-brand-700 hover:shadow-md active:translate-y-0";
 
-const audiences: { art: AudienceKind; title: string; body: string }[] = [
+const audiences: { image: string; alt: string; title: string; body: string }[] = [
   {
-    art: "student",
+    image: "/images/audience-students.jpg",
+    alt: "Four smiling students with notebooks and backpacks on a university lawn, giving thumbs up",
     title: "Students",
     body: "Share a flat near campus and split the cost with people who respect study time.",
   },
   {
-    art: "corps",
+    image: "/images/audience-corps.jpg",
+    alt: "Four smiling young people in white and khaki outfits standing together outdoors",
     title: "Corps members",
     body: "Just got your posting? Find a safe shared space in a new state, fast.",
   },
   {
-    art: "professional",
+    image: "/images/audience-professionals.jpg",
+    alt: "Four colleagues smiling around a laptop in a bright office",
     title: "Working professionals",
     body: "Live closer to work and save on rent with a housemate who fits your routine.",
   },
   {
-    art: "adults",
+    image: "/images/audience-adults.jpg",
+    alt: "Two friends laughing together over a phone on a sofa at home",
     title: "Other adults",
     body: "Relocating, starting over or downsizing. Find people who share your values.",
   },
@@ -236,12 +238,20 @@ export default async function HomePage() {
           </p>
         </div>
         <div className="mt-12 grid gap-5 sm:grid-cols-2">
-          {audiences.map(({ art, title, body }) => (
+          {audiences.map(({ image, alt, title, body }) => (
             <div
               key={title}
               className="group overflow-hidden rounded-3xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:border-brand-200 hover:shadow-card"
             >
-              <AudienceArt kind={art} />
+              <div className="relative aspect-[5/3] w-full overflow-hidden bg-slate-100">
+                <Image
+                  src={image}
+                  alt={alt}
+                  fill
+                  sizes="(min-width: 1152px) 560px, (min-width: 640px) 45vw, 100vw"
+                  className="object-cover object-top"
+                />
+              </div>
               <div className="p-6">
                 <h3 className="text-lg font-bold text-slate-900">{title}</h3>
                 <p className="mt-2 leading-relaxed text-slate-600">{body}</p>
@@ -249,6 +259,7 @@ export default async function HomePage() {
             </div>
           ))}
         </div>
+        <p className="mt-3 text-center text-xs text-slate-500">Illustrative images.</p>
       </section>
 
       {/* How it works */}
