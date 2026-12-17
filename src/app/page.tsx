@@ -3,87 +3,87 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import Logo from "@/components/Logo";
 import ContactLinks from "@/components/ContactLinks";
+import { CheckIcon, InfoIcon, MapPinIcon, ShieldCheckIcon } from "@/components/icons";
 import {
-  BriefcaseIcon,
-  CameraIcon,
-  CheckIcon,
-  EyeIcon,
-  FlagIcon,
-  GraduationCapIcon,
-  HomeIcon,
-  InfoIcon,
-  MapPinIcon,
-  MedalIcon,
-  SearchIcon,
-  ShieldCheckIcon,
-  UsersIcon,
-} from "@/components/icons";
+  AudienceArt,
+  MatchArt,
+  StepArt,
+  SafetyArt,
+  type AudienceKind,
+  type MatchKind,
+  type SafetyKind,
+  type StepKind,
+} from "@/components/illustrations";
 
 const btnPrimary =
   "inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 py-3.5 font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-lg active:translate-y-0";
 const btnSecondary =
   "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3.5 font-semibold text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 hover:text-brand-700 hover:shadow-md active:translate-y-0";
 
-const audiences = [
+const audiences: { art: AudienceKind; title: string; body: string }[] = [
   {
-    icon: GraduationCapIcon,
+    art: "student",
     title: "Students",
     body: "Share a flat near campus and split the cost with people who respect study time.",
   },
   {
-    icon: MedalIcon,
+    art: "corps",
     title: "Corps members",
     body: "Just got your posting? Find a safe shared space in a new state, fast.",
   },
   {
-    icon: BriefcaseIcon,
+    art: "professional",
     title: "Working professionals",
     body: "Live closer to work and save on rent with a housemate who fits your routine.",
   },
   {
-    icon: UsersIcon,
+    art: "adults",
     title: "Other adults",
     body: "Relocating, starting over or downsizing. Find people who share your values.",
   },
 ];
 
-const steps = [
+const steps: { art: StepKind; title: string; body: string }[] = [
   {
+    art: "profile",
     title: "Create your profile",
     body: "Share your details, your lifestyle and a short bio.",
   },
   {
+    art: "verify",
     title: "Get verified",
     body: "Upload a government ID and, if you are an owner, photos of your space.",
   },
   {
+    art: "discover",
     title: "Discover matches",
     body: "Search by city and area, and filter by gender and apartment type.",
   },
   {
+    art: "connect",
     title: "Connect safely",
     body: "Spend a Connect Point to send a request. Phone numbers are shared only once it's accepted.",
   },
 ];
 
-const safety = [
+const safety: { art: SafetyKind; title: string; body: string }[] = [
   {
-    icon: ShieldCheckIcon,
+    art: "identity",
     title: "Identity checks",
     body: "Members can submit a government ID for review by our team.",
   },
   {
-    icon: CameraIcon,
+    art: "media",
     title: "Real apartment media",
     body: "Owners upload photos and a map pin, so you know what to expect.",
   },
   {
-    icon: EyeIcon,
+    art: "review",
     title: "Human review",
     body: "Our team reviews submissions before a verified badge appears on any profile or listing.",
   },
   {
-    icon: FlagIcon,
+    art: "report",
     title: "Report and block",
     body: "Flag suspicious behaviour at any time. Safety comes before everything else.",
   },
@@ -236,16 +236,16 @@ export default async function HomePage() {
           </p>
         </div>
         <div className="mt-12 grid gap-5 sm:grid-cols-2">
-          {audiences.map(({ icon: Icon, title, body }) => (
+          {audiences.map(({ art, title, body }) => (
             <div
               key={title}
-              className="group rounded-3xl border border-slate-200 bg-white p-7 transition hover:-translate-y-1 hover:border-brand-200 hover:shadow-card"
+              className="group overflow-hidden rounded-3xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:border-brand-200 hover:shadow-card"
             >
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
-                <Icon className="h-6 w-6" />
-              </span>
-              <h3 className="mt-5 text-lg font-bold text-slate-900">{title}</h3>
-              <p className="mt-2 leading-relaxed text-slate-600">{body}</p>
+              <AudienceArt kind={art} />
+              <div className="p-6">
+                <h3 className="text-lg font-bold text-slate-900">{title}</h3>
+                <p className="mt-2 leading-relaxed text-slate-600">{body}</p>
+              </div>
             </div>
           ))}
         </div>
@@ -260,49 +260,54 @@ export default async function HomePage() {
           </h2>
 
           <div className="mt-10 grid gap-5 lg:grid-cols-3">
-            <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 text-white">
-                <HomeIcon className="h-6 w-6" />
-              </span>
-              <h3 className="mt-5 text-lg font-bold text-slate-900">
+            <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+              <MatchArt kind="owner" />
+              <div className="p-6">
+                <h3 className="text-lg font-bold text-slate-900">
                 I have an apartment and need a housemate to share rent.
-              </h3>
-              <p className="mt-2 leading-relaxed text-slate-600">
+                </h3>
+                <p className="mt-2 leading-relaxed text-slate-600">
                 List your space, set your share of the rent, and meet people who fit your home.
-              </p>
+                </p>
+              </div>
             </div>
-            <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 text-white">
-                <SearchIcon className="h-6 w-6" />
-              </span>
-              <h3 className="mt-5 text-lg font-bold text-slate-900">
+            <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+              <MatchArt kind="seeker" />
+              <div className="p-6">
+                <h3 className="text-lg font-bold text-slate-900">
                 I don&apos;t have an apartment and need a housemate who has one.
-              </h3>
-              <p className="mt-2 leading-relaxed text-slate-600">
+                </h3>
+                <p className="mt-2 leading-relaxed text-slate-600">
                 Browse verified spaces and connect with owners looking for someone like you.
-              </p>
+                </p>
+              </div>
             </div>
-            <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 text-white">
-                <UsersIcon className="h-6 w-6" />
-              </span>
-              <h3 className="mt-5 text-lg font-bold text-slate-900">
+            <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+              <MatchArt kind="group" />
+              <div className="p-6">
+                <h3 className="text-lg font-bold text-slate-900">
                 I want to find other people to rent an apartment together.
-              </h3>
-              <p className="mt-2 leading-relaxed text-slate-600">
+                </h3>
+                <p className="mt-2 leading-relaxed text-slate-600">
                 Team up with compatible people and search for a new place as a group.
-              </p>
+                </p>
+              </div>
             </div>
           </div>
 
           <ol className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((s, i) => (
-              <li key={s.title} className="relative rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-50 text-sm font-extrabold text-brand-700">
-                  {i + 1}
-                </span>
-                <h3 className="mt-4 font-bold text-slate-900">{s.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{s.body}</p>
+              <li key={s.title} className="relative overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200">
+                <div className="relative">
+                  <StepArt kind={s.art} />
+                  <span className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-extrabold text-brand-700 shadow-md">
+                    {i + 1}
+                  </span>
+                </div>
+                <div className="p-5">
+                  <h3 className="font-bold text-slate-900">{s.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{s.body}</p>
+                </div>
               </li>
             ))}
           </ol>
@@ -356,11 +361,11 @@ export default async function HomePage() {
               that help you feel confident before you ever meet in person.
             </p>
             <div className="mt-8 grid gap-6 sm:grid-cols-2">
-              {safety.map(({ icon: Icon, title, body }) => (
+              {safety.map(({ art, title, body }) => (
                 <div key={title}>
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                    <Icon className="h-5 w-5" />
-                  </span>
+                  <div className="overflow-hidden rounded-2xl ring-1 ring-slate-200">
+                    <SafetyArt kind={art} />
+                  </div>
                   <h3 className="mt-3 font-bold text-slate-900">{title}</h3>
                   <p className="mt-1 text-sm leading-relaxed text-slate-600">{body}</p>
                 </div>
