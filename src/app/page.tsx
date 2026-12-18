@@ -116,14 +116,14 @@ const plans = [
     name: "Starter",
     blurb: "For trying things out with a few strong matches.",
     price: "₦1,500",
-    connections: "3 connections",
+    connections: "3 Connect Points",
     popular: false,
   },
   {
     name: "Standard",
     blurb: "Best for most people actively searching this month.",
     price: "₦3,000",
-    connections: "7 connections",
+    connections: "7 Connect Points",
     popular: true,
   },
 ];
@@ -131,7 +131,7 @@ const plans = [
 const planFeatures = [
   "Contact details shared once a request is accepted",
   "Access verified profiles",
-  "Credits never expire",
+  "Connect Points never expire",
 ];
 
 export default async function HomePage() {
@@ -423,7 +423,7 @@ export default async function HomePage() {
       <section id="pricing" className="bg-slate-50 py-20">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-semibold text-brand-600">Connection credits</p>
+            <p className="text-sm font-semibold text-brand-600">Connect Points</p>
             <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
               Simple, one-time packages
             </h2>
@@ -436,11 +436,11 @@ export default async function HomePage() {
           <div className="mx-auto mt-8 flex max-w-2xl items-start gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-800">
             <InfoIcon className="mt-0.5 h-5 w-5 shrink-0" />
             <p>
-              These are the various Connect Point packages. Please read and understand our{" "}
+              These are the Connect Point packages. Please read our{" "}
               <Link href="/terms" className="font-semibold underline hover:text-brand-900">
                 Terms and Conditions
               </Link>{" "}
-              below. If you wish to proceed, register an account and explore the platform.
+              before you buy. If you wish to proceed, register an account and explore the platform.
             </p>
           </div>
 
@@ -547,7 +547,7 @@ export default async function HomePage() {
           </div>
         </div>
         <p className="border-t border-slate-100 px-5 py-5 text-center text-xs text-slate-500">
-          © 2026 VerifiedRoomie. All rights reserved.
+          © 2026 Atel Solprovider Enterprise (trading as VerifiedRoomie). All rights reserved.
         </p>
       </footer>
     </main>

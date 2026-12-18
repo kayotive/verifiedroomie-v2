@@ -43,6 +43,10 @@ const groups: Group[] = [
         a: "Yes. Choose the agent option when you set up your profile. You must get your ID approved before you can post, and every vacant apartment is checked by our team before it shows. Posting is free. An agent account cannot look for roommates and cannot switch to another type of account.",
       },
       {
+        q: "What is the Founding Agent label?",
+        a: "It is a thank-you to the first agents on VerifiedRoomie. An agent whose first apartment is approved by 31 January 2027 gets a Founding Agent label, which shows on their dashboard and on every apartment they post. It is not a rating or a guarantee about the agent, and we may remove it if the agent breaks our Terms.",
+      },
+      {
         q: "Can I switch between “I have an apartment” and “I'm looking”?",
         a: "Yes, but not more than once every 7 days. When you switch, requests still waiting are cancelled and the Connect Points spent on them go back to the people who sent them.",
       },

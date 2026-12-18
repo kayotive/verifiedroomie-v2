@@ -22,10 +22,10 @@ export const LEGAL_ADDRESS = "Abuja, Nigeria";
 export const SUPPORT_EMAIL = "askverifiedroomie@gmail.com";
 
 /** Shown at the top of every legal page. Update it each time the text changes. */
-export const LAST_UPDATED = "15 December 2026";
+export const LAST_UPDATED = "18 December 2026";
 
 /** Saved with each new account so there is a record of what they agreed to. */
-export const LEGAL_VERSION = "2026-12-15";
+export const LEGAL_VERSION = "2026-12-18";
 
 /**
  * True from the soft open (18 Dec 2026): real payments are open through Paystack.
@@ -170,7 +170,7 @@ export const terms: LegalDoc = {
       heading: "Agents and vacant apartments",
       bullets: [
         "Only the leader of a full, open group can see vacant apartments. A leader who contacts an agent spends one Connect Point and sees the agent's WhatsApp number. The agent is told that a group asked.",
-        "Agents post for free. Every vacant apartment is checked by our team before it shows, and its photos must cover the main rooms (kitchen, a bedroom, a bathroom and a living room, unless it is a self-contained room).",
+        "Agents post for free. An agent whose first apartment is approved by 31 January 2027 may receive a \"Founding agent\" label as a thank-you. It is not a rating, guarantee or endorsement of the agent, and we may remove it if the agent breaks these Terms. Every vacant apartment is checked by our team before it shows, and its photos must cover the main rooms (kitchen, a bedroom, a bathroom and a living room, unless it is a self-contained room).",
         "An agent must confirm that an apartment is still available every 30 days. We send a reminder after 25 days. An apartment that is not confirmed is hidden from groups. An agent must mark an apartment as rented as soon as it is taken, and we may do it for them if they go quiet.",
         "If an agent has not replied to a group within 3 days, the leader may take the Connect Point back. The agent's number is then hidden from that leader. A leader must not take the point back after the agent has replied.",
         "An agent who contacts or replies to groups should tap \"I replied\" so the group knows. When a group tells us it took an apartment, we mark the apartment as rented and tell the agent.",
