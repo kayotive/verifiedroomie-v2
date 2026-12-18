@@ -27,6 +27,37 @@ export const metadata: Metadata = {
   },
 };
 
+// Tells search engines the brand name (both spellings) and the official profiles.
+// Visitors do not see this. Keep the profile list in step with src/components/ContactLinks.tsx.
+const SOCIAL_HANDLE = "verifiedroomie.ng";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "VerifiedRoomie",
+      alternateName: ["Verified Roomie"],
+      url: SITE_URL,
+      logo: `${SITE_URL}/icons/icon-512.png`,
+      sameAs: [
+        `https://www.instagram.com/${SOCIAL_HANDLE}`,
+        `https://www.facebook.com/${SOCIAL_HANDLE}`,
+        `https://www.tiktok.com/@${SOCIAL_HANDLE}`,
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: "VerifiedRoomie",
+      alternateName: ["Verified Roomie", "VerifiedRoomie.com"],
+      inLanguage: "en-NG",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
+};
+
 export const viewport: Viewport = {
   themeColor: "#1f6bf0",
 };
@@ -39,6 +70,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={jakarta.variable}>
       <body className="min-h-screen bg-white font-sans text-slate-900 antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <SiteHeader />
         <IdleLogout />
         <PresenceHeartbeat />
