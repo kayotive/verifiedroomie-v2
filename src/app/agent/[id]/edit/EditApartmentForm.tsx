@@ -1,5 +1,6 @@
 "use client";
 
+import UploadPicker from "@/components/UploadPicker";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -43,23 +44,19 @@ export default function EditApartmentForm({ apt, userId }: { apt: EditApartment;
   const existing = (key: string) => apt.media.find((m) => m.kind === "photo" && m.category === key);
 
   function pick(key: string) {
-    return async (e: React.ChangeEvent<HTMLInputElement>) => {
-      const input = e.target;
-      let f = input.files?.[0];
-      if (!f) return;
+    return async (picked: File) => {
+      let f = picked;
       if (isHeic(f)) {
         setError(HEIC_WORKING);
         try {
           f = await convertHeic(f);
         } catch {
           setError(HEIC_MESSAGE);
-          input.value = "";
           return;
         }
       }
       if (f.size > MAX_PHOTO) {
         setError("That photo is too large. Photos must be under 10 MB.");
-        input.value = "";
         return;
       }
       setError("");
@@ -214,12 +211,7 @@ export default function EditApartmentForm({ apt, userId }: { apt: EditApartment;
                 </button>
               </p>
             )}
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={pick(s.key)}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:font-semibold file:text-brand-700"
-            />
+            <UploadPicker accept="image/jpeg,image/png,image/webp" onFile={pick(s.key)} tone="brand" cameraTip="Stand back so the whole room fits in the picture." />
             {files[s.key] && <p className="mt-1 text-xs text-brand-700">New photo: {files[s.key].name}</p>}
           </div>
         );

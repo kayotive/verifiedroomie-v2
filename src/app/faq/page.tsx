@@ -80,6 +80,10 @@ const groups: Group[] = [
         q: "What kind of profile photo should I use?",
         a: "A clear photo of yourself, taken with your camera or picked from your gallery. Photos of houses, objects, documents or text (including phone numbers) aren't allowed. A photo that breaks the rules can be flagged and your profile may be suspended until you change it.",
       },
+      {
+        q: "Can I take photos with the app instead of uploading them?",
+        a: "Yes. Wherever you add an apartment photo or an ID document, tap Take a photo to open your camera inside the page, or Choose a file to pick one from your phone. Your browser will ask for camera permission the first time. The camera is used only while it is open, and nothing is saved or sent until you submit the form. A PDF can only be added with Choose a file.",
+      },
     ],
   },
   {

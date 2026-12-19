@@ -1,5 +1,6 @@
 "use client";
 
+import UploadPicker from "@/components/UploadPicker";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -15,23 +16,19 @@ export default function VerifyForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
-    const input = e.target;
-    let f = input.files?.[0];
-    if (!f) return;
+  async function onPick(picked: File) {
+    let f = picked;
     if (isHeic(f)) {
       setError(HEIC_WORKING);
       try {
         f = await convertHeic(f);
       } catch {
         setError(HEIC_MESSAGE);
-        input.value = "";
         return;
       }
     }
     if (f.size > MAX_SIZE) {
       setError("That file is too large. Please keep it under 10 MB.");
-      input.value = "";
       return;
     }
     setError("");
@@ -101,11 +98,11 @@ export default function VerifyForm() {
 
       <div>
         <label className="mb-1 block text-sm font-medium text-gray-700">Photo or PDF of the document</label>
-        <input
-          type="file"
+        <UploadPicker
           accept="image/jpeg,image/png,image/webp,application/pdf"
-          onChange={onPick}
-          className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-gray-700 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:font-semibold file:text-emerald-700"
+          onFile={onPick}
+          tone="emerald"
+          cameraTip="Place the document flat, fill the frame and keep the text sharp."
         />
         {file && <p className="mt-1 text-xs text-emerald-700">Selected: {file.name}</p>}
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import UploadPicker from "@/components/UploadPicker";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { hashImage } from "@/lib/imageHash";
@@ -38,19 +39,14 @@ function FileField({
   accept: string;
   required?: boolean;
   file?: File;
-  onPick: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onPick: (f: File) => void | Promise<void>;
 }) {
   return (
     <div>
       <label className={labelClass}>
         {label} {required && <span className="text-red-600">*</span>}
       </label>
-      <input
-        type="file"
-        accept={accept}
-        onChange={onPick}
-        className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-gray-700 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:font-semibold file:text-emerald-700"
-      />
+      <UploadPicker accept={accept} onFile={onPick} tone="emerald" cameraTip="Stand back so the whole room fits in the picture." />
       {file && <p className="mt-1 text-xs text-emerald-700">Selected: {file.name}</p>}
     </div>
   );
@@ -100,23 +96,19 @@ export default function NewListingPage() {
   }
 
   function pickFile(key: string) {
-    return async (e: React.ChangeEvent<HTMLInputElement>) => {
-      const input = e.target;
-      let f = input.files?.[0];
-      if (!f) return;
+    return async (picked: File) => {
+      let f = picked;
       if (isHeic(f)) {
         setError(HEIC_WORKING);
         try {
           f = await convertHeic(f);
         } catch {
           setError(HEIC_MESSAGE);
-          input.value = "";
           return;
         }
       }
       if (f.size > MAX_PHOTO) {
         setError("That photo is too large. Photos must be under 10 MB.");
-        input.value = "";
         return;
       }
       setError("");
