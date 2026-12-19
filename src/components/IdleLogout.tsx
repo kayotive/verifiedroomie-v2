@@ -33,6 +33,15 @@ function setCookie(t: number | null) {
   }
 }
 
+function readCookieTime(): number {
+  try {
+    const m = document.cookie.match(new RegExp(`(?:^|; )${COOKIE}=(\\d+)`));
+    return m ? Number(m[1]) : 0;
+  } catch {
+    return 0;
+  }
+}
+
 function writeLast(t: number) {
   try {
     localStorage.setItem(KEY, String(t));
@@ -47,12 +56,22 @@ export default function IdleLogout() {
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const warningRef = useRef(false);
   const lastRef = useRef(Date.now());
+  // When this browser session was signed in (from Supabase), used so a fresh login is never "stale"
+  const signedInAtRef = useRef(0);
 
   // Know whether someone is logged in, and react to login / logout
   useEffect(() => {
     const supabase = createClient();
-    supabase.auth.getSession().then(({ data }) => setLoggedIn(!!data.session));
+    const noteSignIn = (t?: string | null) => {
+      const ms = t ? Date.parse(t) : 0;
+      signedInAtRef.current = Number.isFinite(ms) ? ms : 0;
+    };
+    supabase.auth.getSession().then(({ data }) => {
+      noteSignIn(data.session?.user?.last_sign_in_at);
+      setLoggedIn(!!data.session);
+    });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      noteSignIn(session?.user?.last_sign_in_at);
       setLoggedIn(!!session);
     });
     return () => sub.subscription.unsubscribe();
@@ -69,9 +88,15 @@ export default function IdleLogout() {
     const supabase = createClient();
     let done = false;
 
+    // Was the person away too long before this page opened (browser closed, tab restored from
+    // memory)? Check the time saved BEFORE overwriting it, or reopening the page would count as
+    // fresh activity and the session would never expire. Same limit as the server (5 min + 1 min).
+    const before = Math.max(readLast(0), readCookieTime(), signedInAtRef.current);
+    const stale = before > 0 && Date.now() - before > IDLE_MS + 60 * 1000;
+
     const start = Date.now();
-    lastRef.current = start;
-    writeLast(start);
+    lastRef.current = stale ? before : start;
+    if (!stale) writeLast(start);
 
     const markActive = () => {
       if (warningRef.current) return; // during the warning, only the button counts
@@ -113,6 +138,8 @@ export default function IdleLogout() {
       setCookie(null);
       window.location.assign("/login");
     };
+
+    if (stale) logout();
 
     const check = () => {
       if (done) return;
