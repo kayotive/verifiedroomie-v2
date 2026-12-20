@@ -351,9 +351,8 @@ export default async function PeoplePage({
                           </div>
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                              <p className="truncate text-lg font-bold text-slate-900">
+                              <p className="break-words text-lg font-bold leading-tight text-slate-900">
                                 {firstName}
-                                {age ? `, ${age}` : ""}
                               </p>
                               {isNew(p.created_at) && <Pill tone="solid">New member</Pill>}
                             </div>
@@ -362,6 +361,7 @@ export default async function PeoplePage({
                             </span>
                             <p className="mt-1 text-sm text-slate-600">
                               {[
+                                age ? `${age} yrs` : null,
                                 p.gender ? genderLabels[p.gender] : null,
                                 p.occupation ? occupationLabels[p.occupation] : null,
                               ]

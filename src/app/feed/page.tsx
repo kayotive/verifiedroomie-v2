@@ -479,7 +479,7 @@ export default async function FeedPage({
                           <div className="mt-4 flex items-center gap-3 border-t border-slate-100 pt-4">
                             <Avatar src={p.avatar_url} name={p.full_name} size={40} />
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-semibold text-slate-900">
+                              <p className="break-words text-sm font-semibold leading-snug text-slate-900">
                                 {firstName}
                                 {age ? `, ${age}` : ""}
                                 {p.gender ? ` · ${genderLabels[p.gender]}` : ""}
