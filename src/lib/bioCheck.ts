@@ -9,6 +9,26 @@ export type BioCheck = { ok: true } | { ok: false; message: string };
 //  total: this many in the whole text are fine; more is rejected
 const BIO_LIMITS = { tight: 2, loose: 4, total: 6 };
 const LISTING_LIMITS = { tight: 2, loose: 5, total: 8 };
+// In listing text, a number that simply describes a thing ("two bedroom", "one kitchen", "ten minutes")
+// is not counted towards the chain and total limits above. These have their own, higher limit.
+const DESCRIBED_MAX_PER_FIELD = 10;
+const DESCRIBED_MAX_COMBINED = 14;
+const DESCRIBING_NOUNS = new Set(
+  (
+    "bedroom bedrooms room rooms kitchen kitchens bathroom bathrooms toilet toilets bath baths shower showers " +
+    "parlour parlor parlours sitting living hall store stores balcony balconies garage garages parking space spaces " +
+    "floor floors storey story stories flat flats apartment apartments house houses building buildings block blocks " +
+    "window windows door doors fan fans ac acs wardrobe wardrobes cupboard cupboards bed beds mattress mattresses " +
+    "tank tanks borehole generator generators meter meters gate gates compound compounds fence tenant tenants " +
+    "neighbour neighbours neighbor neighbors roommate roommates housemate housemates person people guest guests " +
+    "adult adults student students car cars minute minutes min mins hour hours day days week weeks month months " +
+    "year years walk drive junction junctions bus stop stops street streets road roads phase plot lot lots " +
+    "unit units pillar pillars socket sockets sink sinks wash basin basins burner burners cooker cookers " +
+    "fridge fridges freezer freezers tv tvs sofa sofas chair chairs table tables kilometre kilometres km mile miles " +
+    "metre metres meter minutes bike bikes shop shops church churches mosque mosques school schools market markets " +
+    "hospital hospitals pharmacy bank banks atm atms supermarket supermarkets"
+  ).split(/\s+/)
+);
 const LOOSE_GAP_WORDS = 2;
 
 const UNITS = "one|two|three|four|five|six|seven|eight|nine";
@@ -138,25 +158,48 @@ function longestChain(t: string, hits: NumberHit[], maxGapWords: number): number
 // Spelled-out numbers are fine in normal sentences ("a nine to five", "just one roommate").
 // They are rejected when they follow each other, are spread through a sentence with
 // filler words between them, or when there are simply too many.
-function checkSpelled(t: string, limits: { tight: number; loose: number; total: number }): BioCheck {
-  const hits = numberHits(t);
-  if (hits.length <= 1) return { ok: true };
+function checkSpelled(
+  t: string,
+  limits: { tight: number; loose: number; total: number },
+  allowDescribed = false
+): BioCheck {
+  const all = numberHits(t);
+  if (all.length <= 1) return { ok: true };
 
-  if (longestChain(t, hits, 0) > limits.tight) {
+  // Numbers that describe a thing ("two bedroom") are set aside in listing text
+  const bare = allowDescribed ? all.filter((h) => !isDescribed(t, h)) : all;
+  const describedCount = all.length - bare.length;
+
+  // A phone number spelled out through ordinary-looking words ("zero bedroom eight bedroom ...")
+  if (allowDescribed && streamLooksLikePhone(t, all)) {
+    return {
+      ok: false,
+      message: "Phone numbers can't be added here. Contact details are shared automatically once people connect.",
+    };
+  }
+  if (allowDescribed && describedCount > DESCRIBED_MAX_PER_FIELD) {
+    return {
+      ok: false,
+      message: "There are too many numbers in this text. Please keep only the ones that really matter.",
+    };
+  }
+
+  if (bare.length <= 1) return { ok: true };
+  if (longestChain(t, bare, 0) > limits.tight) {
     return {
       ok: false,
       message:
         "Spelled-out numbers can't follow each other (for example “zero eight one”). Short phrases like “nine to five” or “one bedroom” are fine.",
     };
   }
-  if (longestChain(t, hits, LOOSE_GAP_WORDS) > limits.loose) {
+  if (longestChain(t, bare, LOOSE_GAP_WORDS) > limits.loose) {
     return {
       ok: false,
       message:
         "Spelled-out numbers can't be spread through a sentence with other words in between. Short phrases like “nine to five” or “one bedroom” are fine.",
     };
   }
-  if (hits.length > limits.total) {
+  if (bare.length > limits.total) {
     return {
       ok: false,
       message:
@@ -164,6 +207,46 @@ function checkSpelled(t: string, limits: { tight: number; loose: number; total: 
     };
   }
   return { ok: true };
+}
+
+// A number is "described" when the very next word is an ordinary thing in a home ("two bedroom")
+function isDescribed(t: string, h: NumberHit): boolean {
+  const next = /^[\s-]+([a-z]+)/.exec(t.slice(h.end));
+  if (!next) return false;
+  return DESCRIBING_NOUNS.has(next[1]);
+}
+
+// Read only the numbers, in order, and see whether they add up to a phone number
+function streamLooksLikePhone(t: string, hits: NumberHit[]): boolean {
+  const stream = hits.map((h) => wordToDigits(t.slice(h.start, h.end))).join("");
+  return /(?:234|0)\d{9,}/.test(stream);
+}
+
+const SMALL = [
+  "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+  "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen",
+];
+const TENS_WORDS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+const ORDINALS: Record<string, string> = {
+  "1st": "first", "2nd": "second", "3rd": "third", "4th": "fourth", "5th": "fifth",
+  "6th": "sixth", "7th": "seventh", "8th": "eighth", "9th": "ninth", "10th": "tenth",
+};
+
+function smallNumberWords(n: number): string {
+  if (n < 20) return SMALL[n];
+  const t = TENS_WORDS[Math.floor(n / 10)];
+  return n % 10 === 0 ? t : `${t} ${SMALL[n % 10]}`;
+}
+
+/**
+ * For the description and house rules: numbers of one or two digits are turned into words
+ * ("2 bedroom" becomes "two bedroom", "phase 4" becomes "phase four", "2nd floor" becomes "second floor").
+ * Longer numbers are left alone, so the checks below still reject them.
+ */
+export function numbersToWords(raw: string): string {
+  let t = raw.replace(/\b(10|[1-9])(st|nd|rd|th)\b/gi, (m) => ORDINALS[m.toLowerCase()] ?? m);
+  t = t.replace(/(?<![\d,.])(\d{1,2})(?![\d]|,\d{3})/g, (_m, d: string) => smallNumberWords(parseInt(d, 10)));
+  return t;
 }
 
 /**
@@ -234,11 +317,11 @@ export function checkListingField(label: string, raw: string): BioCheck {
     return {
       ok: false,
       message:
-        "Numbers aren't allowed here. Write them in words if you need them, for example \"two bedroom\".",
+        "Long numbers aren't allowed here. Small numbers like \"2 bedroom\" are fine. Put money in the rent box and write any other number in words.",
     };
   }
 
-  return checkSpelled(t, LISTING_LIMITS);
+  return checkSpelled(t, LISTING_LIMITS, true);
 }
 
 /**
@@ -246,12 +329,22 @@ export function checkListingField(label: string, raw: string): BioCheck {
  * across the area, description and house rules.
  */
 export function checkListingCombined(values: string[]): BioCheck {
-  const total = values.reduce((sum, v) => sum + countNumberTokens(normalize(v)), 0);
-  if (total > LISTING_LIMITS.total) {
+  const normalized = values.map((v) => normalize(v));
+  const total = normalized.reduce((sum, v) => sum + countNumberTokens(v), 0);
+  if (total > DESCRIBED_MAX_COMBINED) {
     return {
       ok: false,
       message:
         "There are too many numbers across your listing text. Please remove any numbers or number words you don't need.",
+    };
+  }
+  // A phone number split into pieces across the area, description and house rules
+  const joined = normalized.join(" ");
+  const hits = numberHits(joined);
+  if (streamLooksLikePhone(joined, hits)) {
+    return {
+      ok: false,
+      message: "Phone numbers can't be added here. Contact details are shared automatically once people connect.",
     };
   }
   return { ok: true };

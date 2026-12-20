@@ -7,7 +7,7 @@ import { hashImage } from "@/lib/imageHash";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { compressImage, convertHeic, isHeic, HEIC_MESSAGE, HEIC_WORKING } from "@/lib/compressImage";
-import { checkListingField, checkListingCombined } from "@/lib/bioCheck";
+import { checkListingField, checkListingCombined, numbersToWords } from "@/lib/bioCheck";
 import { LOCATIONS, OTHER_AREA, areaText, stateLabel } from "@/lib/locations";
 
 const inputClass =
@@ -137,10 +137,14 @@ export default function NewListingPage() {
       return;
     }
 
+    // Small numbers typed as digits ("2 bedroom") are turned into words, so honest descriptions are not blocked
+    const description = numbersToWords(form.description);
+    const houseRules = numbersToWords(form.houseRules);
+
     const textChecks: [string, string][] = [
       ["Area name", chosenArea],
-      ["Short description", form.description],
-      ["House rules", form.houseRules],
+      ["Short description", description],
+      ["House rules", houseRules],
     ];
     for (const [fieldName, value] of textChecks) {
       const result = checkListingField(fieldName, value);
@@ -185,8 +189,8 @@ export default function NewListingPage() {
         room_available: form.roomAvailable === "yes",
         contribution_amount: Number(form.contributionAmount),
         move_in_date: form.moveInDate,
-        description: form.description,
-        house_rules: form.houseRules,
+        description,
+        house_rules: houseRules,
         // The capital is kept in this field so searching for the city finds the listing
         place_name: loc.capital,
         area: areaText(loc, chosenArea),
@@ -351,6 +355,9 @@ export default function NewListingPage() {
     </span>
   </label>
   <textarea name="description" required rows={3} placeholder="Looking for a neat, responsible roommate." value={form.description} onChange={update} className={inputClass} />
+  <p className="mt-1 text-xs text-gray-500">
+    Numbers like &quot;2 bedroom&quot; or &quot;phase 4&quot; are fine. Phone numbers and contact details are not allowed here. They are shared automatically once people connect.
+  </p>
 </div>
 
         <div>
