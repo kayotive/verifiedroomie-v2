@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import SearchFilters from "@/components/SearchFilters";
 import SaveButton from "@/components/SaveButton";
 import ShowProfileButton from "./ShowProfileButton";
+import CardConnect from "@/components/CardConnect";
 import { Avatar, EmptyState, SortTabs, ActivityBadge, isNew, timeAgo } from "@/components/ui";
 import {
   HomeIcon,
@@ -521,6 +522,21 @@ export default async function FeedPage({
                           </span>
                         </div>
                       </Link>
+                      {!me.is_paused &&
+                        !connectedListingIds.has(l.id) &&
+                        !sentListingIds.has(l.id) &&
+                        !receivedListingIds.has(l.id) && (
+                          <div className="absolute bottom-5 right-5 z-20">
+                            <CardConnect
+                              receiverId={l.owner_id}
+                              listingId={l.id}
+                              points={me.connect_points ?? 0}
+                              name={firstName}
+                              avatarUrl={p.avatar_url}
+                              summary={`${typeLabels[l.apartment_type ?? "other"]} in ${l.area}, ₦${l.contribution_amount?.toLocaleString("en-NG")} a year`}
+                            />
+                          </div>
+                        )}
                     </li>
                   );
                 })}

@@ -164,7 +164,7 @@ export default async function PersonPage({
        </Link>
      </p>
    ) : !connection ? (
-          <ConnectButton receiverId={person.id} points={me.connect_points} />
+          <ConnectButton receiverId={person.id} points={me.connect_points} name={firstName} />
         ) : connection.status === "pending" ? (
           connection.requester_id === user.id ? (
             <p className="text-center text-gray-700">

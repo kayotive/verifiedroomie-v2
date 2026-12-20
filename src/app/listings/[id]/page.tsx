@@ -331,6 +331,7 @@ export default async function ListingDetailsPage({
             receiverId={l.owner_id}
             listingId={l.id}
             points={myProfile?.connect_points ?? 0}
+            name={firstName}
           />
           )
         ) : connection.status === "pending" ? (
