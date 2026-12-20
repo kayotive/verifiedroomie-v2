@@ -20,7 +20,7 @@ export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
   const [captchaReset, setCaptchaReset] = useState(0);
   const [error, setError] = useState(
     linkFailed
-      ? "That verification link has expired or was already used. If you already verified, just log in below. If not, type your email and tap “Resend verification email”."
+      ? "That verification link has expired or was already used. If you already verified, just log in below. If you have not finished setting up your profile, logging in takes you straight back to it. If you have not verified, type your email and tap “Resend verification email”."
       : ""
   );
 

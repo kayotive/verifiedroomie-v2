@@ -164,6 +164,24 @@ function build(n: Notification) {
       url: absoluteLink(n.link, "/dashboard"),
     };
   }
+  if (kind === "finish_signup_reminder") {
+    return {
+      subject: "You are one step away from joining VerifiedRoomie",
+      headline: message,
+      extra: "Log in with your email and password and we will take you straight to the last step. It takes about a minute.",
+      buttonText: "Log in and finish",
+      url: absoluteLink(n.link, "/login"),
+    };
+  }
+  if (kind === "confirm_email_reminder") {
+    return {
+      subject: "Please confirm your email to join VerifiedRoomie",
+      headline: message,
+      extra: "On the login page, enter your email and password. If the old link has expired, tap Resend verification email to get a new one.",
+      buttonText: "Go to log in",
+      url: absoluteLink(n.link, "/login"),
+    };
+  }
   if (kind === "request_reminder") {
     return {
       subject: "A connection request is waiting for your answer",

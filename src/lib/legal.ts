@@ -425,7 +425,7 @@ export const privacy: LegalDoc = {
       bullets: [
         {
           label: "Unfinished sign-ups",
-          text: "if you create an account but never confirm your email, we delete it automatically after 48 hours. If you confirm your email but never finish setting up your profile, we delete it after 7 days of no activity. We do not send an email when this happens, and you can register again at any time.",
+          text: "if you create an account but never confirm your email, we send you one reminder email about a day after you sign up and delete the account automatically after 48 hours. If you confirm your email but never finish setting up your profile, we send you one reminder email and delete it after 7 days of no activity. We do not send an email when the deletion happens, and you can register again at any time.",
         },
         {
           label: "Deleting a listing",

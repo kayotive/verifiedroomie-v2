@@ -126,6 +126,9 @@ export default function OnboardingPage() {
             ? "Add your photo. After this, you can verify your ID and post vacant apartments."
             : "Add your photo and tell us what brings you here."}
         </p>
+        <p className="mt-2 text-sm text-gray-500">
+          Your email is confirmed. If you leave before finishing, just log in again and we will bring you back here.
+        </p>
       </div>
 
       <div className="flex flex-col items-center gap-3">
