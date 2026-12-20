@@ -22,10 +22,10 @@ export const LEGAL_ADDRESS = "Abuja, Nigeria";
 export const SUPPORT_EMAIL = "askverifiedroomie@gmail.com";
 
 /** Shown at the top of every legal page. Update it each time the text changes. */
-export const LAST_UPDATED = "19 December 2026";
+export const LAST_UPDATED = "20 December 2026";
 
 /** Saved with each new account so there is a record of what they agreed to. */
-export const LEGAL_VERSION = "2026-12-19";
+export const LEGAL_VERSION = "2026-12-20";
 
 /**
  * True from the soft open (18 Dec 2026): real payments are open through Paystack.
@@ -183,7 +183,7 @@ export const terms: LegalDoc = {
       bullets: [
         "A seeker uses one connect point to send a request to an owner.",
         "A connect point is also used to ask to join a search group, to invite a seeker to a group, and for a group leader to contact an agent. The sections on groups and agents explain each case.",
-        "New accounts start with no connect points, except accounts created between 18 and 24 December 2026, which start with one free connect point. An apartment owner who posts their first listing receives one free connect point. Agents do not need connect points. Points are bought in packages and do not expire. We may change the packages and prices.",
+        "New accounts start with no connect points. A seeker or owner who finishes setting up their account (confirms their email, adds a profile photo and chooses their housing status) before 25 December 2026 receives one free connect point. An apartment owner who posts their first listing receives one more free connect point, until 31 January 2027. Each free point is given once per account. Agents do not need connect points. We may end or change these offers at any time. Points are bought in packages and do not expire. We may change the packages and prices.",
         "Payments are handled by our payment provider, Paystack. We add the points to your account only after Paystack confirms the payment. If you paid and the points did not arrive, contact us with your payment details and we will check with Paystack and fix it.",
         "The point is not returned if the owner declines the request, if you cancel it yourself, or if you join a group and your other waiting requests are cancelled.",
         "When a request or invitation is declined, the two people stay hidden from each other and cannot send each other new requests, even if the owner posts a new listing.",
