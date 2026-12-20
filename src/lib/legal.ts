@@ -424,6 +424,10 @@ export const privacy: LegalDoc = {
       paragraphs: ["We keep your information while your account is active."],
       bullets: [
         {
+          label: "Unfinished sign-ups",
+          text: "if you create an account but never confirm your email, we delete it automatically after 48 hours. If you confirm your email but never finish setting up your profile, we delete it after 7 days of no activity. We do not send an email when this happens, and you can register again at any time.",
+        },
+        {
           label: "Deleting a listing",
           text: "removes the listing and its photos straight away. Connections made through it end, and requests still waiting return the connect point to the seeker.",
         },
