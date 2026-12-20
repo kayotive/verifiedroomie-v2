@@ -22,11 +22,11 @@ export default function ConnectButton({
         onClick={() => setOpen(true)}
         className="rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700"
       >
-        Connect
+        Send a connection request
       </button>
       <p className="text-center text-xs text-gray-500">
         {points < 1
-          ? "You have no Connect Points left. Tap Connect to see the packages."
+          ? "You have no Connect Points left. Tap the button to see the packages."
           : `Uses 1 Connect Point. You have ${points} left.`}
       </p>
 

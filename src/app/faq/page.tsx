@@ -96,7 +96,7 @@ const groups: Group[] = [
       },
       {
         q: "How do I connect with someone?",
-        a: "Tap Connect on a card, or open the listing or profile first if you want to read more. A box asks you to confirm before a Connect Point is used. If you have no points, it opens the packages instead. The other person gets a notification and an email, and can accept or decline.",
+        a: "Tap Send a connection request on a card, or open the listing or profile first if you want to read more. A box asks you to confirm before a Connect Point is used. If you have no points, it opens the packages instead. The other person gets a notification and an email, and can accept or decline.",
       },
       {
         q: "What does the other person see when I send a request?",

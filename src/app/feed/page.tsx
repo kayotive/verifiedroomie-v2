@@ -402,6 +402,11 @@ export default async function FeedPage({
                   const age = p.birth_year ? year - p.birth_year : null;
                   const firstName = p.full_name.split(" ")[0] || "Owner";
                   const moveIn = moveInLabel(l.move_in_date);
+                  const canConnect =
+                    !me.is_paused &&
+                    !connectedListingIds.has(l.id) &&
+                    !sentListingIds.has(l.id) &&
+                    !receivedListingIds.has(l.id);
 
                   return (
                     <li key={l.id} className="relative">
@@ -457,7 +462,7 @@ export default async function FeedPage({
                           </span>
                         </div>
 
-                        <div className="flex flex-1 flex-col p-5">
+                        <div className={`flex flex-1 flex-col p-5 ${canConnect ? "pb-[4.75rem]" : ""}`}>
                           <p className="text-xl font-extrabold text-slate-900">
                             ₦{l.contribution_amount?.toLocaleString("en-NG")}
                             <span className="ml-1 text-sm font-medium text-slate-500">/ year</span>
@@ -522,11 +527,8 @@ export default async function FeedPage({
                           </span>
                         </div>
                       </Link>
-                      {!me.is_paused &&
-                        !connectedListingIds.has(l.id) &&
-                        !sentListingIds.has(l.id) &&
-                        !receivedListingIds.has(l.id) && (
-                          <div className="absolute bottom-5 right-5 z-20">
+                      {canConnect && (
+                          <div className="absolute inset-x-5 bottom-5 z-20">
                             <CardConnect
                               receiverId={l.owner_id}
                               listingId={l.id}

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import ConnectConfirm from "@/components/ConnectConfirm";
 
-// A small Connect button for the cards in the feed and on the People page.
+// A full-width "Send a connection request" button for the cards in the feed and on the People page.
 // Tapping it opens the confirmation box (or the points packages if the person has none).
 export default function CardConnect({
   receiverId,
@@ -26,12 +26,12 @@ export default function CardConnect({
 }) {
   const [open, setOpen] = useState(false);
   const cls =
-    "rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700";
+    "block w-full rounded-xl bg-brand-600 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700";
 
   if (needsListing) {
     return (
       <Link href="/listings/new" className={cls}>
-        Add listing to connect
+        Add a listing to send requests
       </Link>
     );
   }
@@ -39,7 +39,7 @@ export default function CardConnect({
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={cls}>
-        Connect
+        Send a connection request
       </button>
       <ConnectConfirm
         open={open}

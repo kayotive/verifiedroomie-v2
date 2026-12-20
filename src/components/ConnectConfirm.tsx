@@ -137,7 +137,7 @@ export default function ConnectConfirm({
                 <img src={avatarUrl} alt="" className="h-14 w-14 shrink-0 rounded-full object-cover" />
               )}
               <div className="min-w-0">
-                <h3 className="text-lg font-extrabold text-slate-900">Send a request to {who}?</h3>
+                <h3 className="text-lg font-extrabold text-slate-900">Send a connection request to {who}?</h3>
                 {summary && <p className="mt-0.5 text-sm text-slate-600">{summary}</p>}
               </div>
             </div>

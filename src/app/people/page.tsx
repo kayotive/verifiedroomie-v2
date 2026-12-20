@@ -337,7 +337,7 @@ export default async function PeoplePage({
                     <li key={p.id} className="relative">
                       <Link
                         href={`/people/${p.id}`}
-                        className="group flex h-full flex-col rounded-3xl border border-slate-200 bg-white p-6 transition duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-card"
+                        className={`group flex h-full flex-col rounded-3xl border border-slate-200 bg-white p-6 transition duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-card ${connectionWith.has(p.id) ? "" : "pb-[5.25rem]"}`}
                       >
                         <div className="flex items-start gap-4">
                           <div className="flex w-[88px] shrink-0 flex-col items-center gap-2">
@@ -416,17 +416,13 @@ export default async function PeoplePage({
 
                         <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-sm">
                           <span className="text-slate-500">Joined {timeAgo(p.created_at)}</span>
-                          {!connectionWith.has(p.id) ? (
-                            <span className="h-9 w-24" aria-hidden="true" />
-                          ) : (
-                            <span className="font-semibold text-brand-700 transition group-hover:translate-x-0.5">
-                              View profile →
-                            </span>
-                          )}
+                          <span className="font-semibold text-brand-700 transition group-hover:translate-x-0.5">
+                            View profile →
+                          </span>
                         </div>
                       </Link>
                       {!connectionWith.has(p.id) && (
-                        <div className="absolute bottom-[18px] right-6 z-20">
+                        <div className="absolute inset-x-6 bottom-6 z-20">
                           <CardConnect
                             receiverId={p.id}
                             points={me.connect_points ?? 0}
