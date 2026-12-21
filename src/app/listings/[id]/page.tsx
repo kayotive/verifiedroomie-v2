@@ -172,7 +172,7 @@ export default async function ListingDetailsPage({
     supabase.storage.from("listing-media").getPublicUrl(path).data.publicUrl;
 
   const photos = l.listing_media
-    .filter((m) => m.kind === "photo")
+    .filter((m) => m.kind === "photo" && m.category !== "owner_in_room")
     .sort((a, b) => photoOrder.indexOf(a.category ?? "") - photoOrder.indexOf(b.category ?? ""));
 
   const age = p.birth_year ? new Date().getFullYear() - p.birth_year : null;
@@ -209,16 +209,29 @@ export default async function ListingDetailsPage({
         <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 p-3">
           <p className="text-sm font-bold text-amber-900">Admin tools</p>
           {(() => {
-            const ph = l.listing_media.filter((m) => m.kind === "photo");
+            const self = l.listing_media.find((m) => m.category === "owner_in_room");
+            const ph = l.listing_media.filter((m) => m.kind === "photo" && m.category !== "owner_in_room");
             const lv = ph.filter((m) => m.taken_in_app);
-            return lv.length > 0 ? (
+            return (<>
+              {self ? (
+                <div className="mt-2 flex items-center gap-3 rounded-xl bg-white p-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={url(self.path)} alt="Owner in the apartment" className="h-24 w-24 rounded-xl object-cover" />
+                  <p className="text-sm font-semibold text-emerald-800">
+                    🤳 The owner added a photo of themselves in the apartment. Compare the face with the profile photo.
+                  </p>
+                </div>
+              ) : (
+                <p className="mt-1 text-sm text-slate-700">No photo of the owner in the apartment.</p>
+              )}
+              {lv.length > 0 ? (
               <p className="mt-1 text-sm font-semibold text-emerald-800">
                 📷 {lv.length} of {ph.length} photos were taken with the in-app camera
                 {lv.length < ph.length ? "" : " (all of them)"}.
               </p>
             ) : (
               <p className="mt-1 text-sm text-slate-700">No photos were taken with the in-app camera (all chosen from files).</p>
-            );
+            )}</>);
           })()}
           <AdminListingActions listingId={l.id} redirectTo={from === "users" ? "/admin/users?tab=owners" : "/admin/duplicates"} verified={!!l.apartment_verified} />
         </div>

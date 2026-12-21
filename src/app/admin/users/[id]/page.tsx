@@ -119,6 +119,21 @@ export default async function AdminUserProfilePage({
                   <p className="mt-1">
                     {APT_TYPE[l.apartment_type ?? "other"]} · 📍 {l.area} · {l.status} · posted {dayTime(l.created_at)}
                   </p>
+                  {l.owner_photo ? (
+                    <div className="mt-3 flex items-center gap-3 rounded-2xl bg-emerald-50 p-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={supabase.storage.from("listing-media").getPublicUrl(l.owner_photo).data.publicUrl}
+                        alt="Owner in the apartment"
+                        className="h-24 w-24 rounded-xl object-cover"
+                      />
+                      <p className="font-semibold text-emerald-800">
+                        🤳 The owner added a photo of themselves in the apartment. Compare the face with the profile photo above.
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-slate-600">No photo of the owner in the apartment.</p>
+                  )}
                   <p className="mt-2 font-semibold text-emerald-800">
                     {l.live_photos > 0
                       ? `📷 ${l.live_photos} of ${l.photos} photos were taken with the in-app camera`

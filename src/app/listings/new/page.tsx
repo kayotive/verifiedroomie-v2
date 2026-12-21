@@ -26,6 +26,10 @@ const OPTIONAL_PHOTOS = [
   { key: "parking", label: "Parking" },
 ];
 
+// A photo with the owner inside the apartment. Only our admin team sees it; it is a sign the
+// apartment really belongs to the person who lists it.
+const OWNER_PHOTO_KEY = "owner_in_room";
+
 const MAX_PHOTO = 10 * 1024 * 1024; // 10 MB
 
 function FileField({
@@ -34,10 +38,14 @@ function FileField({
   required,
   file,
   onPick,
+  facing,
+  tip,
 }: {
   label: string;
   accept: string;
   required?: boolean;
+  facing?: "environment" | "user";
+  tip?: string;
   file?: File;
   onPick: (f: File, source: "camera" | "file") => void | Promise<void>;
 }) {
@@ -46,7 +54,7 @@ function FileField({
       <label className={labelClass}>
         {label} {required && <span className="text-red-600">*</span>}
       </label>
-      <UploadPicker accept={accept} onFile={onPick} tone="emerald" cameraTip="Stand back so the whole room fits in the picture." />
+      <UploadPicker accept={accept} onFile={onPick} tone="emerald" facing={facing} cameraTip={tip ?? "Stand back so the whole room fits in the picture."} />
       {file && <p className="mt-1 text-xs text-emerald-700">Selected: {file.name}</p>}
     </div>
   );
@@ -383,6 +391,28 @@ export default function NewListingPage() {
         {OPTIONAL_PHOTOS.map((p) => (
           <FileField key={p.key} label={`${p.label} photo`} accept="image/jpeg,image/png,image/webp" file={files[p.key]} onPick={pickFile(p.key)} />
         ))}
+
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+          <h2 className="text-lg font-semibold text-emerald-900">
+            📸 A photo of you in your apartment{" "}
+            <span className="text-sm font-normal text-emerald-800">(optional, but it builds trust)</span>
+          </h2>
+          <p className="mt-1 text-sm text-emerald-900">
+            Add one picture with <b>you inside</b> your living room or bedroom. Tap <b>Take a photo</b>, then{" "}
+            <b>Flip camera</b> to snap a selfie in the room (or ask someone to take it). Our team uses it to see that
+            the apartment really belongs to you. It is <b>never shown to other members</b>, only to our admin team.
+          </p>
+          <div className="mt-3">
+            <FileField
+              label="Me in my apartment"
+              accept="image/jpeg,image/png,image/webp"
+              file={files[OWNER_PHOTO_KEY]}
+              onPick={pickFile(OWNER_PHOTO_KEY)}
+              facing="user"
+              tip="Take the picture inside your apartment with your face and part of the room showing."
+            />
+          </div>
+        </div>
 
         {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 

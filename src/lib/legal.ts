@@ -307,7 +307,7 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Identity documents",
-          text: "a photo of an ID that you choose to submit for verification. If you use the in-app camera for this or for apartment photos, the camera is on only while you have it open, and nothing is recorded, saved or uploaded until you submit the form. We also note whether each apartment photo was taken with the in-app camera, so our admin team can use that as one sign that the apartment is genuine.",
+          text: "a photo of an ID that you choose to submit for verification. If you use the in-app camera for this or for apartment photos, the camera is on only while you have it open, and nothing is recorded, saved or uploaded until you submit the form. We also note whether each apartment photo was taken with the in-app camera, so our admin team can use that as one sign that the apartment is genuine. Owners can also add an optional photo of themselves inside the apartment. It is seen only by our admin team, never by other members, and is used to check that the apartment belongs to the person listing it.",
         },
         {
           label: "Groups",

@@ -391,7 +391,7 @@ export default async function FeedPage({
             ) : (
               <ul className="vr-rise grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {listings.map((l) => {
-                  const photos = l.listing_media.filter((m) => m.kind === "photo");
+                  const photos = l.listing_media.filter((m) => m.kind === "photo" && m.category !== "owner_in_room");
                   const cover =
                     photos.find((m) => m.category === "living_room") ?? photos[0];
                   const coverUrl = cover

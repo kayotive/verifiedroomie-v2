@@ -31,6 +31,7 @@ export type AdminUser = {
     apartment_verified: boolean;
     created_at: string;
     cover: string | null;
+    owner_photo: string | null;
     photos: number;
     live_photos: number;
   } | null;

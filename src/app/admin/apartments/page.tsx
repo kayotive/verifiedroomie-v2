@@ -16,8 +16,8 @@ type ListingRow = {
   area: string | null;
   place_name: string | null;
   apartment_type: string | null;
-  profiles: { full_name: string };
-  listing_media: { kind: string; taken_in_app: boolean }[];
+  profiles: { full_name: string; avatar_url: string | null };
+  listing_media: { kind: string; category: string | null; path: string; taken_in_app: boolean }[];
 };
 
 export default async function AdminApartmentsPage({
@@ -42,15 +42,17 @@ export default async function AdminApartmentsPage({
 
   const { data: listingRows } = await supabase
     .from("listings")
-    .select("id, area, place_name, apartment_type, profiles(full_name), listing_media(kind, taken_in_app)")
+    .select("id, area, place_name, apartment_type, profiles(full_name, avatar_url), listing_media(kind, category, path, taken_in_app)")
     .eq("status", "published")
     .eq("apartment_verified", false)
     .order("created_at", { ascending: true });
   const all = (listingRows ?? []) as unknown as ListingRow[];
-  const liveOf = (l: ListingRow) => l.listing_media.filter((m) => m.kind === "photo" && m.taken_in_app).length;
-  const photosOf = (l: ListingRow) => l.listing_media.filter((m) => m.kind === "photo").length;
-  const withLive = all.filter((l) => liveOf(l) > 0).length;
-  const listings = onlyLive ? all.filter((l) => liveOf(l) > 0) : all;
+  const roomPhotos = (l: ListingRow) => l.listing_media.filter((m) => m.kind === "photo" && m.category !== "owner_in_room");
+  const selfOf = (l: ListingRow) => l.listing_media.find((m) => m.category === "owner_in_room");
+  const liveOf = (l: ListingRow) => roomPhotos(l).filter((m) => m.taken_in_app).length;
+  const photosOf = (l: ListingRow) => roomPhotos(l).length;
+  const withSelf = all.filter((l) => !!selfOf(l)).length;
+  const listings = onlyLive ? all.filter((l) => !!selfOf(l)) : all;
 
   return (
     <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
@@ -64,6 +66,8 @@ export default async function AdminApartmentsPage({
       </p>
 
       <p className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">
+        <b>🤳 Owner in the apartment</b> means the owner added a photo of themselves inside the apartment. Compare the face
+        with the profile photo: it is a sign the apartment belongs to this person, even if they have not sent an ID.{" "}
         <b>📷 Taken in the app</b> means the owner snapped that photo with the in-app camera while using the app, so it
         is a good sign the photos were taken at the apartment. It is a cue, not proof: always still look at the photos
         and the location. Photos chosen from the phone&apos;s gallery do not get this mark.
@@ -74,7 +78,7 @@ export default async function AdminApartmentsPage({
           href={onlyLive ? "/admin/apartments" : "/admin/apartments?live=1"}
           className="rounded-full border border-emerald-600 px-3 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
         >
-          {onlyLive ? "Show all" : `Only with in-app photos (${withLive})`}
+          {onlyLive ? "Show all" : `Only with a photo of the owner (${withSelf})`}
         </Link>
       </div>
       {listings.length === 0 ? (
@@ -89,6 +93,25 @@ export default async function AdminApartmentsPage({
               <p className="text-sm text-gray-600">
                 {l.place_name} · owner: {l.profiles.full_name || "New user"}
               </p>
+              {selfOf(l) ? (
+                <div className="mt-2 flex items-center gap-3 rounded-xl bg-emerald-50 p-2">
+                  <div className="text-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {l.profiles.avatar_url ? <img src={l.profiles.avatar_url} alt="Profile photo" className="h-20 w-20 rounded-xl object-cover" /> : <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-slate-200 text-xs text-slate-600">No profile photo</div>}
+                    <p className="mt-0.5 text-[11px] font-semibold text-slate-600">Profile photo</p>
+                  </div>
+                  <div className="text-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={supabase.storage.from("listing-media").getPublicUrl(selfOf(l)!.path).data.publicUrl} alt="Owner in the apartment" className="h-20 w-20 rounded-xl object-cover" />
+                    <p className="mt-0.5 text-[11px] font-semibold text-emerald-800">🤳 In the apartment</p>
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-1 inline-block rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
+                  No photo of the owner in the apartment
+                </p>
+              )}
+              <br />
               {liveOf(l) > 0 ? (
                 <p className="mt-1 inline-block rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800">
                   📷 {liveOf(l)} of {photosOf(l)} photos taken in the app

@@ -246,7 +246,7 @@ export default async function DashboardPage() {
         ) : (
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {listings.map((l) => {
-              const photos = l.listing_media.filter((m) => m.kind === "photo");
+              const photos = l.listing_media.filter((m) => m.kind === "photo" && m.category !== "owner_in_room");
               const cover = photos.find((m) => m.category === "living_room") ?? photos[0];
               const coverUrl = cover
                 ? supabase.storage.from("listing-media").getPublicUrl(cover.path).data.publicUrl

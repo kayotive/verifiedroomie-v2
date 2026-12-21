@@ -132,6 +132,9 @@ export default function UserCard({
             {u.phone_verified && (
               <span className="rounded-full bg-brand-50 px-2 py-1 text-xs font-semibold text-brand-700">Phone verified</span>
             )}
+            {l?.owner_photo && (
+              <span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-800">🤳 Owner in apartment</span>
+            )}
             {l && l.live_photos > 0 && (
               <span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-800">
                 📷 {l.live_photos}/{l.photos} photos taken in app
