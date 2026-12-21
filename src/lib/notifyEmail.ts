@@ -69,6 +69,7 @@ const EMAIL_KINDS = new Set([
   "id_rejected",
   "photo_flagged",
   "personal_message",
+  "announcement",
   "audit_digest",
   "audit_weekly",
   "system_health",
