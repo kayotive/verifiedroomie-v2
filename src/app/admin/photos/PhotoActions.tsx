@@ -15,6 +15,19 @@ export function PhotoReviewActions({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  async function askAgain() {
+    if (!window.confirm("Ask this person to upload their photo again? They get a friendly email. The photo is NOT flagged.")) return;
+    setLoading(true);
+    setError("");
+    const { error } = await createClient().rpc("admin_request_new_photo", { p_user: userId });
+    setLoading(false);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    router.refresh();
+  }
+
   async function review(ok: boolean) {
     setLoading(true);
     setError("");
@@ -50,6 +63,15 @@ export function PhotoReviewActions({
           </button>
         )}
       </div>
+      {canFlag && (
+        <button
+          onClick={askAgain}
+          disabled={loading}
+          className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-60"
+        >
+          🔁 I can&apos;t see the photo: ask for a new one
+        </button>
+      )}
       {error && <p className="text-sm text-red-700">{error}</p>}
     </div>
   );

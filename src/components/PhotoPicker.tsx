@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { convertHeic, HEIC_MESSAGE } from "@/lib/compressImage";
+import { convertHeic, HEIC_MESSAGE, isUsableImage } from "@/lib/compressImage";
 
 const MAX_SIDE = 1280;
 
@@ -21,6 +21,8 @@ async function shrink(blob: Blob): Promise<File> {
   const out = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("No image"))), "image/jpeg", 0.85)
   );
+  // Never keep a picture that is blank or cannot be opened
+  if (!(await isUsableImage(out))) throw new Error("Unreadable picture");
   return new File([out], "profile.jpg", { type: "image/jpeg" });
 }
 
@@ -131,7 +133,10 @@ export default function PhotoPicker({
     try {
       onFile(await shrink(f));
     } catch {
-      onFile(f);
+      // Do not accept a photo that cannot be shown: it would look blank to everyone
+      onError(
+        "We could not read that photo. Please choose a different photo from your gallery (JPG or PNG), or take a new one with the camera."
+      );
     }
   }
 

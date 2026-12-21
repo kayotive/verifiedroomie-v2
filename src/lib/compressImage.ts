@@ -57,8 +57,79 @@ export const HEIC_WORKING = "Preparing your iPhone photo, one moment...";
  * Throws if the photo cannot be read.
  */
 export async function convertHeic(file: File): Promise<File> {
-  const { heicTo } = await import("heic-to");
-  const blob = await heicTo({ blob: file, type: "image/jpeg", quality: 0.85 });
   const base = file.name.replace(/\.[^.]+$/, "") || "photo";
-  return new File([blob], `${base}.jpg`, { type: "image/jpeg" });
+
+  // 1. The converter. Some iPhone photos (HDR and similar) come out blank or damaged, so we always check the result.
+  try {
+    const { heicTo } = await import("heic-to");
+    const blob = await heicTo({ blob: file, type: "image/jpeg", quality: 0.85 });
+    const out = new File([blob], `${base}.jpg`, { type: "image/jpeg" });
+    if (await isUsableImage(out)) return out;
+  } catch {
+    // try the next way
+  }
+
+  // 2. The phone's own browser (Safari can open HEIC itself)
+  const native = await nativeToJpeg(file, `${base}.jpg`);
+  if (native && (await isUsableImage(native))) return native;
+
+  throw new Error("HEIC photo could not be read");
+}
+
+/** True when the browser can open the picture and it is not just one flat colour (blank). */
+export async function isUsableImage(blob: Blob): Promise<boolean> {
+  try {
+    const bmp = await createImageBitmap(blob);
+    const c = document.createElement("canvas");
+    c.width = 24;
+    c.height = 24;
+    const ctx = c.getContext("2d");
+    if (!ctx) {
+      bmp.close?.();
+      return true; // cannot test, do not block
+    }
+    ctx.drawImage(bmp, 0, 0, 24, 24);
+    bmp.close?.();
+    const d = ctx.getImageData(0, 0, 24, 24).data;
+    let min = 255;
+    let max = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = (d[i] + d[i + 1] + d[i + 2]) / 3;
+      if (v < min) min = v;
+      if (v > max) max = v;
+    }
+    return max - min >= 6;
+  } catch {
+    return false;
+  }
+}
+
+// Opens the picture the way a web page would and saves it again as a normal JPEG
+async function nativeToJpeg(file: File, name: string): Promise<File | null> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error("no"));
+      img.src = url;
+    });
+    const scale = Math.min(1, 3000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * scale));
+    const h = Math.max(1, Math.round(img.naturalHeight * scale));
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    const blob: Blob | null = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.85));
+    return blob ? new File([blob], name, { type: "image/jpeg" }) : null;
+  } catch {
+    return null;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }

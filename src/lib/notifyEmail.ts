@@ -68,6 +68,7 @@ const EMAIL_KINDS = new Set([
   "id_verified",
   "id_rejected",
   "photo_flagged",
+  "personal_message",
   "audit_digest",
   "audit_weekly",
   "system_health",
@@ -171,6 +172,28 @@ function build(n: Notification) {
       extra: "Log in with your email and password and we will take you straight to the last step. It takes about a minute.",
       buttonText: "Log in and finish",
       url: absoluteLink(n.link, "/login"),
+    };
+  }
+  if (kind === "personal_message") {
+    // First line = subject, the rest = the message (written by our team for one person)
+    const nl = message.indexOf("\n");
+    const subject = nl > 0 ? message.slice(0, nl).trim() : "A message from VerifiedRoomie";
+    const body = nl > 0 ? message.slice(nl + 1).trim() : message;
+    return {
+      subject,
+      headline: body,
+      extra: "",
+      buttonText: n.link === "/profile" ? "Go to my profile" : "Open VerifiedRoomie",
+      url: absoluteLink(n.link, "/dashboard"),
+    };
+  }
+  if (kind === "post_listing_reminder") {
+    return {
+      subject: "Your VerifiedRoomie listing is not posted yet",
+      headline: message,
+      extra: "It takes a few minutes: add photos, set your share of the rent and pin your location.",
+      buttonText: "Post my listing",
+      url: absoluteLink(n.link, "/listings/new"),
     };
   }
   if (kind === "confirm_email_reminder") {
@@ -494,7 +517,7 @@ function html(b: ReturnType<typeof build>) {
   <body style="margin:0;padding:24px;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">
     <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px;">
       <p style="margin:0 0 16px;font-size:20px;font-weight:700;color:#1f6bf0;">VerifiedRoomie</p>
-      <p style="margin:0 0 12px;font-size:16px;line-height:1.5;">${esc(b.headline)}</p>
+      <p style="margin:0 0 12px;font-size:16px;line-height:1.5;white-space:pre-line;">${esc(b.headline)}</p>
       ${b.extra ? `<p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#334155;">${esc(b.extra)}</p>` : ""}
       <p style="margin:0 0 24px;">
         <a href="${esc(b.url)}" style="display:inline-block;background:#1f6bf0;color:#ffffff;padding:12px 24px;border-radius:12px;text-decoration:none;font-weight:600;">${esc(b.buttonText)}</a>

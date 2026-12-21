@@ -1,3 +1,4 @@
+import { ownerGiftActive, OWNER_GIFT_LAST_DAY } from "@/lib/promo";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ComponentType, SVGProps } from "react";
@@ -228,6 +229,16 @@ export default async function DashboardPage() {
           
         </div>
 
+        {listings.length === 0 && (
+          <div className="mb-4 rounded-2xl border border-brand-200 bg-brand-50 p-4">
+            <p className="font-bold text-brand-900">Seekers can only find you once your listing is live.</p>
+            <p className="mt-1 text-sm text-brand-800">
+              {ownerGiftActive()
+                ? `Post your listing before ${OWNER_GIFT_LAST_DAY} and get 1 free Connect Point.`
+                : "It takes a few minutes: add photos, set your share of the rent and pin your location."}
+            </p>
+          </div>
+        )}
         {listings.length === 0 ? (
           <EmptyState
             icon={HomeIcon}
