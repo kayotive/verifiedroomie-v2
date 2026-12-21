@@ -7,7 +7,7 @@ const TABS = [
   { key: "all", label: "Everything" },
   { key: "listings", label: "Roommate listings" },
   { key: "apartments", label: "Agent apartments" },
-  { key: "people", label: "IDs and suspensions" },
+  { key: "people", label: "IDs, photos and suspensions" },
   { key: "announcements", label: "Announcements" },
   { key: "payments", label: "Payments" },
 ] as const;

@@ -19,6 +19,8 @@ export const HISTORY_LABELS: Record<string, { icon: string; text: string }> = {
   report_dismissed: { icon: "🚩", text: "Dismissed a report" },
   id_approved: { icon: "🪪", text: "Approved an ID" },
   id_rejected: { icon: "⚠️", text: "Rejected an ID" },
+  photo_approved: { icon: "🖼️", text: "Approved a profile photo" },
+  photo_flagged: { icon: "🚫", text: "Flagged a profile photo" },
   suspended: { icon: "⛔", text: "Suspended an account" },
   reinstated: { icon: "✅", text: "Reinstated an account" },
   appeal_closed: { icon: "📬", text: "Closed an appeal" },
