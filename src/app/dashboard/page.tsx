@@ -229,6 +229,17 @@ export default async function DashboardPage() {
           
         </div>
 
+        {listings.length > 0 && listings.some((l) => !l.listing_media.some((m) => m.category === "owner_in_room")) && (
+          <Link
+            href={`/listings/${listings.find((l) => !l.listing_media.some((m) => m.category === "owner_in_room"))!.id}`}
+            className="mb-4 block rounded-2xl border border-emerald-200 bg-emerald-50 p-4 hover:bg-emerald-100"
+          >
+            <p className="font-bold text-emerald-900">📸 Add a photo of you in your apartment</p>
+            <p className="mt-1 text-sm text-emerald-800">
+              Optional, and only our admin team sees it. It helps us verify your apartment faster. Tap to add it.
+            </p>
+          </Link>
+        )}
         {listings.length === 0 && (
           <div className="mb-4 rounded-2xl border border-brand-200 bg-brand-50 p-4">
             <p className="font-bold text-brand-900">Seekers can only find you once your listing is live.</p>

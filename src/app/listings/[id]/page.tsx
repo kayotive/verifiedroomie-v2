@@ -8,6 +8,7 @@ import ConnectButton from "./ConnectButton";
  import HiddenProfileConnect from "./HiddenProfileConnect";
  import SaveButton from "@/components/SaveButton";
 import OwnerListingControls from "./OwnerListingControls";
+import OwnerSelfiePhoto from "./OwnerSelfiePhoto";
 import ReportBlock from "@/components/ReportBlock";
 import { ActivityBadge, timeAgo } from "@/components/ui";
 import PhotoGallery from "./PhotoGallery";
@@ -345,6 +346,13 @@ export default async function ListingDetailsPage({
     </p>
   </div>
 )}
+{isMine && (
+        <OwnerSelfiePhoto
+          listingId={l.id}
+          ownerId={user.id}
+          hasPhoto={l.listing_media.some((m) => m.category === "owner_in_room")}
+        />
+      )}
 <section className="mt-6 rounded-2xl border border-gray-200 bg-gray-50 p-4">
         {isMine ? (
           <OwnerListingControls listingId={l.id} roomAvailable={l.room_available} hiddenReason={l.hidden_reason} lastConfirmedAt={l.last_confirmed_at} />
