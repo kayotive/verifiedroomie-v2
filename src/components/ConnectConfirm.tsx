@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import BuyPointsModal from "@/components/BuyPointsModal";
@@ -42,6 +43,9 @@ export default function ConnectConfirm({
   const [sent, setSent] = useState(false);
   const [showPlans, setShowPlans] = useState(false);
   const who = name?.trim() || "this person";
+  // The box is drawn on the page body, outside the card, so nothing on the page can paint over it
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   // No points: go straight to the packages
   useEffect(() => {
@@ -87,21 +91,22 @@ export default function ConnectConfirm({
     setSent(true);
   }
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
 
   if (showPlans) {
-    return (
+    return createPortal(
       <BuyPointsModal
         open
         onClose={() => {
           setShowPlans(false);
           onClose();
         }}
-      />
+      />,
+      document.body
     );
   }
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -169,6 +174,7 @@ export default function ConnectConfirm({
           </>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
