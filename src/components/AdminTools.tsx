@@ -192,6 +192,14 @@ export default async function AdminTools() {
     },
     {
       group: "People and trust",
+      href: "/admin/users",
+      icon: UsersIcon,
+      title: "Admin: view all users",
+      job: "See every owner, seeker and agent.",
+      how: "Browse them as cards in three tabs, open a profile or listing, and suspend, review a photo or verify a listing.",
+    },
+    {
+      group: "People and trust",
       href: "/admin/reports",
       icon: FlagIcon,
       title: "Admin: reports",

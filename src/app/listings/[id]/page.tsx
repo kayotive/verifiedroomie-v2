@@ -40,7 +40,7 @@ const categoryLabels: Record<string, string> = {
 };
 const photoOrder = Object.keys(categoryLabels);
 
-type Media = { path: string; category: string | null; kind: string };
+type Media = { path: string; category: string | null; kind: string; taken_in_app?: boolean };
 type Detail = {
   id: string;
   owner_id: string;
@@ -117,7 +117,7 @@ export default async function ListingDetailsPage({
       `id, owner_id, room_available, apartment_type, contribution_amount, hidden_reason, last_confirmed_at, last_active_at, move_in_date, description,
        house_rules, place_name, area, latitude, longitude, apartment_verified,
        profiles!inner(full_name, gender, birth_year, occupation, religion, smoking, avatar_url, bio, roomie_gender_preference, id_verified, phone_verified, photo_status, is_suspended),
-       listing_media(path, category, kind)`
+       listing_media(path, category, kind, taken_in_app)`
     )
     .eq("id", id)
     .maybeSingle();
@@ -188,6 +188,10 @@ export default async function ListingDetailsPage({
         <Link href="/admin/apartments" className="text-sm font-semibold text-emerald-700">
           ← Back to apartment verification
         </Link>
+      ) : from === "users" ? (
+        <Link href="/admin/users?tab=owners" className="text-sm font-semibold text-emerald-700">
+          ← Back to all users
+        </Link>
       ) : from === "duplicates" ? (
         <Link
           href="/admin/duplicates"
@@ -204,7 +208,19 @@ export default async function ListingDetailsPage({
       {!isMine && myProfile?.is_admin && (
         <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 p-3">
           <p className="text-sm font-bold text-amber-900">Admin tools</p>
-          <AdminListingActions listingId={l.id} redirectTo="/admin/duplicates" verified={!!l.apartment_verified} />
+          {(() => {
+            const ph = l.listing_media.filter((m) => m.kind === "photo");
+            const lv = ph.filter((m) => m.taken_in_app);
+            return lv.length > 0 ? (
+              <p className="mt-1 text-sm font-semibold text-emerald-800">
+                📷 {lv.length} of {ph.length} photos were taken with the in-app camera
+                {lv.length < ph.length ? "" : " (all of them)"}.
+              </p>
+            ) : (
+              <p className="mt-1 text-sm text-slate-700">No photos were taken with the in-app camera (all chosen from files).</p>
+            );
+          })()}
+          <AdminListingActions listingId={l.id} redirectTo={from === "users" ? "/admin/users?tab=owners" : "/admin/duplicates"} verified={!!l.apartment_verified} />
         </div>
       )}
 

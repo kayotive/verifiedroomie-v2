@@ -39,7 +39,7 @@ function FileField({
   accept: string;
   required?: boolean;
   file?: File;
-  onPick: (f: File) => void | Promise<void>;
+  onPick: (f: File, source: "camera" | "file") => void | Promise<void>;
 }) {
   return (
     <div>
@@ -67,6 +67,8 @@ export default function NewListingPage() {
     houseRules: "",
   });
   const [files, setFiles] = useState<Record<string, File>>({});
+  // Which photos were taken with the in-app camera (a cue for the admin who verifies the apartment)
+  const [live, setLive] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -96,7 +98,7 @@ export default function NewListingPage() {
   }
 
   function pickFile(key: string) {
-    return async (picked: File) => {
+    return async (picked: File, source: "camera" | "file") => {
       let f = picked;
       if (isHeic(f)) {
         setError(HEIC_WORKING);
@@ -113,6 +115,7 @@ export default function NewListingPage() {
       }
       setError("");
       setFiles((prev) => ({ ...prev, [key]: f }));
+      setLive((prev) => ({ ...prev, [key]: source === "camera" }));
     };
   }
 
@@ -228,6 +231,7 @@ export default function NewListingPage() {
             kind: "photo",
             category: key,
             path,
+            taken_in_app: !!live[key],
             photo_hash: hashes?.exact ?? null,
             visual_hash: hashes?.visual ?? null,
           });

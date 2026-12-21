@@ -30,7 +30,8 @@ export default function UploadPicker({
 }: {
   /** What "Choose a file" accepts. The camera always gives a JPEG photo. */
   accept: string;
-  onFile: (file: File) => void | Promise<void>;
+  /** The second value says where the photo came from: the in-app camera or a chosen file. */
+  onFile: (file: File, source: "camera" | "file") => void | Promise<void>;
   tone?: Tone;
   /** "environment" = the back camera (apartments, documents). "user" = the selfie camera. */
   facing?: "environment" | "user";
@@ -121,7 +122,7 @@ export default function UploadPicker({
         }
         const file = new File([blob], `photo-${Date.now()}.jpg`, { type: "image/jpeg" });
         try {
-          await onFile(file);
+          await onFile(file, "camera");
         } finally {
           closeCamera();
         }
@@ -131,10 +132,10 @@ export default function UploadPicker({
     );
   }
 
-  async function onChosen(e: React.ChangeEvent<HTMLInputElement>) {
+  async function onChosen(e: React.ChangeEvent<HTMLInputElement>, source: "camera" | "file" = "file") {
     const f = e.target.files?.[0];
     e.target.value = ""; // so choosing the same file again still works
-    if (f) await onFile(f);
+    if (f) await onFile(f, source);
   }
 
   return (
@@ -149,14 +150,14 @@ export default function UploadPicker({
         </button>
         <label className={`cursor-pointer rounded-xl px-4 py-2 text-sm font-semibold ${t.outline}`}>
           📁 Choose a file
-          <input type="file" accept={accept} onChange={onChosen} className="hidden" />
+          <input type="file" accept={accept} onChange={(e) => onChosen(e, "file")} className="hidden" />
         </label>
         <input
           ref={fallbackRef}
           type="file"
           accept={IMAGE_ONLY}
           capture={startFacing}
-          onChange={onChosen}
+          onChange={(e) => onChosen(e, "camera")}
           className="hidden"
         />
       </div>

@@ -17,9 +17,16 @@ type ListingRow = {
   place_name: string | null;
   apartment_type: string | null;
   profiles: { full_name: string };
+  listing_media: { kind: string; taken_in_app: boolean }[];
 };
 
-export default async function AdminApartmentsPage() {
+export default async function AdminApartmentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
+  const sp = await searchParams;
+  const onlyLive = sp.live === "1";
   const supabase = await createClient();
   const {
     data: { user },
@@ -35,11 +42,15 @@ export default async function AdminApartmentsPage() {
 
   const { data: listingRows } = await supabase
     .from("listings")
-    .select("id, area, place_name, apartment_type, profiles(full_name)")
+    .select("id, area, place_name, apartment_type, profiles(full_name), listing_media(kind, taken_in_app)")
     .eq("status", "published")
     .eq("apartment_verified", false)
     .order("created_at", { ascending: true });
-  const listings = (listingRows ?? []) as unknown as ListingRow[];
+  const all = (listingRows ?? []) as unknown as ListingRow[];
+  const liveOf = (l: ListingRow) => l.listing_media.filter((m) => m.kind === "photo" && m.taken_in_app).length;
+  const photosOf = (l: ListingRow) => l.listing_media.filter((m) => m.kind === "photo").length;
+  const withLive = all.filter((l) => liveOf(l) > 0).length;
+  const listings = onlyLive ? all.filter((l) => liveOf(l) > 0) : all;
 
   return (
     <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
@@ -52,9 +63,20 @@ export default async function AdminApartmentsPage() {
         location look genuine, then mark it verified. Not sure about one? Ask the owner for proof, and remove the listing if they cannot give it.
       </p>
 
-      <h2 className="mb-2 font-semibold text-gray-900">
-        Apartments not yet verified ({listings.length})
-      </h2>
+      <p className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">
+        <b>📷 Taken in the app</b> means the owner snapped that photo with the in-app camera while using the app, so it
+        is a good sign the photos were taken at the apartment. It is a cue, not proof: always still look at the photos
+        and the location. Photos chosen from the phone&apos;s gallery do not get this mark.
+      </p>
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <h2 className="font-semibold text-gray-900">Apartments not yet verified ({listings.length})</h2>
+        <Link
+          href={onlyLive ? "/admin/apartments" : "/admin/apartments?live=1"}
+          className="rounded-full border border-emerald-600 px-3 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+        >
+          {onlyLive ? "Show all" : `Only with in-app photos (${withLive})`}
+        </Link>
+      </div>
       {listings.length === 0 ? (
         <p className="text-sm text-gray-500">No unverified listings.</p>
       ) : (
@@ -67,6 +89,16 @@ export default async function AdminApartmentsPage() {
               <p className="text-sm text-gray-600">
                 {l.place_name} · owner: {l.profiles.full_name || "New user"}
               </p>
+              {liveOf(l) > 0 ? (
+                <p className="mt-1 inline-block rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800">
+                  📷 {liveOf(l)} of {photosOf(l)} photos taken in the app
+                </p>
+              ) : (
+                <p className="mt-1 inline-block rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
+                  No photos taken in the app (all chosen from files)
+                </p>
+              )}
+              <br />
               <Link href={`/listings/${l.id}?from=apartments`} className="mt-1 inline-block text-sm font-semibold text-emerald-700">
                 Open listing
               </Link>

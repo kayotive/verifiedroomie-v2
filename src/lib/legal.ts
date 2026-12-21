@@ -22,10 +22,10 @@ export const LEGAL_ADDRESS = "Abuja, Nigeria";
 export const SUPPORT_EMAIL = "askverifiedroomie@gmail.com";
 
 /** Shown at the top of every legal page. Update it each time the text changes. */
-export const LAST_UPDATED = "20 December 2026";
+export const LAST_UPDATED = "21 December 2026";
 
 /** Saved with each new account so there is a record of what they agreed to. */
-export const LEGAL_VERSION = "2026-12-20";
+export const LEGAL_VERSION = "2026-12-21";
 
 /**
  * True from the soft open (18 Dec 2026): real payments are open through Paystack.
@@ -307,7 +307,7 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Identity documents",
-          text: "a photo of an ID that you choose to submit for verification. If you use the in-app camera for this or for apartment photos, the camera is on only while you have it open, and nothing is recorded, saved or uploaded until you submit the form.",
+          text: "a photo of an ID that you choose to submit for verification. If you use the in-app camera for this or for apartment photos, the camera is on only while you have it open, and nothing is recorded, saved or uploaded until you submit the form. We also note whether each apartment photo was taken with the in-app camera, so our admin team can use that as one sign that the apartment is genuine.",
         },
         {
           label: "Groups",
