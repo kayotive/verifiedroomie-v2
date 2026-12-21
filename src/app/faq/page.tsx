@@ -20,7 +20,7 @@ const groups: Group[] = [
     items: [
       {
         q: "What is VerifiedRoomie?",
-        a: "VerifiedRoomie helps students, corps members, working professionals and other adults across all 36 Nigerian states and the FCT find compatible, verified housemates. You can have a space and look for a housemate, look for a space and a housemate, search together with a group, or (if you are an estate agent) show vacant apartments to groups that are ready to rent.",
+        a: "VerifiedRoomie helps students, corps members, working professionals and other adults across all 36 Nigerian states and the FCT find compatible, verified housemates. You can have a space and look for a housemate, look for a space and a housemate, search together with a group, rent a vacant apartment on your own, or (if you are an estate agent) show vacant apartments to groups and to people renting alone.",
       },
       {
         q: "Is it free to join?",
@@ -232,7 +232,7 @@ const groups: Group[] = [
     items: [
       {
         q: "Who can see the vacant apartments?",
-        a: "Only the leader of a full, open group can contact an agent. The leader of a group that is still gathering people can look at the apartments early, but cannot contact an agent yet. Members who are not the leader cannot contact agents in the app. Contacting an agent costs one Connect Point and shows the agent's WhatsApp number. The agent is told a group asked.",
+        a: "Any seeker who is not in a group can look at the vacant apartments and contact an agent on their own, for one Connect Point. If you are in a group, the group leader does it: the leader of a full group can contact an agent, and the leader of a group that is still gathering people can look early but cannot contact yet. Other group members cannot contact agents in the app. Contacting an agent shows you the agent's WhatsApp number, and the agent is told that a person or a group asked.",
       },
       {
         q: "The agent never replied. Can I get my point back?",
@@ -240,7 +240,7 @@ const groups: Group[] = [
       },
       {
         q: "How do agents reply?",
-        a: "The group leader gets your WhatsApp number and messages you. When you have replied to them, tap “I replied to this group”. Agents get a reminder after 2 days. Apartments must be confirmed as still available every 30 days, with a reminder on day 25, and marked as rented when taken.",
+        a: "The person or group leader who contacted you gets your WhatsApp number and messages you. When you have replied to them, tap “I replied”. Agents get a reminder after 2 days. Apartments must be confirmed as still available every 30 days, with a reminder on day 25, and marked as rented when taken.",
       },
       {
         q: "Does VerifiedRoomie take a fee from agents or groups?",

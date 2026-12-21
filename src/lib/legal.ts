@@ -22,10 +22,10 @@ export const LEGAL_ADDRESS = "Abuja, Nigeria";
 export const SUPPORT_EMAIL = "askverifiedroomie@gmail.com";
 
 /** Shown at the top of every legal page. Update it each time the text changes. */
-export const LAST_UPDATED = "21 December 2026";
+export const LAST_UPDATED = "22 December 2026";
 
 /** Saved with each new account so there is a record of what they agreed to. */
-export const LEGAL_VERSION = "2026-12-21";
+export const LEGAL_VERSION = "2026-12-22";
 
 /**
  * True from the soft open (18 Dec 2026): real payments are open through Paystack.
@@ -92,7 +92,7 @@ export const terms: LegalDoc = {
     {
       heading: "About VerifiedRoomie",
       paragraphs: [
-        'VerifiedRoomie helps people who have a room or apartment to share ("owners") meet people who are looking for one ("seekers"). Seekers can also search together in a group ("Looking Together"), and estate agents ("agents") can show vacant apartments to groups that are ready to rent.',
+        'VerifiedRoomie helps people who have a room or apartment to share ("owners") meet people who are looking for one ("seekers"). Seekers can also search together in a group ("Looking Together"), and estate agents ("agents") can show vacant apartments to groups that are ready to rent and to seekers who are renting on their own.',
         "We provide the platform only. We are not a landlord, agent or broker. We are not a party to any rent, housing or roommate arrangement between users. Agents are independent people. We do not employ, represent or endorse them, we do not take part in their rent or fees, and we do not own, manage or inspect any property. We do not guarantee any listing, group, agent or person.",
       ],
     },
@@ -169,12 +169,12 @@ export const terms: LegalDoc = {
     {
       heading: "Agents and vacant apartments",
       bullets: [
-        "Only the leader of a full, open group can see vacant apartments. A leader who contacts an agent spends one Connect Point and sees the agent's WhatsApp number. The agent is told that a group asked.",
+        "A seeker who is not in a group can see vacant apartments and contact an agent on their own. Otherwise only the leader of a group can: a leader of a full, open group can contact an agent, and a leader of a group still gathering people can only look. Whoever contacts an agent spends one Connect Point and sees the agent's WhatsApp number. The agent is told that a person or a group asked. A seeker who rents an apartment they contacted on their own can tap \"I rented this apartment\", and we mark it as rented and tell the agent.",
         "Agents post for free. An agent whose first apartment is approved by 31 January 2027 may receive a \"Founding agent\" label as a thank-you. It is not a rating, guarantee or endorsement of the agent, and we may remove it if the agent breaks these Terms. Every vacant apartment is checked by our team before it shows, and its photos must cover the main rooms (kitchen, a bedroom, a bathroom and a living room, unless it is a self-contained room).",
         "An agent must confirm that an apartment is still available every 30 days. We send a reminder after 25 days. An apartment that is not confirmed is hidden from groups. An agent must mark an apartment as rented as soon as it is taken, and we may do it for them if they go quiet.",
-        "If an agent has not replied to a group within 3 days, the leader may take the Connect Point back. The agent's number is then hidden from that leader. A leader must not take the point back after the agent has replied.",
+        "If an agent has not replied within 3 days, the person who contacted them (or the group leader) may take the Connect Point back. The agent's number is then hidden from them. Nobody may take the point back after the agent has replied.",
         "An agent who contacts or replies to groups should tap \"I replied\" so the group knows. When a group tells us it took an apartment, we mark the apartment as rented and tell the agent.",
-        "A leader can report an agent from the apartment page. We may warn, hide or remove an agent and their apartments.",
+        "A seeker or leader can report an agent from the apartment page. We may warn, hide or remove an agent and their apartments.",
         "VerifiedRoomie does not charge agents or groups any fee for a tenancy, and never asks you to pay an agent through us. Any rent, deposit or agent fee is a matter between you and the agent.",
       ],
     },
@@ -315,7 +315,7 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Agents",
-          text: "for estate agents: the vacant apartments you post (details and photos), the WhatsApp number you give, and the groups that contact you.",
+          text: "for estate agents: the vacant apartments you post (details and photos), the WhatsApp number you give, and the people and groups that contact you.",
         },
         {
           label: "Payments",
@@ -383,7 +383,7 @@ export const privacy: LegalDoc = {
         "Other users can see your profile photo, full name, age, gender, occupation, smoking preference, religion if you gave it, your bio, your badges, and the city or area you are looking in. Listing details are shown on the listing.",
         "Your phone number is shown only to the person you are connected with, after a request is accepted.",
         "Members of a group can see each other's profile details, and the group's WhatsApp chat link. The leader of an open group can see the profile of seekers who have switched on \"Open to being invited\" and match the group's gender and area.",
-        "An agent's WhatsApp number is shown to a group leader after the leader contacts that agent. An agent sees the leader's first name, the group's area and total budget when a group contacts them.",
+        "An agent's WhatsApp number is shown to the seeker, or the group leader, who contacts that agent. An agent sees that person's first name and photo when they contact them, and, for a group, the group's area and total budget.",
         "Your email address is never shown to other users.",
         "Your date of birth is not shown to other users. They see your age only.",
         "Identity documents are seen only by our admin team for verification, and are never shown to other users.",

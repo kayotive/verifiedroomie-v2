@@ -22,6 +22,7 @@ type Detail = {
   agent_founding?: boolean;
   contacted: boolean;
   can_contact?: boolean;
+  solo?: boolean;
   refunded?: boolean;
   whatsapp: string | null;
   media: { kind: string; category: string | null; path: string }[];
@@ -51,7 +52,7 @@ export default async function VacantDetailPage({ params }: { params: Promise<{ i
         <h1 className="text-2xl font-extrabold text-slate-900">This apartment is not available</h1>
         <p className="mt-2 text-slate-600">
           {error?.message.includes("complete")
-            ? "Vacant apartments open when your group is complete."
+            ? "Vacant apartments open when your group is complete, or when you are not in a group."
             : "It may have been rented, paused or removed."}
         </p>
         <Link
@@ -117,7 +118,7 @@ export default async function VacantDetailPage({ params }: { params: Promise<{ i
             <a
               href={waLink(
                 d.whatsapp,
-                `Hello, my group found your ${GROUP_TYPE_LABELS[d.apartment_type] ?? "apartment"} in ${d.area} on VerifiedRoomie. Is it still available?`
+                `Hello, ${d.solo ? "I" : "my group"} found your ${GROUP_TYPE_LABELS[d.apartment_type] ?? "apartment"} in ${d.area} on VerifiedRoomie. Is it still available?`
               )}
               target="_blank"
               rel="noopener noreferrer"

@@ -80,16 +80,19 @@ export default async function VacantPage({
   const status = (statusData ?? { mode: "none" }) as { mode: string } & Partial<Omit<MyGroup, "mode">>;
   // "ready" = leader of a full group (can contact). "building" = leader of a group still gathering (can look only).
   const grp = status.mode === "ready" || status.mode === "building" ? (status as unknown as MyGroup) : null;
-  const unlocked = status.mode === "ready";
+  // "solo" = a seeker who is not in any group: can look and contact an agent alone
+  const solo = status.mode === "solo";
+  const browsing = !!grp || solo;
+  const unlocked = status.mode === "ready" || solo;
   const isMemberOnly = status.mode === "member";
 
   // The screen starts at the place the group is looking in. "All places" shows everything.
-  const state = sp.state === undefined ? (grp?.state ?? "") : sp.state === "all" ? "" : sp.state;
+  const state = sp.state === undefined ? (grp?.state ?? (solo ? ((status as { state?: string | null }).state ?? "") : "")) : sp.state === "all" ? "" : sp.state;
   const type = sp.type ?? "";
   const withinBudget = sp.budget === "1" && !!grp;
 
   let rows: Row[] = [];
-  if (grp) {
+  if (browsing) {
     const { data } = await supabase.rpc("list_vacant", {
       p_state: state || null,
       p_type: type || null,
@@ -117,7 +120,7 @@ export default async function VacantPage({
                 Vacant apartments
               </h1>
               <p className="mt-1 text-slate-600">
-                Apartments posted by verified agents, for groups that are complete and ready to move.
+                Apartments posted by agents, for groups that are complete and ready to move, and for people renting on their own.
               </p>
             </div>
             <PointsChip points={me.connect_points} />
@@ -135,9 +138,22 @@ export default async function VacantPage({
             </div>
           )}
 
-          {grp && (
+          {solo && (
+            <div className="vr-rise mt-5 flex items-start gap-3 rounded-xl bg-brand-600 px-4 py-3 text-sm font-medium leading-snug text-white shadow-sm sm:items-center sm:text-[15px]">
+              <span aria-hidden="true" className="shrink-0 text-base leading-snug">
+                🔑
+              </span>
+              <p>
+                Renting on your own? These are open for you. Contacting an agent costs{" "}
+                <strong className="font-extrabold">1 Connect Point</strong> and shows you their WhatsApp number. Not
+                in a group, so it is just you and the agent.
+              </p>
+            </div>
+          )}
+
+          {browsing && (
             <>
-              {unlocked && (
+              {grp && unlocked && (
               <div className="vr-rise mt-5 flex items-start gap-3 rounded-xl bg-brand-600 px-4 py-3 text-sm font-medium leading-snug text-white shadow-sm sm:items-center sm:text-[15px]">
                 <span aria-hidden="true" className="shrink-0 text-base leading-snug">
                   🔑
@@ -167,16 +183,18 @@ export default async function VacantPage({
                     </option>
                   ))}
                 </select>
-                <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
-                  <input
-                    type="checkbox"
-                    name="budget"
-                    value="1"
-                    defaultChecked={withinBudget}
-                    className="h-5 w-5 rounded border-slate-300 accent-brand-600"
-                  />
-                  Only within our budget ({naira(grp.total_rent)} a year)
-                </label>
+                {grp && (
+                  <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
+                    <input
+                      type="checkbox"
+                      name="budget"
+                      value="1"
+                      defaultChecked={withinBudget}
+                      className="h-5 w-5 rounded border-slate-300 accent-brand-600"
+                    />
+                    Only within our budget ({naira(grp.total_rent)} a year)
+                  </label>
+                )}
                 <button
                   type="submit"
                   className="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700"
@@ -190,7 +208,7 @@ export default async function VacantPage({
                 <strong className="text-slate-900">
                   {state ? groupPlace(state, null) : "all places"}
                   {type ? ` · ${GROUP_TYPE_LABELS[type] ?? type}` : ""}
-                  {withinBudget ? ` · up to ${naira(grp.total_rent)} a year` : ""}
+                  {withinBudget && grp ? ` · up to ${naira(grp.total_rent)} a year` : ""}
                 </strong>
                 .{" "}
                 {filtered && (
@@ -205,10 +223,10 @@ export default async function VacantPage({
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-        {!grp ? (
+        {!browsing ? (
           <EmptyState
             icon={HomeIcon}
-            title={isMemberOnly ? "Your group leader looks for apartments here" : "Vacant apartments are for group leaders"}
+            title={isMemberOnly ? "Your group leader looks for apartments here" : "Vacant apartments are for seekers"}
             action={
               <Link
                 href="/groups"
@@ -220,7 +238,7 @@ export default async function VacantPage({
           >
             {isMemberOnly
               ? "You are a member of a group, and only the group leader can look for apartments and contact agents in the app. You can still search for an apartment on your own, outside the app, and tell your group in the group chat."
-              : "Start a group, or ask to join one. The leader of a group can look at agents' apartments, and can contact an agent once the group is full. If your group just found a place, congratulations: the agents you contacted stay listed below."}
+              : "Vacant apartments are for seekers: on your own, or as the leader of a group. If you just found a place, congratulations: the agents you contacted stay listed below."}
           </EmptyState>
         ) : rows.length === 0 ? (
           <EmptyState
@@ -320,6 +338,7 @@ export default async function VacantPage({
                   took={c.outcome === "rented_to_group"}
                   canClaim={c.can_claim}
                   daysLeft={c.days_left}
+                  solo={solo}
                 />
                 </div>
               ))}

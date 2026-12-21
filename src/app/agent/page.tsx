@@ -31,6 +31,7 @@ type Ask = {
   state: string;
   group_size: number;
   group_gender: string;
+  solo: boolean;
   group_total_rent: number;
   group_hub: string;
   group_area: string | null;
@@ -289,9 +290,9 @@ export default async function AgentPage({
 
         {asks.length > 0 && (
           <div className="mt-10">
-            <h2 className="text-xl font-extrabold text-slate-900">Groups that asked about your apartments</h2>
+            <h2 className="text-xl font-extrabold text-slate-900">People and groups that asked about your apartments</h2>
             <p className="mt-1 text-sm text-slate-600">
-              Only the group leader pays and gets your WhatsApp number. The leader may share it with the group. Expect a
+              Only the person who contacts you pays and gets your WhatsApp number: a seeker on their own, or the leader of a group, who may share it with the group. Expect a
               message from the leader on WhatsApp, and decide there or by call whether you want to take them as clients. Tap a face to
               enlarge it.
             </p>
@@ -301,30 +302,38 @@ export default async function AgentPage({
                   <Avatar src={k.asker_photo} name={k.asker_first_name} size={56} />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-slate-900">
-                      {k.asker_first_name}, leader of a {k.group_gender === "other" ? "mixed" : k.group_gender} group of{" "}
-                      {k.group_size}
+                      {k.solo ? (
+                        <>{k.asker_first_name}, looking to rent on their own</>
+                      ) : (
+                        <>
+                          {k.asker_first_name}, leader of a {k.group_gender === "other" ? "mixed" : k.group_gender} group of{" "}
+                          {k.group_size}
+                        </>
+                      )}
                     </p>
                     <p className="mt-0.5 text-sm text-slate-600">
                       Asked about your apartment in {groupPlace(k.state, k.area)} · {timeAgo(k.created_at)}
                     </p>
-                    <p className="mt-0.5 text-sm text-slate-600">
-                      The group is looking for a {GROUP_TYPE_LABELS[k.group_type] ?? k.group_type} in{" "}
-                      {groupPlace(k.group_hub, k.group_area)} · budget {naira(k.group_total_rent)} a year in total
-                    </p>
+                    {!k.solo && (
+                      <p className="mt-0.5 text-sm text-slate-600">
+                        The group is looking for a {GROUP_TYPE_LABELS[k.group_type] ?? k.group_type} in{" "}
+                        {groupPlace(k.group_hub, k.group_area)} · budget {naira(k.group_total_rent)} a year in total
+                      </p>
+                    )}
                     {k.refunded ? (
                       <p className="mt-2 text-sm font-medium text-red-700">
-                        The leader took the point back because there was no reply.
+                        They took the point back because there was no reply.
                       </p>
                     ) : k.replied_at ? (
                       <p className="mt-2 text-sm font-medium text-green-800">You marked this as replied. Thank you.</p>
                     ) : (
                       <div className="mt-2 max-w-xs">
                         <p className="mb-1.5 text-sm text-slate-600">
-                          The leader has your WhatsApp number and will message you. When you have replied to them, tap
+                          They have your WhatsApp number and will message you. When you have replied to them, tap
                           below. If nobody replies in 3 days, the leader can ask for the point back.
                         </p>
                         <RpcButton fn="mark_contact_replied" args={{ p_contact: k.id }} tone="soft">
-                          I replied to this group
+                          I replied to them
                         </RpcButton>
                       </div>
                     )}
