@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { goOffline } from "@/lib/presence";
-import { disablePush } from "@/lib/pushClient";
 import Logo from "./Logo";
 import { ChevronDownIcon, MenuIcon, XIcon } from "./icons";
 
@@ -134,7 +133,6 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
   async function logout() {
     const supabase = createClient();
     await goOffline(supabase);
-    await disablePush();
     await supabase.auth.signOut();
     close();
     router.push("/");

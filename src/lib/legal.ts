@@ -339,7 +339,7 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Technical",
-          text: "your network address, browser type and the cookies that keep you logged in. If you turn on phone alerts, we also keep a technical address that your browser's notification service gives us, so we can send alerts to that device. It is removed when you turn alerts off, log out or delete your account.",
+          text: "your network address, browser type and the cookies that keep you logged in. If you turn on phone alerts, we also keep a technical address that your browser's notification service gives us, so we can send alerts to that device. It is removed when you turn alerts off, when another person logs in on that device, or when you delete your account.",
         },
       ],
       after: [
