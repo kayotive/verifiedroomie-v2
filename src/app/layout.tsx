@@ -4,6 +4,7 @@ import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
 import IdleLogout from "@/components/IdleLogout";
 import PresenceHeartbeat from "@/components/PresenceHeartbeat";
+import PushSync from "@/components/PushSync";
 import { SITE_URL } from "@/lib/site";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -77,6 +78,7 @@ export default function RootLayout({
         <SiteHeader />
         <IdleLogout />
         <PresenceHeartbeat />
+        <PushSync />
         {children}
       </body>
     </html>

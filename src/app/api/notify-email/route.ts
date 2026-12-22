@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { safeEqual } from "@/lib/safeEqual";
 import { createClient } from "@supabase/supabase-js";
 import { sendNotificationEmail, type Notification } from "@/lib/notifyEmail";
+import { sendPushForNotification } from "@/lib/webPush";
 
 // Called by a Supabase Database Webhook every time a row is added to `notifications`
 // (the same rows the bell shows). It sends the person an email with a link.
@@ -31,10 +32,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ skipped: true });
   }
   const n = body.record;
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+
+  // Phone alert first (never throws, never blocks the email)
+  await sendPushForNotification(admin, n);
+
   // Announcements sent in-app only are stamped as handled when they are created
   if ((n as { emailed_at?: string | null }).emailed_at) return NextResponse.json({ skipped: true });
 
-  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
   const result = await sendNotificationEmail(admin, apiKey, n);
   if (result === "failed") {
     // not stamped, so the retry picks it up

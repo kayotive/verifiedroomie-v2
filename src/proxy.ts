@@ -180,6 +180,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // webmanifest added so the installable-app file is reachable without logging in
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|webmanifest)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|sw.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp|webmanifest)$).*)",
   ],
 };

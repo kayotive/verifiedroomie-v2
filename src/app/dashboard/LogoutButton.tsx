@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { goOffline } from "@/lib/presence";
+import { disablePush } from "@/lib/pushClient";
 
 export default function LogoutButton() {
   const router = useRouter();
@@ -10,6 +11,7 @@ export default function LogoutButton() {
   async function logout() {
     const supabase = createClient();
     await goOffline(supabase);
+    await disablePush();
     await supabase.auth.signOut();
     router.push("/");
     router.refresh();

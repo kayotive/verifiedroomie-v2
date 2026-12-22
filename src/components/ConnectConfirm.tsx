@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import BuyPointsModal from "@/components/BuyPointsModal";
+import PushToggle from "@/components/PushToggle";
 
 type Tone = "brand" | "emerald";
 const SOLID: Record<Tone, string> = {
@@ -126,6 +127,9 @@ export default function ConnectConfirm({
               {who === "this person" ? "They" : who} will be notified. Their phone number shows here once they accept.
               If they don&apos;t answer within 3 days, your point comes back.
             </p>
+            <div className="mt-4">
+              <PushToggle compact />
+            </div>
             <button
               type="button"
               onClick={close}

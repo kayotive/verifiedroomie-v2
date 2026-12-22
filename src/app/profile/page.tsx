@@ -8,6 +8,7 @@ import ProfileForm from "./ProfileForm";
 import DeleteAccount from "./DeleteAccount";
 import PauseProfile from "./PauseProfile";
 import SwitchRole from "./SwitchRole";
+import PushToggle from "@/components/PushToggle";
 import { lookingText } from "@/lib/locations";
 import { TYPE_OPTIONS } from "@/lib/apartmentTypes";
 import { SEEKER_NO_APARTMENT } from "@/lib/seekerText";
@@ -153,6 +154,10 @@ lookingTypes: p.looking_types ?? [],
       />
 
       {p.user_type !== "agent" && <SwitchRole userType={p.user_type} />}
+
+      <div className="mt-8">
+        <PushToggle />
+      </div>
 
       <section className="mt-8 flex flex-col items-center gap-3 border-t border-gray-200 pt-6">
         <Link href="/reset-password" className="font-semibold text-emerald-700">

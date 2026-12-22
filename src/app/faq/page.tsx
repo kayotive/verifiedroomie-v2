@@ -35,6 +35,10 @@ const groups: Group[] = [
         a: "Check your spam or junk folder first. The email comes from noreply@verifiedroomie.com. If it still isn't there after a few minutes, try registering again with the same email, or contact us using the details at the bottom of this page.",
       },
       {
+        q: "Can I get alerts on my phone?",
+        a: "Yes. Open your Profile or Notifications page and tap Turn on phone alerts. You'll get a buzz when someone sends or answers a request, even when the app is closed. On an iPhone, first add VerifiedRoomie to your Home Screen (iPhone software 16.4 or newer). You can turn alerts off at any time, and logging out turns them off on that phone.",
+      },
+      {
         q: "What is the difference between “I have an apartment” and “I'm looking”?",
         a: "If you have an apartment, you post a listing and can browse people who are looking for a place. If you are looking, you browse listings, save the ones you like and send connection requests.",
       },

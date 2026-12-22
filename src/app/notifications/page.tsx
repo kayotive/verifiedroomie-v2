@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { timeAgo } from "@/components/ui";
 import NotificationList from "./NotificationList";
+import PushToggle from "@/components/PushToggle";
 
 export const metadata: Metadata = { title: "Notifications" };
 
@@ -37,6 +38,10 @@ export default async function NotificationsPage() {
       <p className="mt-1 text-slate-600">
         New requests, answers to your requests, and refunded Connect Points.
       </p>
+
+      <div className="mt-5">
+        <PushToggle compact />
+      </div>
 
       {error ? (
         <p className="mt-6 rounded-2xl bg-red-50 p-4 text-sm text-red-700">
