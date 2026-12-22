@@ -159,7 +159,7 @@ export default function EditGroup({
       <label className="flex items-start gap-3 text-sm text-slate-700">
         <input type="checkbox" checked={shareNumber} onChange={(e) => setShareNumber(e.target.checked)} className="mt-1 h-4 w-4 shrink-0" />
         <span>
-          Let people I accept message me on WhatsApp until a group chat link is added. They never see each other&apos;s numbers.
+          Let people I accept see my WhatsApp number and message me. I always see theirs. They never see each other&apos;s numbers.
         </span>
       </label>
 

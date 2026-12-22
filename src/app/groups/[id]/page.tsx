@@ -49,7 +49,7 @@ type Person = {
   avatar_url: string | null;
   bio: string | null;
 };
-type Member = Person & { role: "owner" | "member" };
+type Member = Person & { role: "owner" | "member"; whatsapp?: string | null };
 type Request = Person & { request_id: string; created_at: string };
 type Detail = {
   id: string;
@@ -290,34 +290,36 @@ export default async function GroupPage({
           </ol>
           <p className="mt-3 text-xs text-green-800">
             {g.share_leader_number === false
-              ? "Until then, accepted people cannot reach you. You can let them message you by ticking the WhatsApp box in the group details."
-              : "Until then, people you accept can message you on WhatsApp. They never see each other's numbers."}
+              ? "People you accept cannot message you, but you can message them from the list below. You can let them reach you by ticking the WhatsApp box in the group details."
+              : "People you accept can message you on WhatsApp, and you can message them from the list below. They never see each other's numbers."}
           </p>
         </div>
       )}
-      {isMember && !g.link && (
+      {isMember && g.leader_whatsapp && (
+        <div className="mt-5 rounded-3xl border border-green-200 bg-green-50 p-5">
+          <p className="font-bold text-green-900">{g.link ? "Your group leader" : "The group chat is not ready yet"}</p>
+          <p className="mt-1 text-sm text-green-900">
+            {g.link
+              ? "You can also message your group leader directly on WhatsApp."
+              : "Your group leader will add the WhatsApp group soon. Meanwhile you can message the leader on WhatsApp."}{" "}
+            Only the leader&apos;s number is shown. You never see other members&apos; numbers.
+          </p>
+          <a
+            href={`https://wa.me/${g.leader_whatsapp}?text=${encodeURIComponent("Hi, I am in your VerifiedRoomie group.")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-block rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-green-700"
+          >
+            Message the leader on WhatsApp
+          </a>
+        </div>
+      )}
+      {isMember && !g.link && !g.leader_whatsapp && (
         <div className="mt-5 rounded-3xl border border-green-200 bg-green-50 p-5">
           <p className="font-bold text-green-900">The group chat is not ready yet</p>
-          {g.leader_whatsapp ? (
-            <>
-              <p className="mt-1 text-sm text-green-900">
-                Your group leader will add the WhatsApp group soon. Meanwhile you can message the leader on WhatsApp.
-                Only the leader&apos;s number is shown. You never see other members&apos; numbers.
-              </p>
-              <a
-                href={`https://wa.me/${g.leader_whatsapp}?text=${encodeURIComponent("Hi, I am in your VerifiedRoomie group.")}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 inline-block rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-green-700"
-              >
-                Message the leader on WhatsApp
-              </a>
-            </>
-          ) : (
-            <p className="mt-1 text-sm text-green-900">
-              Your group leader will add the WhatsApp group soon, and the link will appear here.
-            </p>
-          )}
+          <p className="mt-1 text-sm text-green-900">
+            Your group leader will add the WhatsApp group soon, and the link will appear here.
+          </p>
         </div>
       )}
 
@@ -348,6 +350,10 @@ export default async function GroupPage({
                 Asking to join costs 1 Connect Point. You have {me.connect_points}.
                 {me.connect_points < 1 && " Tap the button to see the packages."}
                 {me.photo_status !== "approved" && " Your profile photo must be approved first."}
+              </p>
+              <p className="mt-2 text-xs text-slate-500">
+                If the leader accepts you, the leader will see your WhatsApp number so they can reach you. Other members
+                never will.
               </p>
               <RpcButton fn="request_join" args={{ p_group: g.id }} spendsPoint className="mt-3 max-w-xs">
                 Ask to join
@@ -413,6 +419,16 @@ export default async function GroupPage({
                 <PersonLine p={m} />
                 <div className="flex shrink-0 flex-col items-end gap-2">
                   {m.role === "owner" && <Pill tone="solid">Started it</Pill>}
+                  {isOwner && m.role === "member" && m.whatsapp && (
+                    <a
+                      href={`https://wa.me/${m.whatsapp}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-xl bg-green-600 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-green-700"
+                    >
+                      Message on WhatsApp
+                    </a>
+                  )}
                   {isOwner && m.role === "member" && live && (
                     <RpcButton
                       fn="transfer_group_leadership"

@@ -1,10 +1,27 @@
 -- Groups: the WhatsApp group link is now optional (23 Dec 2026). Safe to run more than once.
--- A leader may let people they accept see the LEADER's WhatsApp number until a group chat link is added.
+-- The leader sees the WhatsApp number of each member they accept. If the leader allows it, accepted members see the LEADER's number.
 -- Members never see each other's numbers.
 
 begin;
 
 alter table public.search_groups add column if not exists share_leader_number boolean not null default true;
+
+-- Turns a typed Nigerian number into WhatsApp digits (2348012345678), or null if it does not look right
+create or replace function public.wa_digits(p text)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select case
+           when x.d ~ '^234[0-9]{10}$' then x.d
+           when x.d ~ '^0[0-9]{10}$' then '234' || substr(x.d, 2)
+           when x.d ~ '^[0-9]{10}$' then '234' || x.d
+           else null
+         end
+    from (select regexp_replace(coalesce(p, ''), '[^0-9]', '', 'g') as d) x;
+$$;
+revoke all on function public.wa_digits(text) from public, anon, authenticated;
 
 drop function if exists public.create_group(text, text, text, numeric, int, text, text);
 drop function if exists public.create_group(text, text, text, numeric, int, text, text, boolean);
@@ -248,11 +265,14 @@ begin
            'smoking', p.smoking,
            'avatar_url', p.avatar_url,
            'bio', p.bio,
-           'photo_status', p.photo_status
+           'photo_status', p.photo_status,
+           'whatsapp', case when v_role = 'owner' and m.role = 'member' and not p.is_suspended
+                            then public.wa_digits(pd.phone) end
          ) order by m.joined_at), '[]'::jsonb)
     into v_members
     from public.group_members m
     join public.profiles p on p.id = m.user_id
+    left join public.private_details pd on pd.id = p.id
    where m.group_id = g.id;
 
   -- Only the owner (and admins) see who is waiting
@@ -283,20 +303,14 @@ begin
     select l.whatsapp_link into v_link from public.group_links l where l.group_id = g.id;
   end if;
 
-  -- No group chat yet: an accepted member may see the LEADER's WhatsApp number, only if the leader allowed it.
+  -- If the leader allowed it, an accepted member may see the LEADER's WhatsApp number.
   -- Members never see each other's numbers.
-  if v_role = 'member' and v_link is null and g.share_leader_number then
-    select case
-             when d.n ~ '^234[0-9]{10}$' then d.n
-             when d.n ~ '^0[0-9]{10}$' then '234' || substr(d.n, 2)
-             when d.n ~ '^[0-9]{10}$' then '234' || d.n
-             else null
-           end
+  if v_role = 'member' and g.share_leader_number then
+    select public.wa_digits(pd.phone)
       into v_leader_wa
-      from (select regexp_replace(coalesce(pd.phone, ''), '[^0-9]', '', 'g') as n
-              from public.private_details pd
-              join public.profiles op on op.id = pd.id
-             where pd.id = g.owner_id and not op.is_suspended) d;
+      from public.private_details pd
+      join public.profiles op on op.id = pd.id
+     where pd.id = g.owner_id and not op.is_suspended;
   end if;
 
   return jsonb_build_object(

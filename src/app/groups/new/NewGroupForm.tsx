@@ -207,8 +207,9 @@ export default function NewGroupForm({
             className="mt-1 h-4 w-4 shrink-0"
           />
           <span>
-            <b>Let the people I accept message me on WhatsApp</b> until I add a group chat. They see my WhatsApp
-            number only after I accept them. They never see each other&apos;s numbers.
+            <b>Let the people I accept see my WhatsApp number</b> and message me. I will always see theirs, so I
+            can add them to the group chat. They see my number only after I accept them, and they never see each
+            other&apos;s numbers.
           </span>
         </label>
       </div>
