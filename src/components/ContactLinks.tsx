@@ -3,7 +3,9 @@ import Link from "next/link";
 
 const EMAIL = "askverifiedroomie@gmail.com";
 const WHATSAPP_NUMBER = "2349077383439"; // +234 907 738 3439
-const HANDLE = "verifiedroomie.ng"; // same name on Instagram, TikTok and Facebook
+const HANDLE = "verifiedroomie.ng"; // Facebook
+const INSTAGRAM = "verifiedroomieofficial";
+const TIKTOK = "verifiedroomie.ng";
 
 type IconProps = { children: React.ReactNode };
 
@@ -60,7 +62,7 @@ export default function ContactLinks({ showFormLink = true }: { showFormLink?: b
         </li>
         <li>
           <a
-            href={`https://www.instagram.com/${HANDLE}`}
+            href={`https://www.instagram.com/${INSTAGRAM}`}
             target="_blank"
             rel="noopener noreferrer"
             className={linkClass}
@@ -70,7 +72,7 @@ export default function ContactLinks({ showFormLink = true }: { showFormLink?: b
               <circle cx="12" cy="12" r="3" />
               <path d="M16.5 7.5v.01" />
             </Icon>
-            Instagram: @{HANDLE}
+            Instagram: @{INSTAGRAM}
           </a>
         </li>
         <li>
@@ -88,7 +90,7 @@ export default function ContactLinks({ showFormLink = true }: { showFormLink?: b
         </li>
         <li>
           <a
-            href={`https://www.tiktok.com/@${HANDLE}`}
+            href={`https://www.tiktok.com/@${TIKTOK}`}
             target="_blank"
             rel="noopener noreferrer"
             className={linkClass}
@@ -96,7 +98,7 @@ export default function ContactLinks({ showFormLink = true }: { showFormLink?: b
             <Icon>
               <path d="M21 7.917v4.034a9.948 9.948 0 0 1 -5 -1.951v4.5a6.5 6.5 0 1 1 -8 -6.326v4.326a2.5 2.5 0 1 0 4 2v-11.5h4.083a6.005 6.005 0 0 0 4.917 4.917z" />
             </Icon>
-            TikTok: @{HANDLE}
+            TikTok: @{TIKTOK}
           </a>
         </li>
       </ul>

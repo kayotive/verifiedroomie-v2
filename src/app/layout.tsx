@@ -1,3 +1,4 @@
+import { instagramUrl, facebookUrl, tiktokUrl } from "@/lib/social";
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
@@ -30,7 +31,6 @@ export const metadata: Metadata = {
 
 // Tells search engines the brand name (both spellings) and the official profiles.
 // Visitors do not see this. Keep the profile list in step with src/components/ContactLinks.tsx.
-const SOCIAL_HANDLE = "verifiedroomie.ng";
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -42,9 +42,9 @@ const jsonLd = {
       url: SITE_URL,
       logo: `${SITE_URL}/icons/icon-512.png`,
       sameAs: [
-        `https://www.instagram.com/${SOCIAL_HANDLE}`,
-        `https://www.facebook.com/${SOCIAL_HANDLE}`,
-        `https://www.tiktok.com/@${SOCIAL_HANDLE}`,
+        instagramUrl,
+        facebookUrl,
+        tiktokUrl,
       ],
     },
     {

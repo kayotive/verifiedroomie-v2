@@ -65,6 +65,7 @@ export async function proxy(request: NextRequest) {
     path === "/safety" ||
     path === "/faq" ||
     path === "/contact" ||
+    path === "/links" ||
     path === "/terms" ||
     path === "/privacy" ||
     path === "/community-guidelines" ||

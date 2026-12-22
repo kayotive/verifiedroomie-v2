@@ -36,9 +36,18 @@ const nextConfig: NextConfig = {
         // Not permanent, so the destination can be changed later without breaking old links.
         source: "/whatsapp",
         destination:
+          "https://wa.me/2349077383439?text=Hi%20VerifiedRoomie%2C%20I%20would%20like%20to%20know%20more%20about%20the%20app.",
+        permanent: false,
+      },
+      {
+        // The earlier "I want to post on the app" version, kept for anyone who already uses it
+        source: "/whatsapp-post",
+        destination:
           "https://wa.me/2349077383439?text=Hi%20VerifiedRoomie%2C%20I%20want%20to%20post%20on%20the%20app",
         permanent: false,
       },
+      { source: "/instagram", destination: "https://www.instagram.com/verifiedroomieofficial/", permanent: false },
+      { source: "/tiktok", destination: "https://www.tiktok.com/@verifiedroomie.ng", permanent: false },
       {
         // Anyone arriving on the old vercel.app address is sent to the real domain.
         // The notification webhook path is left alone so it never gets redirected.
