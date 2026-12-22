@@ -92,7 +92,7 @@ export default function NotificationList({ items }: { items: NotificationItem[] 
               {icons[n.kind] ?? "🔔"}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm text-slate-800">{n.message}</p>
+              <p className="whitespace-pre-line text-sm text-slate-800">{n.message}</p>
               <p className="mt-1 text-xs text-slate-500">{n.when}</p>
             </div>
             {isNew && (

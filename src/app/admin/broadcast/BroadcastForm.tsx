@@ -84,16 +84,16 @@ export default function BroadcastForm() {
       </div>
       <p className="mt-2 text-sm text-slate-600">{count === null ? "Counting..." : `${count} people will get it. Suspended accounts are left out.`}</p>
 
-      <label className="mt-4 block text-sm font-semibold text-slate-700">Message (10 to 300 characters)</label>
+      <label className="mt-4 block text-sm font-semibold text-slate-700">Message (10 to 1000 characters)</label>
       <textarea
         value={message}
         onChange={(e) => setMessage(e.target.value)}
-        rows={3}
-        maxLength={300}
+        rows={10}
+        maxLength={1000}
         placeholder="Example: VerifiedRoomie will be offline tonight from 12am to 1am for an upgrade."
         className={input}
       />
-      <p className="text-right text-xs text-slate-500">{message.length}/300</p>
+      <p className="text-right text-xs text-slate-500">{message.length}/1000</p>
 
       <label className="mt-2 block text-sm font-semibold text-slate-700">Page to open when they tap it (optional)</label>
       <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="/feed" className={input} />

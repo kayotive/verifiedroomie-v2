@@ -47,7 +47,7 @@ export default async function AdminBroadcastPage() {
         {sent.length === 0 && <li className="rounded-2xl bg-slate-50 p-6 text-center text-slate-600">Nothing sent yet.</li>}
         {sent.map((s) => (
           <li key={s.id} className="rounded-2xl border border-slate-200 bg-white p-4">
-            <p className="text-sm text-slate-800">{s.message}</p>
+            <p className="whitespace-pre-line text-sm text-slate-800">{s.message}</p>
             <p className="mt-1 text-xs text-slate-500">
               To {s.audience} ({s.recipients} people){s.also_email ? " · also emailed" : ""} · by{" "}
               {s.admin_name || "an admin"} · {dayTime(s.at)}
