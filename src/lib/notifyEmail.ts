@@ -43,6 +43,22 @@ function absoluteLink(link: string | null, fallback: string) {
 const EMAIL_KINDS = new Set([
   "request_received",
   "request_accepted",
+  "request_declined",
+  "request_cancelled",
+  "refund",
+  "group_request_declined",
+  "group_invite_accepted",
+  "group_invite_declined",
+  "group_removed",
+  "group_closed",
+  "group_hidden",
+  "group_member_left",
+  "group_leader_changed",
+  "group_housed",
+  "vacant_refund",
+  "vacant_rented",
+  "vacant_rented_by_group",
+  "welcome_gift",
   "group_request_received",
   "group_request_accepted",
   "group_request_reminder",
@@ -186,6 +202,15 @@ function build(n: Notification) {
       extra: "",
       buttonText: n.link === "/profile" ? "Go to my profile" : "Open VerifiedRoomie",
       url: absoluteLink(n.link, "/dashboard"),
+    };
+  }
+  if (kind === "post_apartment_reminder") {
+    return {
+      subject: "You have not posted a vacant apartment yet",
+      headline: message,
+      extra: "It takes a few minutes. Add photos, the rent and the area. Our team checks it and it goes live.",
+      buttonText: "Post an apartment",
+      url: absoluteLink(n.link, "/agent/new"),
     };
   }
   if (kind === "post_listing_reminder") {
@@ -447,6 +472,33 @@ function build(n: Notification) {
       extra: "After you reply on WhatsApp, tap I replied so the group knows.",
       buttonText: "Open my apartments",
       url: absoluteLink(n.link, "/agent"),
+    };
+  }
+  if (kind === "request_cancelled") {
+    return {
+      subject: "Your waiting request was cancelled",
+      headline: message,
+      extra: "You can send new requests any time.",
+      buttonText: "Open my requests",
+      url: absoluteLink(n.link, "/requests"),
+    };
+  }
+  if (kind === "group_housed") {
+    return {
+      subject: "Your group found a place",
+      headline: message,
+      extra: "",
+      buttonText: "Open my group",
+      url: absoluteLink(n.link, "/groups"),
+    };
+  }
+  if (kind === "welcome_gift") {
+    return {
+      subject: "A free Connect Point was added",
+      headline: message,
+      extra: "Use it to send a connection request.",
+      buttonText: "Browse people and listings",
+      url: absoluteLink(n.link, "/feed"),
     };
   }
   if (kind === "group_member_left") {
