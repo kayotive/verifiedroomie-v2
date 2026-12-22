@@ -43,6 +43,29 @@ export default function RegisterForm({ agent }: { agent: boolean }) {
   const [captchaToken, setCaptchaToken] = useState("");
   const [captchaReset, setCaptchaReset] = useState(0);
 
+  // A simple progress bar: how many of the needed boxes are filled in
+  const needed: (string | boolean)[] = [
+    form.fullName.trim(),
+    form.email.trim(),
+    form.phone.trim(),
+    form.password,
+    form.dateOfBirth,
+    form.gender,
+    form.occupation,
+    form.smoking,
+    form.bio.trim(),
+    ...(agent ? [] : [form.roomiePreference]),
+    agreed,
+  ];
+  const filled = needed.filter(Boolean).length;
+  const percent = Math.round((filled / needed.length) * 100);
+  const progressText =
+    percent >= 100
+      ? "All set. Tap Create Account below."
+      : percent >= 50
+        ? "You're almost there…"
+        : "Let's get you started…";
+
   function update(
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) {
@@ -186,6 +209,16 @@ export default function RegisterForm({ agent }: { agent: boolean }) {
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <div aria-live="polite">
+          <p className="text-sm font-medium text-gray-600">{progressText}</p>
+          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-gray-200">
+            <div
+              className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+              style={{ width: `${percent}%` }}
+            />
+          </div>
+        </div>
+
         <div>
           <label className={labelClass}>Full Name</label>
           <input name="fullName" required value={form.fullName} onChange={update} className={inputClass} />
