@@ -3,7 +3,6 @@ import Link from "next/link";
 
 const EMAIL = "askverifiedroomie@gmail.com";
 const WHATSAPP_NUMBER = "2349077383439"; // +234 907 738 3439
-const HANDLE = "verifiedroomie.ng"; // Facebook
 const INSTAGRAM = "verifiedroomieofficial";
 const TIKTOK = "verifiedroomie.ng";
 
@@ -73,19 +72,6 @@ export default function ContactLinks({ showFormLink = true }: { showFormLink?: b
               <path d="M16.5 7.5v.01" />
             </Icon>
             Instagram: @{INSTAGRAM}
-          </a>
-        </li>
-        <li>
-          <a
-            href={`https://www.facebook.com/${HANDLE}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={linkClass}
-          >
-            <Icon>
-              <path d="M7 10v4h3v7h4v-7h3l1 -4h-4v-2a1 1 0 0 1 1 -1h3v-4h-3a5 5 0 0 0 -5 5v2h-3" />
-            </Icon>
-            Facebook: {HANDLE}
           </a>
         </li>
         <li>

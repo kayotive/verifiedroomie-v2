@@ -1,4 +1,4 @@
-import { instagramUrl, facebookUrl, tiktokUrl } from "@/lib/social";
+import { instagramUrl, tiktokUrl } from "@/lib/social";
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
@@ -43,7 +43,6 @@ const jsonLd = {
       logo: `${SITE_URL}/icons/icon-512.png`,
       sameAs: [
         instagramUrl,
-        facebookUrl,
         tiktokUrl,
       ],
     },

@@ -110,9 +110,6 @@ export default function LinksPage() {
           </Link>
         </div>
 
-        <p className="mt-6 text-center text-xs text-slate-500">
-          verifiedroomie.com · Operated by Atel Solprovider Enterprise, Abuja
-        </p>
       </div>
     </main>
   );
