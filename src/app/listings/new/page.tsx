@@ -1,5 +1,6 @@
 "use client";
 
+import { OWNER_RENT_MAX, RENT_MIN, maxMoveInLocal, moveInDateProblem, rentProblem, todayLocal } from "@/lib/sanity";
 import UploadPicker from "@/components/UploadPicker";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -171,8 +172,14 @@ export default function NewListingPage() {
       return;
     }
 
-    if (Number(form.contributionAmount) > 50000000) {
-      setError("Please enter the yearly rent in naira (maximum ₦50,000,000).");
+    const rentIssue = rentProblem(Number(form.contributionAmount), OWNER_RENT_MAX);
+    if (rentIssue) {
+      setError(rentIssue);
+      return;
+    }
+    const dateIssue = moveInDateProblem(form.moveInDate);
+    if (dateIssue) {
+      setError(dateIssue);
       return;
     }
 
@@ -297,12 +304,12 @@ export default function NewListingPage() {
 
         <div>
           <label className={labelClass}>Contribution Amount (₦ per year)</label>
-          <input name="contributionAmount" type="number" min={1} required placeholder="450000" value={form.contributionAmount} onChange={update} className={inputClass} />
+          <input name="contributionAmount" type="number" inputMode="numeric" step={1} min={RENT_MIN} max={OWNER_RENT_MAX} required placeholder="450000" value={form.contributionAmount} onChange={update} className={inputClass} />
         </div>
 
         <div>
           <label className={labelClass}>Move-in Date</label>
-          <input name="moveInDate" type="date" required value={form.moveInDate} onChange={update} className={inputClass} />
+          <input name="moveInDate" type="date" min={todayLocal()} max={maxMoveInLocal()} required value={form.moveInDate} onChange={update} className={inputClass} />
         </div>
 
         <div>

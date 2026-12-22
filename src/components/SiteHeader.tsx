@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import HeaderClient from "./HeaderClient";
 import FeedbackButton from "./FeedbackButton";
+import WhatsAppHelp from "./WhatsAppHelp";
 
 export default async function SiteHeader() {
   const supabase = await createClient();
@@ -8,7 +9,14 @@ export default async function SiteHeader() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return <HeaderClient viewer={null} />;
+  if (!user) {
+    return (
+      <>
+        <HeaderClient viewer={null} />
+        <WhatsAppHelp />
+      </>
+    );
+  }
 
   const { data: p } = await supabase
     .from("profiles")
@@ -44,7 +52,12 @@ export default async function SiteHeader() {
         }}
       />
       {/* Feedback button: only for members who finished setup and are not suspended */}
-      {p?.user_type && !p?.is_suspended && <FeedbackButton />}
+      {p?.user_type && !p?.is_suspended && (
+        <>
+          <WhatsAppHelp above />
+          <FeedbackButton />
+        </>
+      )}
     </>
   );
 }

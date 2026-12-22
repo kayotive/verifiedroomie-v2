@@ -1,5 +1,6 @@
 "use client";
 
+import { APARTMENT_RENT_MAX, rentProblem } from "@/lib/sanity";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -44,7 +45,8 @@ export default function NewGroupForm({
     setError("");
     if (!state) return setError("Please choose the city or town.");
     if (!type) return setError("Please choose the apartment type.");
-    if (rentNum < 10000) return setError("Please enter the total yearly rent in naira.");
+    const rentIssue = rentProblem(rentNum, APARTMENT_RENT_MAX);
+    if (rentIssue) return setError(rentIssue.replace("yearly rent", "total yearly rent"));
     if (/\d/.test(about)) return setError("Numbers are not allowed in the description. Write them in words instead.");
     if (about.trim().length < 10) return setError("Please write at least 10 characters about your group.");
     if (!link.trim()) return setError("Please paste your WhatsApp group invite link. See the steps at the top of the page.");

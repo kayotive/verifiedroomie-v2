@@ -35,6 +35,10 @@ const groups: Group[] = [
         a: "Check your spam or junk folder first. The email comes from noreply@verifiedroomie.com. If it still isn't there after a few minutes, try registering again with the same email, or contact us using the details at the bottom of this page.",
       },
       {
+        q: "How do I get help?",
+        a: "Tap the green WhatsApp button in the bottom corner to chat with our team, or the blue Feedback button to send us a note inside the app. You can also use the contact details at the bottom of this page. Our WhatsApp chat is handled by WhatsApp, so only the messages you choose to send reach us there.",
+      },
+      {
         q: "Can I get alerts on my phone?",
         a: "Yes. Open your Profile or Notifications page and tap Turn on phone alerts. You'll get a buzz when someone sends or answers a request, even when the app is closed. On an iPhone, first add VerifiedRoomie to your Home Screen (iPhone software 16.4 or newer). Alerts keep working after you log out or the app signs you out, so you never miss one. You can turn them off at any time from your Profile page. If another person logs in on the same phone, your alerts stop on that phone.",
       },

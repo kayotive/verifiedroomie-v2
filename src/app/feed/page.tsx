@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import SearchFilters from "@/components/SearchFilters";
 import SaveButton from "@/components/SaveButton";
 import ShowProfileButton from "./ShowProfileButton";
+import GroupsRail from "@/components/GroupsRail";
 import CardConnect from "@/components/CardConnect";
 import { Avatar, EmptyState, SortTabs, ActivityBadge, isNew, timeAgo } from "@/components/ui";
 import {
@@ -346,6 +347,8 @@ export default async function FeedPage({
           </div>
         </div>
       </section>
+
+      <GroupsRail />
 
       <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
         {error ? (

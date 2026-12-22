@@ -1,5 +1,6 @@
 "use client";
 
+import { APARTMENT_RENT_MAX, RENT_MIN, maxMoveInLocal, moveInDateProblem, rentProblem, todayLocal } from "@/lib/sanity";
 import UploadPicker from "@/components/UploadPicker";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -72,7 +73,10 @@ export default function NewApartmentForm() {
       return setError("The area name can only contain letters, spaces and hyphens.");
     }
     const rentNum = Number(rent);
-    if (!(rentNum >= 10000)) return setError("Please enter the yearly rent in naira.");
+    const rentIssue = rentProblem(rentNum, APARTMENT_RENT_MAX);
+    if (rentIssue) return setError(rentIssue);
+    const dateIssue = moveInDateProblem(from);
+    if (dateIssue) return setError(dateIssue.replace("move-in date", "available-from date"));
     if (desc.trim().length < 10) return setError("Please write at least 10 characters about the apartment.");
     if (!phone.trim()) return setError("Please enter your WhatsApp number.");
     if (!agreed) return setError("Please tick the box to confirm you understand how your WhatsApp number is used.");
@@ -221,11 +225,11 @@ export default function NewApartmentForm() {
 
       <div>
         <label className={label}>Rent (₦ per year)</label>
-        <input type="number" min={10000} value={rent} onChange={(e) => setRent(e.target.value)} placeholder="900000" className={field} />
+        <input type="number" inputMode="numeric" step={1} min={RENT_MIN} max={APARTMENT_RENT_MAX} value={rent} onChange={(e) => setRent(e.target.value)} placeholder="900000" className={field} />
       </div>
       <div>
         <label className={label}>Available from (optional)</label>
-        <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={field} />
+        <input type="date" min={todayLocal()} max={maxMoveInLocal()} value={from} onChange={(e) => setFrom(e.target.value)} className={field} />
       </div>
       <div>
         <label className={label}>Your WhatsApp number</label>
