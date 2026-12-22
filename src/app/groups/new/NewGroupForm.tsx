@@ -27,6 +27,7 @@ export default function NewGroupForm({
   const [people, setPeople] = useState(3);
   const [about, setAbout] = useState("");
   const [link, setLink] = useState("");
+  const [shareNumber, setShareNumber] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -49,9 +50,8 @@ export default function NewGroupForm({
     if (rentIssue) return setError(rentIssue.replace("yearly rent", "total yearly rent"));
     if (/\d/.test(about)) return setError("Numbers are not allowed in the description. Write them in words instead.");
     if (about.trim().length < 10) return setError("Please write at least 10 characters about your group.");
-    if (!link.trim()) return setError("Please paste your WhatsApp group invite link. See the steps at the top of the page.");
-    if (!/^https:\/\/chat\.whatsapp\.com\//i.test(link.trim())) {
-      return setError("That does not look like a WhatsApp group link. It starts with https://chat.whatsapp.com/ . See the steps at the top of the page.");
+    if (link.trim() && !/^https:\/\/chat\.whatsapp\.com\//i.test(link.trim())) {
+      return setError("That does not look like a WhatsApp group link. It starts with https://chat.whatsapp.com/ . You can also leave it empty and add it later.");
     }
 
     setLoading(true);
@@ -62,7 +62,8 @@ export default function NewGroupForm({
       p_total_rent: rentNum,
       p_people_needed: people,
       p_about: about.trim(),
-      p_link: link.trim(),
+      p_link: link.trim() || null,
+      p_share_number: shareNumber,
     });
     setLoading(false);
     if (error) return setError(error.message);
@@ -197,9 +198,24 @@ export default function NewGroupForm({
         </p>
       </div>
 
+      <div className="rounded-2xl border border-green-200 bg-green-50 p-4">
+        <label className="flex items-start gap-3 text-sm text-green-900">
+          <input
+            type="checkbox"
+            checked={shareNumber}
+            onChange={(e) => setShareNumber(e.target.checked)}
+            className="mt-1 h-4 w-4 shrink-0"
+          />
+          <span>
+            <b>Let the people I accept message me on WhatsApp</b> until I add a group chat. They see my WhatsApp
+            number only after I accept them. They never see each other&apos;s numbers.
+          </span>
+        </label>
+      </div>
+
       <div>
         <label htmlFor="g-link" className={label}>
-          Paste your WhatsApp group link here
+          WhatsApp group link <span className="font-normal text-slate-500">(optional, add it later if you like)</span>
         </label>
         <input
           id="g-link"
@@ -210,8 +226,8 @@ export default function NewGroupForm({
           autoComplete="off"
         />
         <p className={help}>
-          Do not have it yet? Follow the three steps at the top of this page. Only you and the people you accept can
-          see this link.
+          Already made a WhatsApp group for this? Paste its invite link. Only you and the people you accept can see
+          it. If not, no problem: start your group now and add the link when your first person joins.
         </p>
       </div>
 

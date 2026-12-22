@@ -72,6 +72,9 @@ type Detail = {
   members: Member[];
   requests: Request[] | null;
   link: string | null;
+  has_link?: boolean;
+  share_leader_number?: boolean | null;
+  leader_whatsapp?: string | null;
   viewer_is_admin: boolean;
 };
 
@@ -263,6 +266,58 @@ export default async function GroupPage({
           >
             Open the WhatsApp group
           </a>
+        </div>
+      )}
+
+      {/* No group chat yet: the leader is told what to do, members are told how to reach the leader */}
+      {isOwner && !g.link && live && (
+        <div className="mt-5 rounded-3xl border border-green-200 bg-green-50 p-5">
+          <p className="font-bold text-green-900">Make your group chat on WhatsApp</p>
+          <p className="mt-1 text-sm text-green-900">
+            Once people join, put everyone in one WhatsApp group and paste its invite link on this page. It takes a
+            minute:
+          </p>
+          <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-green-900">
+            <li>
+              In WhatsApp tap <b>New group</b>, pick one person (you can remove them later) and name it.
+            </li>
+            <li>
+              Open the group, tap its name, then <b>Invite to group via link</b> and <b>Copy link</b>.
+            </li>
+            <li>
+              Come back here, tap <b>Change the details of my group</b> below and paste the link.
+            </li>
+          </ol>
+          <p className="mt-3 text-xs text-green-800">
+            {g.share_leader_number === false
+              ? "Until then, accepted people cannot reach you. You can let them message you by ticking the WhatsApp box in the group details."
+              : "Until then, people you accept can message you on WhatsApp. They never see each other's numbers."}
+          </p>
+        </div>
+      )}
+      {isMember && !g.link && (
+        <div className="mt-5 rounded-3xl border border-green-200 bg-green-50 p-5">
+          <p className="font-bold text-green-900">The group chat is not ready yet</p>
+          {g.leader_whatsapp ? (
+            <>
+              <p className="mt-1 text-sm text-green-900">
+                Your group leader will add the WhatsApp group soon. Meanwhile you can message the leader on WhatsApp.
+                Only the leader&apos;s number is shown. You never see other members&apos; numbers.
+              </p>
+              <a
+                href={`https://wa.me/${g.leader_whatsapp}?text=${encodeURIComponent("Hi, I am in your VerifiedRoomie group.")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-block rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-green-700"
+              >
+                Message the leader on WhatsApp
+              </a>
+            </>
+          ) : (
+            <p className="mt-1 text-sm text-green-900">
+              Your group leader will add the WhatsApp group soon, and the link will appear here.
+            </p>
+          )}
         </div>
       )}
 
@@ -482,6 +537,7 @@ export default async function GroupPage({
             members={g.member_count}
             about={g.about}
             link={g.link ?? ""}
+            shareNumber={g.share_leader_number ?? true}
           />
         </section>
       )}

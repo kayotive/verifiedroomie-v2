@@ -17,6 +17,7 @@ export default function EditGroup({
   members,
   about: about0,
   link: link0,
+  shareNumber: shareNumber0,
 }: {
   groupId: string;
   type: string;
@@ -25,6 +26,7 @@ export default function EditGroup({
   members: number;
   about: string;
   link: string;
+  shareNumber: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -33,6 +35,7 @@ export default function EditGroup({
   const [people, setPeople] = useState(people0);
   const [about, setAbout] = useState(about0);
   const [link, setLink] = useState(link0);
+  const [shareNumber, setShareNumber] = useState(shareNumber0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -51,7 +54,8 @@ export default function EditGroup({
       p_total_rent: rentNum,
       p_people_needed: people,
       p_about: about.trim(),
-      p_link: link.trim(),
+      p_link: link.trim() || null,
+      p_share_number: shareNumber,
     });
     setLoading(false);
     if (error) return setError(error.message);
@@ -146,10 +150,18 @@ export default function EditGroup({
 
       <div>
         <label htmlFor="e-link" className={label}>
-          WhatsApp group invite link
+          WhatsApp group invite link {link0 ? "" : <span className="font-normal text-slate-500">(not added yet)</span>}
         </label>
-        <input id="e-link" value={link} onChange={(e) => setLink(e.target.value)} className={field} autoComplete="off" />
+        <input id="e-link" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://chat.whatsapp.com/..." className={field} autoComplete="off" />
+        <p className="mt-1 text-xs text-slate-500">Leave empty to keep it as it is.</p>
       </div>
+
+      <label className="flex items-start gap-3 text-sm text-slate-700">
+        <input type="checkbox" checked={shareNumber} onChange={(e) => setShareNumber(e.target.checked)} className="mt-1 h-4 w-4 shrink-0" />
+        <span>
+          Let people I accept message me on WhatsApp until a group chat link is added. They never see each other&apos;s numbers.
+        </span>
+      </label>
 
       {error && (
         <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">

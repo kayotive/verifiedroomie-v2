@@ -150,8 +150,17 @@ function build(n: Notification) {
     return {
       subject: "You have been accepted into a group",
       headline: message,
-      extra: "Open the group to find the WhatsApp chat and meet the people you will be looking with.",
+      extra: "Open the group page to find how to reach the leader and the WhatsApp chat, and meet the people you will be looking with.",
       buttonText: "Open the group",
+      url: absoluteLink(n.link, "/groups"),
+    };
+  }
+  if (kind === "group_chat_reminder") {
+    return {
+      subject: "Add your group's WhatsApp chat",
+      headline: message,
+      extra: "In WhatsApp: New group, then Invite to group via link, then Copy link. Paste it in your group details.",
+      buttonText: "Open my group",
       url: absoluteLink(n.link, "/groups"),
     };
   }

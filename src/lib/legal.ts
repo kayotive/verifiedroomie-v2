@@ -22,10 +22,10 @@ export const LEGAL_ADDRESS = "Abuja, Nigeria";
 export const SUPPORT_EMAIL = "askverifiedroomie@gmail.com";
 
 /** Shown at the top of every legal page. Update it each time the text changes. */
-export const LAST_UPDATED = "22 December 2026";
+export const LAST_UPDATED = "23 December 2026";
 
 /** Saved with each new account so there is a record of what they agreed to. */
-export const LEGAL_VERSION = "2026-12-22";
+export const LEGAL_VERSION = "2026-12-23";
 
 /**
  * True from the soft open (18 Dec 2026): real payments are open through Paystack.
@@ -159,7 +159,7 @@ export const terms: LegalDoc = {
       bullets: [
         "To join a group, a seeker sends a request that costs one Connect Point. A group leader can also invite a seeker who has switched on \"Open to being invited\". An invitation costs the leader one Connect Point. Accepting an invitation is free.",
         "The leader accepts or declines requests. A declined request or a declined invitation is not refunded. A request or invitation that nobody answers within 3 days ends by itself and the point is returned. If you join a group yourself, your other waiting requests are cancelled and their points are not returned. Points are also returned if the group is closed, marked as housed or deleted, if it fills up while an invitation is waiting, or if the person joins another group or deletes their account.",
-        "The group's WhatsApp chat link is shown only to the leader and accepted members. Do not share it with anyone else.",
+        "The group's WhatsApp chat link is shown only to the leader and accepted members. Do not share it with anyone else. A leader can start a group without a chat link. Until a link is added, a leader may choose to let the people they accept see and message the leader's own WhatsApp number. Members never see each other's numbers in the app.",
         "A leader may remove a member. A removed person cannot ask to join that group again and cannot be invited to it again. A person who leaves by choice may return once. After leaving a second time, they cannot ask to join that group again.",
         "A leader cannot simply walk away. A leader who wants to leave must first make another member the leader. A leader cannot close a group while other people are in it, except to say the group has found a place. If a leader is away for 14 days, leadership passes to the member who has been in the group longest.",
         "A group that is open for 30 days without filling up pauses itself. The leader can open it again.",
@@ -382,7 +382,7 @@ export const privacy: LegalDoc = {
       bullets: [
         "Other users can see your profile photo, full name, age, gender, occupation, smoking preference, religion if you gave it, your bio, your badges, and the city or area you are looking in. Listing details are shown on the listing.",
         "Your phone number is shown only to the person you are connected with, after a request is accepted.",
-        "Members of a group can see each other's profile details, and the group's WhatsApp chat link. The leader of an open group can see the profile of seekers who have switched on \"Open to being invited\" and match the group's gender and area.",
+        "Members of a group can see each other's profile details, and the group's WhatsApp chat link. If a group leader switches it on, accepted members can also see the leader's WhatsApp number until a chat link is added. Members never see each other's phone numbers. The leader of an open group can see the profile of seekers who have switched on \"Open to being invited\" and match the group's gender and area.",
         "An agent's WhatsApp number is shown to the seeker, or the group leader, who contacts that agent. An agent sees that person's first name and photo when they contact them, and, for a group, the group's area and total budget.",
         "Your email address is never shown to other users.",
         "Your date of birth is not shown to other users. They see your age only.",

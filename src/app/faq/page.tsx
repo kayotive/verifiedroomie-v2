@@ -112,7 +112,7 @@ const groups: Group[] = [
       },
       {
         q: "When do I see someone's phone number?",
-        a: "Only after your request is accepted. The number then appears on your Requests page. We don't show phone numbers before that, and we don't put them in emails. In a group, members share the group's WhatsApp chat instead. A group leader sees an agent's WhatsApp number after contacting that agent.",
+        a: "Only after your request is accepted. The number then appears on your Requests page. We don't show phone numbers before that, and we don't put them in emails. In a group, members share the group's WhatsApp chat instead. Until the leader has made that chat, the leader may let accepted members message the leader's own WhatsApp number. Group members never see each other's numbers in the app. A group leader sees an agent's WhatsApp number after contacting that agent.",
       },
       {
         q: "What happens if my request is declined?",
@@ -211,6 +211,10 @@ const groups: Group[] = [
       {
         q: "What is a search group?",
         a: "A group of seekers of the same gender who look for a place together. Anyone without an apartment can start one for free. Others ask to join (one Connect Point), or the leader invites people who switched on “Open to being invited” (one Connect Point for the leader).",
+      },
+      {
+        q: "Do I need a WhatsApp group to start a group?",
+        a: "No. You can start a group straight away and add the WhatsApp group link later, when your first person joins. Until then, you can let the people you accept message your own WhatsApp number. They never see each other's numbers.",
       },
       {
         q: "Who sees the group's WhatsApp chat?",
