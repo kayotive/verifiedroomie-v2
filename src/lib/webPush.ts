@@ -1,4 +1,7 @@
-import webpush from "web-push";
+import * as webpushModule from "web-push";
+
+// web-push is an older CommonJS package; depending on the bundler the tool sits on `.default` or on the module itself.
+const webpush = ((webpushModule as unknown as { default?: typeof webpushModule }).default ?? webpushModule) as typeof webpushModule;
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 // Only things a person should act on quickly become a phone alert. Everything still shows in the bell,
