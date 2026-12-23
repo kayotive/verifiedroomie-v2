@@ -7,6 +7,7 @@ import LocationSelect from "@/components/LocationSelect";
 import PhotoPicker from "@/components/PhotoPicker";
 import TypePicker from "@/components/TypePicker";
 import { compressImage } from "@/lib/compressImage";
+import { ListingFields, useListingDraft } from "@/components/ListingFields";
 
 type Status = "owner" | "seeker" | "agent";
 
@@ -24,6 +25,9 @@ export default function OnboardingPage() {
   // People who signed up through the agent link skip the role choice
   const [isAgent, setIsAgent] = useState(false);
   const [ready, setReady] = useState(false);
+  // Owners can add their apartment right here. It is optional.
+  const draft = useListingDraft();
+  const [profileSaved, setProfileSaved] = useState(false);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -47,6 +51,11 @@ export default function OnboardingPage() {
   }
 
   async function handleContinue() {
+    if (profileSaved) {
+      router.push("/dashboard");
+      router.refresh();
+      return;
+    }
     if (!file) {
       setError("Please add a profile photo.");
       return;
@@ -58,6 +67,16 @@ export default function OnboardingPage() {
     if (status === "seeker" && !lookingState) {
       setError("Please choose where you are looking.");
       return;
+    }
+
+    // The apartment is optional. If the owner started filling it in, it must be complete.
+    const addListing = status === "owner" && draft.started;
+    if (addListing) {
+      const problem = draft.validate();
+      if (problem) {
+        setError(`Your apartment: ${problem} Or tap "Skip the apartment for now" to add it later.`);
+        return;
+      }
     }
 
     setLoading(true);
@@ -104,6 +123,19 @@ export default function OnboardingPage() {
     if (updateError) {
       setError(updateError.message);
       return;
+    }
+
+    setProfileSaved(true);
+
+    if (addListing) {
+      const failed = await draft.submit(supabase, user.id);
+      if (failed) {
+        setLoading(false);
+        setError(
+          `Your profile is saved, but the apartment did not upload: ${failed} You can add it again from your dashboard.`
+        );
+        return;
+      }
     }
 
     router.push(status === "agent" ? "/agent" : "/dashboard");
@@ -181,6 +213,35 @@ export default function OnboardingPage() {
         </div>
       )}
 
+      {status === "owner" && !profileSaved && (
+        <div className="flex flex-col gap-4 rounded-2xl border border-emerald-200 bg-white p-4">
+          <div>
+            <h2 className="text-lg font-semibold text-gray-900">
+              Add your apartment now <span className="text-sm font-normal text-gray-500">(optional)</span>
+            </h2>
+            <p className="mt-1 text-sm text-gray-600">
+              You can list it right here with photos from your camera or phone. Not at home, or no photos yet? Leave
+              this empty and tap Continue. You can list it from your dashboard later. Our team checks every profile and
+              apartment before people trust it.
+            </p>
+          </div>
+          <ListingFields draft={draft} />
+          {draft.started && (
+            <button
+              type="button"
+              onClick={() => {
+                draft.reset();
+                setError("");
+              }}
+              className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+            >
+              Skip the apartment for now
+            </button>
+          )}
+          {draft.error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{draft.error}</p>}
+        </div>
+      )}
+
       {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
       <button
@@ -188,7 +249,7 @@ export default function OnboardingPage() {
         disabled={loading || !ready}
         className="rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
       >
-        {loading ? "Saving..." : "Continue"}
+        {loading ? (draft.started && status === "owner" ? "Uploading, please wait..." : "Saving...") : profileSaved ? "Go to my dashboard" : "Continue"}
       </button>
     </main>
   );

@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import PasswordInput from "@/components/PasswordInput";
 import TurnstileBox, { TURNSTILE_ENABLED } from "@/components/TurnstileBox";
 import { checkBio } from "@/lib/bioCheck";
-import { checkFullName, checkEmail } from "@/lib/validators";
+import { checkFullName, checkEmail, tidyName, NAME_MAX } from "@/lib/validators";
 import { checkPhone } from "@/lib/phoneCheck";
 import { LEGAL_VERSION } from "@/lib/legal";
 
@@ -85,7 +85,8 @@ export default function RegisterForm({ agent }: { agent: boolean }) {
       return;
     }
 
-    const nameCheck = checkFullName(form.fullName);
+    const tidyFull = tidyName(form.fullName);
+    const nameCheck = checkFullName(tidyFull);
     if (!nameCheck.ok) {
       setError(nameCheck.message);
       return;
@@ -136,8 +137,8 @@ export default function RegisterForm({ agent }: { agent: boolean }) {
         captchaToken: captchaToken || undefined,
         emailRedirectTo: `${window.location.origin}/auth/confirm`,
         data: {
-          full_name: form.fullName.trim().replace(/\s+/g, " "),
-          first_name: form.fullName.trim().split(/\s+/)[0],
+          full_name: tidyFull,
+          first_name: tidyFull.split(/\s+/)[0],
           phone: phoneCheck.phone,
           date_of_birth: form.dateOfBirth,
           gender: form.gender,
@@ -221,7 +222,17 @@ export default function RegisterForm({ agent }: { agent: boolean }) {
 
         <div>
           <label className={labelClass}>Full Name</label>
-          <input name="fullName" required value={form.fullName} onChange={update} className={inputClass} />
+          <input
+            name="fullName"
+            required
+            maxLength={NAME_MAX}
+            autoCapitalize="words"
+            value={form.fullName}
+            onChange={update}
+            onBlur={() => setForm((f) => ({ ...f, fullName: tidyName(f.fullName) }))}
+            className={inputClass}
+          />
+          <p className="mt-1 text-xs text-gray-500">Your real name. We start each name with a capital letter for you.</p>
         </div>
 
         <div>
