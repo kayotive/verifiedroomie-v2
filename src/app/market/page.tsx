@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import MarketFilters from "@/components/MarketFilters";
+import OwnerTabs from "@/components/OwnerTabs";
 import { EmptyState, timeAgo } from "@/components/ui";
 import { HomeIcon, MapPinIcon } from "@/components/icons";
 import { LOCATIONS, areaText, lookingText } from "@/lib/locations";
@@ -17,6 +18,7 @@ type Row = {
   contribution_amount: number | null;
   move_in_date: string | null;
   created_at: string;
+  cover_path: string | null;
   total_count: number;
   avg_rent: number | null;
   min_rent: number | null;
@@ -98,10 +100,12 @@ export default async function MarketPage({
     <main>
       <section className="border-b border-slate-100 bg-linear-to-b from-brand-50 to-white">
         <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Similar listings</h1>
+          <OwnerTabs active="similar" />
+          <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Similar listings</h1>
           <p className="mt-1 max-w-2xl text-slate-600">
-            See what other owners ask for their rooms, so you can price yours fairly. This page is for looking only:
-            names, photos, exact places and contact details are not shown.
+            See what other owners ask for their rooms, so you can price and present yours well. This page is for looking
+            only: you see the first photo of the room, the apartment type, the area and the rent. Names, exact places
+            and contact details are not shown.
           </p>
           <div className="mt-6">
             <MarketFilters state={state} area={area} type={type} />
@@ -143,7 +147,22 @@ export default async function MarketPage({
             </p>
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {rows.map((r, i) => (
-                <li key={i} className="rounded-2xl bg-white p-5 shadow-card ring-1 ring-slate-200">
+                <li key={i} className="overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-slate-200">
+                  <div className="relative aspect-[4/3] bg-slate-100">
+                    {r.cover_path ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={supabase.storage.from("listing-media").getPublicUrl(r.cover_path).data.publicUrl}
+                        alt="Apartment"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center bg-linear-to-br from-brand-50 to-brand-100 text-brand-300">
+                        <HomeIcon className="h-12 w-12" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-5">
                   <span className="rounded-md bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-700">
                     {typeLabels[r.apartment_type ?? "other"] ?? "Other"}
                   </span>
@@ -156,6 +175,7 @@ export default async function MarketPage({
                     <span className="truncate">{r.area}</span>
                   </p>
                   <p className="mt-2 text-xs text-slate-500">Posted {timeAgo(r.created_at)}</p>
+                  </div>
                 </li>
               ))}
             </ul>

@@ -20,6 +20,17 @@ const sections = [
     ],
   },
   {
+    icon: "🤝",
+    title: "If you connect with another seeker",
+    tips: [
+      "A badge does not make someone safe to live with. Read their profile, ask questions, and take your time before you decide.",
+      "Keep your first conversations on the phone or WhatsApp. Do not share your ID, bank details or home address until you trust the person.",
+      "Never send money to another seeker to \"reserve\" a place or share a deposit before you have both seen the apartment and met the owner.",
+      "Meet in daylight, in a public place, with someone else knowing where you are.",
+      "If someone makes you uncomfortable, use Block and Report. You can also switch off \"Show me to other seekers\" in the Seekers tab at any time.",
+    ],
+  },
+  {
     icon: "👥",
     title: "If you search in a group",
     tips: [

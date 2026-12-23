@@ -1,3 +1,4 @@
+import OwnerTabs from "@/components/OwnerTabs";
 import { ownerGiftActive, OWNER_GIFT_LAST_DAY } from "@/lib/promo";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -224,9 +225,8 @@ export default async function DashboardPage() {
 )}
 {/* Listings */}
       <section className="mt-10">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-extrabold tracking-tight text-slate-900">Your listings</h2>
-          
+        <div className="mb-4">
+          <OwnerTabs active="mine" />
         </div>
 
         {listings.length > 0 && listings.some((l) => !l.listing_media.some((m) => m.category === "owner_in_room")) && (

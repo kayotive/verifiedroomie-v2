@@ -17,6 +17,8 @@ export default function MarketFilters({
   action = "/market",
   showType = true,
   buttonText = "Show rents",
+  showGender = false,
+  gender = "",
 }: {
   state: string;
   area: string;
@@ -24,14 +26,16 @@ export default function MarketFilters({
   action?: string;
   showType?: boolean;
   buttonText?: string;
+  showGender?: boolean;
+  gender?: string;
 }) {
   const [st, setSt] = useState(state);
   const loc = LOCATIONS.find((l) => l.state === st);
-  const active = [state, area, showType ? type : ""].filter(Boolean).length;
+  const active = [state, area, showType ? type : "", showGender ? gender : ""].filter(Boolean).length;
 
   return (
     <form method="get" action={action} className="rounded-3xl border border-slate-200 bg-white p-4 shadow-card sm:p-5">
-      <div className={`grid gap-3 ${showType ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+      <div className={`grid gap-3 ${showType || showGender ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
         <div>
           <label htmlFor="mk-state" className={label}>City or town</label>
           <select id="mk-state" name="state" value={st} onChange={(e) => setSt(e.target.value)} className={field}>
@@ -50,6 +54,16 @@ export default function MarketFilters({
             ))}
           </select>
         </div>
+        {showGender && (
+          <div>
+            <label htmlFor="mk-gender" className={label}>Gender</label>
+            <select id="mk-gender" name="gender" defaultValue={gender} className={field}>
+              <option value="">Men and women</option>
+              <option value="male">Men</option>
+              <option value="female">Women</option>
+            </select>
+          </div>
+        )}
         {showType && (
         <div>
           <label htmlFor="mk-type" className={label}>Apartment type</label>

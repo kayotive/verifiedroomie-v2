@@ -40,7 +40,7 @@ const groups: Group[] = [
       },
       {
         q: "Can I see what other owners charge?",
-        a: "Yes. If you have an apartment, open Similar listings in the menu. You can see the apartment type, the area, the yearly rent and when it was posted, so you can price your room fairly. It is for looking only: you cannot see the other owner's name, photos, exact place or contact details, and they cannot see yours there.",
+        a: "Yes. If you have an apartment, open the Similar listings tab next to Your listings on your dashboard. You can see the first photo of the room, the apartment type, the area, the yearly rent and when it was posted, so you can price and present your room well. It is for looking only: you cannot see the other owner's name, their own photo, the exact place or contact details, and they cannot see yours there.",
       },
       {
         q: "Can I get alerts on my phone?",
@@ -214,7 +214,7 @@ const groups: Group[] = [
     items: [
       {
         q: "Can I connect with another seeker without forming a group?",
-        a: "Yes. Open Find roommates and switch on “Let other seekers find me”. You can then see other seekers of your gender who also switched it on and look in your city or town. Tap Connect to send a request (one Connect Point, returned if they do not answer in 7 days). If they accept, you both see each other's phone number. Until then they only see your photo, first name, age, About text and the area you are looking in. You can switch it off at any time.",
+        a: "Yes. Open the Seekers tab. You can see other seekers, men and women, and filter by city, area or gender. Tap Connect to send a request (one Connect Point, returned if they do not answer in 7 days). If they accept, you both see each other's phone number. Until then they only see your photo, first name, age, gender, occupation, About text and the area you are looking in. If you prefer not to be shown, switch off “Show me to other seekers” at the top of the Seekers tab.",
       },
       {
         q: "What is a search group?",

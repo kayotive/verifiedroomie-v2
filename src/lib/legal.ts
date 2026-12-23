@@ -149,6 +149,16 @@ export const terms: LegalDoc = {
         "Do not put phone numbers or other contact details in your bio, listing description or photos. Contact details are shared only through the connection process described below.",
         "We may hide, edit or remove any listing that breaks these Terms. When we remove a listing, the owner is told why.",
         "A listing that copies another person's photos or text may be treated as a duplicate and removed.",
+        "Other owners can see your listing on a read-only \"Similar listings\" page: the apartment type, area, yearly rent, how long ago it was posted and the first photo of the room. They do not see your name, your own photo, the exact address or your contact details.",
+      ],
+    },
+    {
+      heading: "Seekers connecting with each other",
+      bullets: [
+        "Seekers can see other seekers, men and women, and ask to connect without forming a group. This is on by default and each seeker can switch it off in the Seekers tab.",
+        "Sending a roommate request costs one connect point. Accepting is free. A declined request or a request you cancel yourself is not refunded. A request that is not answered within 7 days ends by itself and the point is returned. The point is also returned if the other person deletes their account or stops being a seeker.",
+        "Phone numbers are shared only after the other seeker accepts. Do not use these requests for dating, adverts or anything other than finding a housemate. Use Report or Block if someone breaks the Community Guidelines.",
+        "We do not check a seeker's background beyond the badges shown on their profile. You are responsible for deciding whether to live with someone. Read our Safety tips first.",
       ],
     },
     {
@@ -311,7 +321,7 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Groups",
-          text: "the groups you start or join (area, budget, number of people wanted, a description and the WhatsApp chat link you add), your requests and invitations, your \"Open to being invited\" and \"Let other seekers find me\" settings, your roommate requests (who you asked, who asked you, and the answer), and a record of who was in each group, including who left or was removed, and when.",
+          text: "the groups you start or join (area, budget, number of people wanted, a description and the WhatsApp chat link you add), your requests and invitations, your \"Open to being invited\" and \"Show me to other seekers\" settings, your roommate requests (who you asked, who asked you, and the answer), and a record of who was in each group, including who left or was removed, and when.",
         },
         {
           label: "Agents",
@@ -383,7 +393,9 @@ export const privacy: LegalDoc = {
         "Other users can see your profile photo, full name, age, gender, occupation, smoking preference, religion if you gave it, your bio, your badges, and the city or area you are looking in. Listing details are shown on the listing.",
         "Your phone number is shown only to the person you are connected with, after a request is accepted.",
         "Members of a group can see each other's profile details, and the group's WhatsApp chat link. The group leader also sees the WhatsApp number of each member they accept, and, if the leader switches it on, accepted members can see the leader's WhatsApp number. Members never see each other's phone numbers. The leader of an open group can see the profile of seekers who have switched on \"Open to being invited\" and match the group's gender and area.",
-        "Roommate requests between seekers: this is off by default. A seeker who switches on \"Let other seekers find me\" can see, and be seen by, other seekers of the same gender who also switched it on and look in the same city or town. Those seekers see your profile photo, first name, age, gender, occupation, smoking preference, bio and the area you are looking in. They never see your phone number, last name, date of birth or the apartment type you want. A request costs the sender one connect point. It is returned if the request is not answered within 7 days, or the other person deletes their account or stops being a seeker. It is not returned if the request is declined or the sender cancels it. Your phone number is shown to the other seeker only after you accept their request, and theirs to you. You can switch the setting off at any time and you will no longer appear in the list.",
+        "Other seekers: seekers can see each other, men and women, in a \"Seekers\" tab. Another seeker sees your profile photo, first name, age, gender, occupation, smoking preference, About text and the area you are looking in. They do not see your phone number, last name, date of birth or the apartment type you want. This is on by default, and you can switch it off at any time with \"Show me to other seekers\" in the Seekers tab. When it is off you disappear from the list and nobody can send you a roommate request.",
+        "Roommate requests between seekers: a request costs the sender one connect point. It is returned if the request is not answered within 7 days, or the other person deletes their account or stops being a seeker. It is not returned if the request is declined or the sender cancels it. Your phone number is shown to the other seeker only after you accept their request, and theirs to you.",
+        "Other owners: an owner can look at other owners' listings on a read-only \"Similar listings\" page. They see the apartment type, the area, the yearly rent, how long ago it was posted and the first photo of the room. They never see your name, your own photo, the exact address or your contact details. A photo of you in the room is never shown there.",
         "An agent's WhatsApp number is shown to the seeker, or the group leader, who contacts that agent. An agent sees that person's first name and photo when they contact them, and, for a group, the group's area and total budget.",
         "Your email address is never shown to other users.",
         "Your date of birth is not shown to other users. They see your age only.",
@@ -548,6 +560,7 @@ export const guidelines: LegalDoc = {
         "Keep phone numbers out of your bio, listing and photos. Numbers are shared only after a request is accepted.",
         "Reply to requests, or decline them politely, so nobody is left waiting.",
         "In a search group, be honest about your budget and plans, be fair when you accept or remove people, and hand over leadership if you can no longer lead.",
+        "When you ask another seeker to connect, be honest and respectful, send a request only if you really want a housemate, and accept a no politely.",
         "Agents: post only apartments that are really available and that you may rent out, confirm availability, mark an apartment as rented once it is taken, and reply to groups quickly (within 3 days).",
         "Obey the laws of Nigeria.",
       ],

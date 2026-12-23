@@ -35,7 +35,7 @@ type Person = {
   relation: "sent" | "received" | "connected" | null;
 };
 
-/** Seekers browsing other seekers. Only people who switched "Let other seekers find me" on, same gender. */
+/** Seekers browsing other seekers (men and women). Anyone who switched "Show me to other seekers" off is left out. */
 export default async function RoommatesPage({
   searchParams,
 }: {
@@ -50,7 +50,7 @@ export default async function RoommatesPage({
 
   const { data: me } = await supabase
     .from("profiles")
-    .select("user_type, connect_points, photo_status, looking_state, looking_area")
+    .select("user_type, connect_points")
     .eq("id", user.id)
     .single();
   if (!me?.user_type) redirect("/onboarding");
@@ -60,6 +60,7 @@ export default async function RoommatesPage({
   const loc = LOCATIONS.find((l) => l.state === sp.state);
   const state = loc ? loc.state : "";
   const area = loc && loc.areas.includes(sp.area ?? "") ? (sp.area as string) : "";
+  const gender = sp.gender === "male" || sp.gender === "female" ? sp.gender : "";
   const page = Math.max(1, parseInt(sp.page ?? "1") || 1);
 
   const [{ data: visible }, { data: res }, { data: waitingCount }] = await Promise.all([
@@ -67,6 +68,7 @@ export default async function RoommatesPage({
     supabase.rpc("list_roommates", {
       p_state: state || null,
       p_area: area || null,
+      p_gender: gender || null,
       p_limit: PAGE_SIZE,
       p_offset: (page - 1) * PAGE_SIZE,
     }),
@@ -82,6 +84,7 @@ export default async function RoommatesPage({
   const params = new URLSearchParams();
   if (state) params.set("state", state);
   if (area) params.set("area", area);
+  if (gender) params.set("gender", gender);
   const href = (p: number) => {
     const q = new URLSearchParams(params);
     if (p > 1) q.set("page", String(p));
@@ -97,7 +100,7 @@ export default async function RoommatesPage({
             <div>
               <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Find a roommate</h1>
               <p className="mt-1 max-w-2xl text-slate-600">
-                Other seekers of your gender who also want to share. Connect with one, find a place together, or start a
+                Other seekers who also want to share. Connect with one, find a place together, or start a
                 group. Sending a request costs 1 Connect Point and comes back if it is not answered in 7 days.
               </p>
             </div>
@@ -120,26 +123,27 @@ export default async function RoommatesPage({
           <SeekerTabs active="roommates" waiting={waiting} />
 
           <div className="mt-5">
-            <VisibleToSeekers initial={isOn} photoOk={me.photo_status === "approved"} />
+            <VisibleToSeekers initial={isOn} />
           </div>
 
-          {isOn && (
-            <div className="mt-5">
-              <MarketFilters state={state} area={area} action="/roommates" showType={false} buttonText="Show seekers" />
-            </div>
-          )}
+          <div className="mt-5">
+            <MarketFilters
+              state={state}
+              area={area}
+              action="/roommates"
+              showType={false}
+              showGender
+              gender={gender}
+              buttonText="Show seekers"
+            />
+          </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-        {!isOn ? (
-          <EmptyState icon={UsersIcon} title="Switch on the setting above to see other seekers">
-            You see other seekers only if you let them see you too. Your phone number is never shown until you accept a
-            request.
-          </EmptyState>
-        ) : people.length === 0 ? (
+        {people.length === 0 ? (
           <EmptyState icon={UsersIcon} title="No seekers to show yet">
-            Nobody of your gender has switched this on {where ? `in ${where}` : "here"} yet. Try a wider area, or check
+            No other seekers {where ? `are showing in ${where}` : "are showing here"} yet. Try a wider area, or check
             back soon. You can also start a group from the Groups page.
           </EmptyState>
         ) : (
