@@ -1,4 +1,5 @@
 import OwnerTabs from "@/components/OwnerTabs";
+import { HowToBanner } from "@/components/HowToVideo";
 import { ownerGiftActive, OWNER_GIFT_LAST_DAY } from "@/lib/promo";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -223,8 +224,10 @@ export default async function DashboardPage() {
     </ul>
   </section>
 )}
-{/* Listings */}
-      <section className="mt-10">
+<HowToBanner className="mt-5" />
+
+      {/* Listings */}
+      <section className="mt-6">
         <div className="mb-4">
           <OwnerTabs active="mine" />
         </div>

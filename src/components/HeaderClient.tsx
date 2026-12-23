@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { goOffline } from "@/lib/presence";
 import Logo from "./Logo";
+import { HowToMenuButton, HowToVideoModal } from "./HowToVideo";
 import { ChevronDownIcon, MenuIcon, XIcon } from "./icons";
 
 export type Viewer = {
@@ -335,6 +336,7 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
                     </p>
                   </div>
                   <div className="py-1.5">
+                    <HowToMenuButton onDone={close} />
                     <Link href="/profile" onClick={close} className={itemClass}>
                       My profile
                     </Link>
@@ -391,6 +393,11 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
 
       {menuOpen && !limited && (
         <div className={`border-t border-slate-100 bg-white px-5 pb-4 pt-2 ${wide ? "lg:hidden" : "md:hidden"}`}>
+          {viewer && (
+            <div className="pt-1">
+              <HowToMenuButton onDone={close} />
+            </div>
+          )}
           <nav className="flex flex-col gap-1" aria-label="Mobile">
             {links.map((l) => (
               <Link
@@ -424,6 +431,7 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
           )}
         </div>
       )}
+      {viewer && <HowToVideoModal />}
     </header>
   );
 }

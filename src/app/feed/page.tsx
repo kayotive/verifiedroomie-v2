@@ -7,6 +7,7 @@ import SaveButton from "@/components/SaveButton";
 import ShowProfileButton from "./ShowProfileButton";
 import GroupsRail from "@/components/GroupsRail";
 import SeekerTabs from "@/components/SeekerTabs";
+import { HowToBanner } from "@/components/HowToVideo";
 import CardConnect from "@/components/CardConnect";
 import { Avatar, EmptyState, SortTabs, ActivityBadge, isNew, timeAgo } from "@/components/ui";
 import {
@@ -284,6 +285,8 @@ export default async function FeedPage({
               )}
             </div>
           </div>
+
+          <HowToBanner className="mb-4" />
 
           <SeekerTabs active="listings" />
 
