@@ -399,7 +399,7 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
                 onClick={close}
                 className={`${navLinkClass(l.href)} py-3 text-base`}
               >
-                {l.label}
+                {l.short ?? l.label}
                 {badge(l.badge)}
               </Link>
             ))}

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import AutoFilterForm from "@/components/AutoFilterForm";
 import { GROUP_LOCATIONS, GROUP_TYPE_LABELS } from "@/lib/groups";
 import { stateLabel } from "@/lib/locations";
 
@@ -22,15 +23,13 @@ export default function GroupFilters({
   sort: string;
 }) {
   const [st, setSt] = useState(state);
+  // Keep the city or town in step with the address (for example after Clear)
+  useEffect(() => setSt(state), [state]);
   const loc = GROUP_LOCATIONS.find((l) => l.state === st);
   const active = [state, area, type].filter(Boolean).length;
 
   return (
-    <form
-      method="get"
-      action="/groups"
-      className="rounded-3xl border border-slate-200 bg-white p-4 shadow-card sm:p-5"
-    >
+    <AutoFilterForm key={[state, area, type, sort].join("|")} action="/groups" className="rounded-3xl border border-slate-200 bg-white p-4 shadow-card sm:p-5">
       {sort && sort !== "recent" && <input type="hidden" name="sort" value={sort} />}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-3">
@@ -89,12 +88,7 @@ export default function GroupFilters({
         </div>
 
         <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-3">
-          <button
-            type="submit"
-            className="flex-1 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
-          >
-            Search
-          </button>
+
           {active > 0 && (
             <Link
               href="/groups"
@@ -105,6 +99,6 @@ export default function GroupFilters({
           )}
         </div>
       </div>
-    </form>
+    </AutoFilterForm>
   );
 }

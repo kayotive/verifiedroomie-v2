@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import AutoFilterForm from "@/components/AutoFilterForm";
 import { LOCATIONS } from "@/lib/locations";
 
 const field =
@@ -39,15 +40,12 @@ export default function SearchFilters({
   hideConnected?: boolean;
 }) {
   const [st, setSt] = useState(state);
+  useEffect(() => setSt(state), [state]);
   const loc = LOCATIONS.find((l) => l.state === st);
   const active = [state, area, isGender, prefGender, type, hideConnected].filter(Boolean).length;
 
   return (
-    <form
-      method="get"
-      action={action}
-      className="rounded-3xl border border-slate-200 bg-white p-4 shadow-card sm:p-5"
-    >
+    <AutoFilterForm key={[state, area, isGender, prefGender, type, sort, hideConnected].join("|")} action={action} className="rounded-3xl border border-slate-200 bg-white p-4 shadow-card sm:p-5">
       {sort && sort !== "recent" && <input type="hidden" name="sort" value={sort} />}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
@@ -133,12 +131,7 @@ export default function SearchFilters({
         <div
           className={`flex items-center gap-2 sm:col-span-2 ${mode === "people" ? "lg:col-span-8" : "lg:col-span-4"}`}
         >
-          <button
-            type="submit"
-            className="flex-1 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
-          >
-            Search
-          </button>
+
           {active > 0 && (
             <Link
               href={action}
@@ -162,6 +155,6 @@ export default function SearchFilters({
             : "Hide people I've already connected with"}
         </label>
       </div>
-    </form>
+    </AutoFilterForm>
   );
 }

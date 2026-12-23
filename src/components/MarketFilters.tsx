@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import AutoFilterForm from "@/components/AutoFilterForm";
 import Link from "next/link";
 import { LOCATIONS } from "@/lib/locations";
 import { TYPE_OPTIONS } from "@/lib/apartmentTypes";
@@ -16,7 +17,6 @@ export default function MarketFilters({
   type = "",
   action = "/market",
   showType = true,
-  buttonText = "Show rents",
   showGender = false,
   gender = "",
 }: {
@@ -25,16 +25,16 @@ export default function MarketFilters({
   type?: string;
   action?: string;
   showType?: boolean;
-  buttonText?: string;
   showGender?: boolean;
   gender?: string;
 }) {
   const [st, setSt] = useState(state);
+  useEffect(() => setSt(state), [state]);
   const loc = LOCATIONS.find((l) => l.state === st);
   const active = [state, area, showType ? type : "", showGender ? gender : ""].filter(Boolean).length;
 
   return (
-    <form method="get" action={action} className="rounded-3xl border border-slate-200 bg-white p-4 shadow-card sm:p-5">
+    <AutoFilterForm key={[state, area, type, gender].join("|")} action={action} className="rounded-3xl border border-slate-200 bg-white p-4 shadow-card sm:p-5">
       <div className={`grid gap-3 ${showType || showGender ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
         <div>
           <label htmlFor="mk-state" className={label}>City or town</label>
@@ -77,13 +77,11 @@ export default function MarketFilters({
         )}
       </div>
       <div className="mt-3 flex items-center gap-3">
-        <button type="submit" className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
-          {buttonText}
-        </button>
+
         {active > 0 && (
           <Link href={action} className="text-sm font-semibold text-slate-600 hover:text-slate-900">Clear</Link>
         )}
       </div>
-    </form>
+    </AutoFilterForm>
   );
 }

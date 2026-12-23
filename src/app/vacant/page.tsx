@@ -1,3 +1,4 @@
+import AutoFilterForm from "@/components/AutoFilterForm";
 import ClaimRefund from "./ClaimRefund";
 import Link from "next/link";
 import PointsChip from "@/components/PointsChip";
@@ -166,7 +167,7 @@ export default async function VacantPage({
               </div>
               )}
 
-              <form method="get" className="mt-5 flex flex-wrap items-center gap-3">
+              <AutoFilterForm key={[state, type, withinBudget].join("|")} className="mt-5 flex flex-wrap items-center gap-3">
                 <select name="state" defaultValue={state || "all"} className={select} aria-label="City or town">
                   <option value="all">All places</option>
                   {GROUP_LOCATIONS.map((l) => (
@@ -195,13 +196,8 @@ export default async function VacantPage({
                     Only within our budget ({naira(grp.total_rent)} a year)
                   </label>
                 )}
-                <button
-                  type="submit"
-                  className="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700"
-                >
-                  Show apartments
-                </button>
-              </form>
+
+              </AutoFilterForm>
 
               <p className="mt-3 text-sm text-slate-600">
                 Showing{" "}

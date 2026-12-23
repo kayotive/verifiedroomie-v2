@@ -2,6 +2,7 @@ import Link from "next/link";
 import PointsChip from "@/components/PointsChip";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import RpcButton from "@/components/RpcButton";
 import GroupFilters from "@/components/GroupFilters";
 import { Avatar, EmptyState, Pill, SortTabs, isNew, timeAgo } from "@/components/ui";
 import { UsersIcon } from "@/components/icons";
@@ -225,54 +226,67 @@ export default async function GroupsPage({
                 const left = g.people_needed - g.member_count;
                 return (
                   <li key={g.id}>
-                    <Link
-                      href={`/groups/${g.id}`}
-                      className="flex h-full flex-col rounded-3xl border border-slate-200 bg-white p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-md"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex min-w-0 items-center gap-3">
-                          <Avatar src={g.owner_avatar} name={g.owner_name} size={48} zoom={false} />
-                          <div className="min-w-0">
-                            <p className="truncate font-bold text-slate-900">
-                              {g.owner_name}
-                              {g.owner_age ? `, ${g.owner_age}` : ""}
-                            </p>
-                            <p className="text-xs text-slate-500">Started {timeAgo(g.created_at)}</p>
+                    <div className="flex h-full flex-col rounded-3xl border border-slate-200 bg-white p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-md">
+                      <Link href={`/groups/${g.id}`} className="flex flex-1 flex-col">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <Avatar src={g.owner_avatar} name={g.owner_name} size={48} zoom={false} />
+                            <div className="min-w-0">
+                              <p className="truncate font-bold text-slate-900">
+                                {g.owner_name}
+                                {g.owner_age ? `, ${g.owner_age}` : ""}
+                              </p>
+                              <p className="text-xs text-slate-500">Started {timeAgo(g.created_at)}</p>
+                            </div>
                           </div>
+                          {isNew(g.created_at) && <Pill tone="solid">New group</Pill>}
                         </div>
-                        {isNew(g.created_at) && <Pill tone="solid">New group</Pill>}
-                      </div>
 
-                      <p className="mt-4 text-2xl font-extrabold text-slate-900">
-                        {naira(g.per_person)}
-                        <span className="text-sm font-semibold text-slate-500"> / year each</span>
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        {naira(g.total_rent)} a year, shared by {g.people_needed} people
-                      </p>
+                        <p className="mt-4 text-2xl font-extrabold text-slate-900">
+                          {naira(g.per_person)}
+                          <span className="text-sm font-semibold text-slate-500"> / year each</span>
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          {naira(g.total_rent)} a year, shared by {g.people_needed} people
+                        </p>
 
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <Pill tone="brand">{GROUP_TYPE_LABELS[g.apartment_type] ?? g.apartment_type}</Pill>
-                        <Pill>📍 {groupPlace(g.state, g.area)}</Pill>
-                      </div>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <Pill tone="brand">{GROUP_TYPE_LABELS[g.apartment_type] ?? g.apartment_type}</Pill>
+                          <Pill>📍 {groupPlace(g.state, g.area)}</Pill>
+                        </div>
 
-                      <p className="mt-3 line-clamp-3 text-sm text-slate-600">{g.about}</p>
+                        <p className="mt-3 line-clamp-3 text-sm text-slate-600">{g.about}</p>
 
-                      <div className="mt-auto flex items-center justify-between pt-4">
-                        <span className="text-sm font-semibold text-slate-700">
+                        <p className="mt-auto pt-4 text-sm font-semibold text-slate-700">
                           {g.member_count} of {g.people_needed} joined
                           <span className="font-normal text-slate-500">
                             {" "}
                             · {left} {left === 1 ? "place" : "places"} left
                           </span>
-                        </span>
-                        {g.my_request === "pending" && (
-                          <span className="rounded-full bg-green-600 px-2.5 py-1 text-xs font-bold text-white">
+                        </p>
+                      </Link>
+
+                      <div className="pt-3">
+                        {g.my_request === "pending" ? (
+                          <span className="inline-block rounded-full bg-green-600 px-3 py-1.5 text-xs font-bold text-white">
                             Request sent
                           </span>
+                        ) : g.owner_id === user.id ? (
+                          <span className="text-xs font-semibold text-slate-500">This is your group</span>
+                        ) : (
+                          <RpcButton
+                            fn="request_join"
+                            args={{ p_group: g.id }}
+                            spendsPoint
+                            confirmTitle="Ask to join this group?"
+                            confirm={`Asking to join costs 1 Connect Point. You have ${me.connect_points}. If the leader accepts you, the leader will see your WhatsApp number.`}
+                            confirmLabel="Ask to join"
+                          >
+                            Ask to join
+                          </RpcButton>
                         )}
                       </div>
-                    </Link>
+                    </div>
                   </li>
                 );
               })}

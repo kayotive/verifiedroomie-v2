@@ -134,7 +134,7 @@ export default async function RoommatesPage({
               showType={false}
               showGender
               gender={gender}
-              buttonText="Show seekers"
+              
             />
           </div>
         </div>
