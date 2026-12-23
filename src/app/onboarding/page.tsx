@@ -27,7 +27,9 @@ export default function OnboardingPage() {
   const [ready, setReady] = useState(false);
   // Owners can add their apartment right here. It is optional.
   const draft = useListingDraft();
-  const [profileSaved, setProfileSaved] = useState(false);
+  // After the profile is saved the page stops being a form and only shows how it went
+  const [stage, setStage] = useState<"form" | "uploading" | "ok" | "listingFailed">("form");
+  const [failMessage, setFailMessage] = useState("");
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -51,11 +53,6 @@ export default function OnboardingPage() {
   }
 
   async function handleContinue() {
-    if (profileSaved) {
-      router.push("/dashboard");
-      router.refresh();
-      return;
-    }
     if (!file) {
       setError("Please add a profile photo.");
       return;
@@ -119,23 +116,24 @@ export default function OnboardingPage() {
       })
       .eq("id", user.id);
 
-    setLoading(false);
     if (updateError) {
+      setLoading(false);
       setError(updateError.message);
       return;
     }
 
-    setProfileSaved(true);
-
     if (addListing) {
+      setStage("uploading");
       const failed = await draft.submit(supabase, user.id);
+      setLoading(false);
       if (failed) {
-        setLoading(false);
-        setError(
-          `Your profile is saved, but the apartment did not upload: ${failed} You can add it again from your dashboard.`
-        );
-        return;
+        setFailMessage(failed);
+        setStage("listingFailed");
+      } else {
+        setStage("ok");
       }
+      window.scrollTo({ top: 0 });
+      return;
     }
 
     router.push(status === "agent" ? "/agent" : "/dashboard");
@@ -148,6 +146,49 @@ export default function OnboardingPage() {
         ? "border-emerald-600 bg-emerald-50 text-emerald-800"
         : "border-gray-200 text-gray-800 hover:border-emerald-300"
     }`;
+
+  if (stage !== "form") {
+    return (
+      <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-5 px-6 py-10 text-center">
+        {stage === "uploading" && (
+          <>
+            <h1 className="text-3xl font-bold text-gray-900">Saving your apartment…</h1>
+            <p className="text-gray-600">Please keep this page open while your photos upload. It can take a moment.</p>
+          </>
+        )}
+        {stage === "ok" && (
+          <>
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-3xl">✅</div>
+            <h1 className="text-3xl font-bold text-gray-900">You are all set</h1>
+            <p className="text-gray-600">
+              Your profile and your apartment were saved. Our team will check your profile photo and your apartment
+              shortly. You can verify your ID and add more details from your dashboard.
+            </p>
+          </>
+        )}
+        {stage === "listingFailed" && (
+          <>
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-3xl">⚠️</div>
+            <h1 className="text-3xl font-bold text-gray-900">Profile saved</h1>
+            <p className="text-gray-600">Your profile is saved, but your apartment did not upload.</p>
+            <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{failMessage}</p>
+            <p className="text-sm text-gray-600">Nothing is lost. You can add the apartment again from your dashboard.</p>
+          </>
+        )}
+        {stage !== "uploading" && (
+          <button
+            onClick={() => {
+              router.push("/dashboard");
+              router.refresh();
+            }}
+            className="rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700"
+          >
+            Go to my dashboard
+          </button>
+        )}
+      </main>
+    );
+  }
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-6 px-6 py-10">
@@ -213,7 +254,7 @@ export default function OnboardingPage() {
         </div>
       )}
 
-      {status === "owner" && !profileSaved && (
+      {status === "owner" && (
         <div className="flex flex-col gap-4 rounded-2xl border border-emerald-200 bg-white p-4">
           <div>
             <h2 className="text-lg font-semibold text-gray-900">
@@ -249,7 +290,7 @@ export default function OnboardingPage() {
         disabled={loading || !ready}
         className="rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
       >
-        {loading ? (draft.started && status === "owner" ? "Uploading, please wait..." : "Saving...") : profileSaved ? "Go to my dashboard" : "Continue"}
+        {loading ? "Saving..." : "Continue"}
       </button>
     </main>
   );
