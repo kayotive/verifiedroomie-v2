@@ -63,6 +63,9 @@ const EMAIL_KINDS = new Set([
   "group_request_accepted",
   "group_request_reminder",
   "group_invite_received",
+  "roommate_request_received",
+  "roommate_request_accepted",
+  "roommate_request_declined",
   "group_invite_reminder",
   "group_full",
   "group_apartments_open",
@@ -265,6 +268,33 @@ function build(n: Notification) {
       extra: "Open it to see who is in the group. Accepting is free. If you do not answer, the invitation ends after 3 days.",
       buttonText: "See the invitation",
       url: absoluteLink(n.link, "/groups"),
+    };
+  }
+  if (kind === "roommate_request_received") {
+    return {
+      subject: "A seeker wants to connect with you",
+      headline: message,
+      extra: "Open it to see their profile. Accepting is free. If you accept, you both see each other's phone number. If you do not answer, the request ends after 7 days.",
+      buttonText: "See the request",
+      url: absoluteLink(n.link, "/roommates/requests"),
+    };
+  }
+  if (kind === "roommate_request_reminder") {
+    return {
+      subject: "A seeker is waiting for your answer",
+      headline: message,
+      extra: "Roommate requests that are not answered end after 7 days.",
+      buttonText: "Answer the request",
+      url: absoluteLink(n.link, "/roommates/requests"),
+    };
+  }
+  if (kind === "roommate_request_accepted" || kind === "roommate_request_declined") {
+    return {
+      subject: kind === "roommate_request_accepted" ? "Your roommate request was accepted" : "Your roommate request was declined",
+      headline: message,
+      extra: kind === "roommate_request_accepted" ? "Open it to see their phone number." : "There are other seekers you can connect with.",
+      buttonText: kind === "roommate_request_accepted" ? "See their contact" : "Find other seekers",
+      url: absoluteLink(n.link, "/roommates"),
     };
   }
   if (kind === "group_invite_reminder") {

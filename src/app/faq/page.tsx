@@ -39,6 +39,10 @@ const groups: Group[] = [
         a: "Tap the green WhatsApp button in the bottom corner to chat with our team, or the blue Feedback button to send us a note inside the app. You can also use the contact details at the bottom of this page. Our WhatsApp chat is handled by WhatsApp, so only the messages you choose to send reach us there.",
       },
       {
+        q: "Can I see what other owners charge?",
+        a: "Yes. If you have an apartment, open Similar listings in the menu. You can see the apartment type, the area, the yearly rent and when it was posted, so you can price your room fairly. It is for looking only: you cannot see the other owner's name, photos, exact place or contact details, and they cannot see yours there.",
+      },
+      {
         q: "Can I get alerts on my phone?",
         a: "Yes. Open your Profile or Notifications page and tap Turn on phone alerts. You'll get a buzz when someone sends or answers a request, even when the app is closed. On an iPhone, first add VerifiedRoomie to your Home Screen (iPhone software 16.4 or newer). Alerts keep working after you log out or the app signs you out, so you never miss one. You can turn them off at any time from your Profile page. If another person logs in on the same phone, your alerts stop on that phone.",
       },
@@ -208,6 +212,10 @@ const groups: Group[] = [
     icon: "👥",
     title: "Search groups (Looking Together)",
     items: [
+      {
+        q: "Can I connect with another seeker without forming a group?",
+        a: "Yes. Open Find roommates and switch on “Let other seekers find me”. You can then see other seekers of your gender who also switched it on and look in your city or town. Tap Connect to send a request (one Connect Point, returned if they do not answer in 7 days). If they accept, you both see each other's phone number. Until then they only see your photo, first name, age, About text and the area you are looking in. You can switch it off at any time.",
+      },
       {
         q: "What is a search group?",
         a: "A group of seekers of the same gender who look for a place together. Anyone without an apartment can start one for free. Others ask to join (one Connect Point), or the leader invites people who switched on “Open to being invited” (one Connect Point for the leader).",

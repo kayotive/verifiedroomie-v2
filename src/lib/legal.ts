@@ -182,7 +182,7 @@ export const terms: LegalDoc = {
       heading: "Connect points and requests",
       bullets: [
         "A seeker uses one connect point to send a request to an owner.",
-        "A connect point is also used to ask to join a search group, to invite a seeker to a group, and for a group leader to contact an agent. The sections on groups and agents explain each case.",
+        "A connect point is also used to ask to join a search group, to invite a seeker to a group, to send a roommate request to another seeker, and for a group leader to contact an agent. The sections on groups, roommate requests and agents explain each case.",
         "New accounts start with no connect points. A seeker or owner who finishes setting up their account (confirms their email, adds a profile photo and chooses their housing status) before 25 December 2026 receives one free connect point. An apartment owner who posts their first listing receives one more free connect point, until 31 January 2027. Each free point is given once per account. Agents do not need connect points. We may end or change these offers at any time. Points are bought in packages and do not expire. We may change the packages and prices.",
         "Payments are handled by our payment provider, Paystack. We add the points to your account only after Paystack confirms the payment. If you paid and the points did not arrive, contact us with your payment details and we will check with Paystack and fix it.",
         "The point is not returned if the owner declines the request, if you cancel it yourself, or if you join a group and your other waiting requests are cancelled.",
@@ -311,7 +311,7 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Groups",
-          text: "the groups you start or join (area, budget, number of people wanted, a description and the WhatsApp chat link you add), your requests and invitations, your \"Open to being invited\" setting, and a record of who was in each group, including who left or was removed, and when.",
+          text: "the groups you start or join (area, budget, number of people wanted, a description and the WhatsApp chat link you add), your requests and invitations, your \"Open to being invited\" and \"Let other seekers find me\" settings, your roommate requests (who you asked, who asked you, and the answer), and a record of who was in each group, including who left or was removed, and when.",
         },
         {
           label: "Agents",
@@ -383,6 +383,7 @@ export const privacy: LegalDoc = {
         "Other users can see your profile photo, full name, age, gender, occupation, smoking preference, religion if you gave it, your bio, your badges, and the city or area you are looking in. Listing details are shown on the listing.",
         "Your phone number is shown only to the person you are connected with, after a request is accepted.",
         "Members of a group can see each other's profile details, and the group's WhatsApp chat link. The group leader also sees the WhatsApp number of each member they accept, and, if the leader switches it on, accepted members can see the leader's WhatsApp number. Members never see each other's phone numbers. The leader of an open group can see the profile of seekers who have switched on \"Open to being invited\" and match the group's gender and area.",
+        "Roommate requests between seekers: this is off by default. A seeker who switches on \"Let other seekers find me\" can see, and be seen by, other seekers of the same gender who also switched it on and look in the same city or town. Those seekers see your profile photo, first name, age, gender, occupation, smoking preference, bio and the area you are looking in. They never see your phone number, last name, date of birth or the apartment type you want. A request costs the sender one connect point. It is returned if the request is not answered within 7 days, or the other person deletes their account or stops being a seeker. It is not returned if the request is declined or the sender cancels it. Your phone number is shown to the other seeker only after you accept their request, and theirs to you. You can switch the setting off at any time and you will no longer appear in the list.",
         "An agent's WhatsApp number is shown to the seeker, or the group leader, who contacts that agent. An agent sees that person's first name and photo when they contact them, and, for a group, the group's area and total budget.",
         "Your email address is never shown to other users.",
         "Your date of birth is not shown to other users. They see your age only.",

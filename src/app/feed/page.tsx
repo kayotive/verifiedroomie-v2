@@ -6,6 +6,7 @@ import SearchFilters from "@/components/SearchFilters";
 import SaveButton from "@/components/SaveButton";
 import ShowProfileButton from "./ShowProfileButton";
 import GroupsRail from "@/components/GroupsRail";
+import SeekerTabs from "@/components/SeekerTabs";
 import CardConnect from "@/components/CardConnect";
 import { Avatar, EmptyState, SortTabs, ActivityBadge, isNew, timeAgo } from "@/components/ui";
 import {
@@ -283,6 +284,8 @@ export default async function FeedPage({
               )}
             </div>
           </div>
+
+          <SeekerTabs active="listings" />
 
           <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             {[

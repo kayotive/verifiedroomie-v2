@@ -12,6 +12,8 @@ const PUSH_TITLES: Record<string, string> = {
   group_request_received: "Someone wants to join your group",
   group_request_accepted: "You are in the group 🎉",
   group_invite_received: "You have a group invitation",
+  roommate_request_received: "A seeker wants to connect",
+  roommate_request_accepted: "Your roommate request was accepted 🎉",
   vacant_contact: "Someone asked about your apartment",
   id_verified: "Your ID is verified ✅",
   id_rejected: "Your ID was not approved",

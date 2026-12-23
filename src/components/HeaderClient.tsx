@@ -156,6 +156,7 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
     links = [
       { href: "/dashboard", label: "Dashboard" },
       { href: "/people", label: "People seeking" },
+      { href: "/market", label: "Similar listings" },
       { href: "/requests", label: "Requests", badge: pending },
       { href: "/safety", label: "Safety tips" },
     ];
@@ -167,6 +168,7 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
   } else if (!limited) {
     links = [
       { href: "/feed", label: "Owners' listings" },
+      { href: "/roommates", label: "Find roommates" },
       { href: "/groups", label: "Looking together groups" },
       { href: "/vacant", label: "Agents' vacant apartments" },
       { href: "/saved", label: "Saved" },
