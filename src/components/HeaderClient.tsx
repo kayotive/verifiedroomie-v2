@@ -219,14 +219,7 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
         <nav className={`hidden min-w-0 items-center gap-0.5 whitespace-nowrap ${wide ? "lg:flex" : "md:flex"}`} aria-label="Main">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className={navLinkClass(l.href)}>
-              {l.short ? (
-                <>
-                  <span className="hidden xl:inline">{l.label}</span>
-                  <span className="xl:hidden">{l.short}</span>
-                </>
-              ) : (
-                l.label
-              )}
+              {l.short ?? l.label}
               {badge(l.badge)}
             </Link>
           ))}
