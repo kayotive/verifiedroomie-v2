@@ -20,7 +20,8 @@ export type Viewer = {
   points: number;
 };
 
-type NavLink = { href: string; label: string; badge?: number };
+/** `short` is the label used on the wide menu bar, where seven full names would not fit; the phone menu uses `label`. */
+type NavLink = { href: string; label: string; short?: string; badge?: number };
 
 const itemClass =
   "flex w-full items-center rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700";
@@ -166,15 +167,18 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
     ];
   } else if (!limited) {
     links = [
-      { href: "/feed", label: "Owners' listings" },
-      { href: "/roommates", label: "Find roommates" },
-      { href: "/groups", label: "Looking together groups" },
-      { href: "/vacant", label: "Agents' vacant apartments" },
+      { href: "/feed", label: "Owners' listings", short: "Listings" },
+      { href: "/roommates", label: "Find roommates", short: "Roommates" },
+      { href: "/groups", label: "Looking together groups", short: "Groups" },
+      { href: "/vacant", label: "Agents' vacant apartments", short: "Agent apartments" },
       { href: "/saved", label: "Saved" },
       { href: "/requests", label: "Requests", badge: pending },
-      { href: "/safety", label: "Safety tips" },
+      { href: "/safety", label: "Safety tips", short: "Safety" },
     ];
   }
+
+  // Seekers have seven menu items, so they get the phone-style menu until the screen is at least 1024px wide
+  const wide = !limited && !!viewer && viewer.role !== "owner" && viewer.role !== "agent";
 
   const isActive = (href: string) =>
     !href.includes("#") && (pathname === href || pathname.startsWith(`${href}/`));
@@ -189,7 +193,7 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
           : "/feed";
 
   const navLinkClass = (href: string) =>
-    `inline-flex items-center rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+    `inline-flex items-center rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors ${
       isActive(href)
         ? "bg-brand-50 text-brand-700"
         : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
@@ -212,10 +216,17 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
         <Logo href={homeHref} onClick={close} />
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+        <nav className={`hidden min-w-0 items-center gap-0.5 whitespace-nowrap ${wide ? "lg:flex" : "md:flex"}`} aria-label="Main">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className={navLinkClass(l.href)}>
-              {l.label}
+              {l.short ? (
+                <>
+                  <span className="hidden xl:inline">{l.label}</span>
+                  <span className="xl:hidden">{l.short}</span>
+                </>
+              ) : (
+                l.label
+              )}
               {badge(l.badge)}
             </Link>
           ))}
@@ -377,7 +388,7 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
               onClick={() => setMenuOpen((v) => !v)}
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
-              className="rounded-lg p-2 text-slate-700 transition hover:bg-slate-100 md:hidden"
+              className={`rounded-lg p-2 text-slate-700 transition hover:bg-slate-100 ${wide ? "lg:hidden" : "md:hidden"}`}
             >
               {menuOpen ? <XIcon className="h-6 w-6" /> : <MenuIcon className="h-6 w-6" />}
             </button>
@@ -386,7 +397,7 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
       </div>
 
       {menuOpen && !limited && (
-        <div className="border-t border-slate-100 bg-white px-5 pb-4 pt-2 md:hidden">
+        <div className={`border-t border-slate-100 bg-white px-5 pb-4 pt-2 ${wide ? "lg:hidden" : "md:hidden"}`}>
           <nav className="flex flex-col gap-1" aria-label="Mobile">
             {links.map((l) => (
               <Link

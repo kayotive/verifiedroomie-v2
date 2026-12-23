@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import BuyPointsModal from "@/components/BuyPointsModal";
@@ -18,6 +19,8 @@ export default function RpcButton({
   args,
   children,
   confirm,
+  confirmTitle = "Are you sure?",
+  confirmLabel = "Yes, continue",
   tone = "primary",
   redirectTo,
   onDone,
@@ -28,8 +31,10 @@ export default function RpcButton({
   fn: string;
   args: Record<string, unknown>;
   children: ReactNode;
-  /** If set, the person must agree to this question first. */
+  /** If set, the person must agree first, in a box drawn by the app (never the browser's own pop-up). */
   confirm?: string;
+  confirmTitle?: string;
+  confirmLabel?: string;
   tone?: keyof typeof tones;
   redirectTo?: string;
   /** Runs after the database call worked (for example, to reload a pop-up). */
@@ -46,8 +51,25 @@ export default function RpcButton({
   const [done, setDone] = useState(false);
   const [showPlans, setShowPlans] = useState(false);
 
+  const [asking, setAsking] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    if (!asking) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setAsking(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [asking]);
+
+  function click() {
+    if (confirm) setAsking(true);
+    else void run();
+  }
+
   async function run() {
-    if (confirm && !window.confirm(confirm)) return;
+    setAsking(false);
     setLoading(true);
     setError("");
     setDone(false);
@@ -71,7 +93,7 @@ export default function RpcButton({
     <div className={className}>
       <button
         type="button"
-        onClick={run}
+        onClick={click}
         disabled={loading}
         className={`w-full rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-60 ${tones[tone]}`}
       >
@@ -85,6 +107,39 @@ export default function RpcButton({
           {error}
         </p>
       )}
+      {asking &&
+        mounted &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={confirmTitle}
+            className="fixed inset-0 z-[100] flex items-end justify-center bg-black/50 p-4 sm:items-center"
+            onClick={() => setAsking(false)}
+          >
+            <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+              <h3 className="text-lg font-extrabold text-slate-900">{confirmTitle}</h3>
+              <p className="mt-2 text-sm text-slate-600">{confirm}</p>
+              <div className="mt-5 flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setAsking(false)}
+                  className="flex-1 rounded-xl border border-slate-300 px-4 py-3 font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Go back
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void run()}
+                  className={`flex-1 rounded-xl px-4 py-3 font-semibold ${tone === "danger" ? "bg-red-600 text-white hover:bg-red-700" : "bg-brand-600 text-white hover:bg-brand-700"}`}
+                >
+                  {confirmLabel}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
       {spendsPoint && <BuyPointsModal open={showPlans} onClose={() => setShowPlans(false)} />}
     </div>
   );

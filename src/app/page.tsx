@@ -183,6 +183,12 @@ export default async function HomePage() {
               <Link href={cta.href} className={btnPrimary}>
                 {cta.label}
               </Link>
+              {/* On a phone the Log in link is hidden inside the menu, so it is shown here too */}
+              {!loggedIn && (
+                <Link href="/login" className={`${btnSecondary} md:hidden`}>
+                  Log in
+                </Link>
+              )}
               <Link href="#how-it-works" className={btnSecondary}>
                 See how it works
               </Link>

@@ -25,6 +25,10 @@ export default function ConnectConfirm({
   summary,
   avatarUrl,
   tone = "brand",
+  rpcName = "send_connection_request",
+  rpcArgs,
+  days = 3,
+  noun = "connection request",
 }: {
   open: boolean;
   onClose: () => void;
@@ -37,6 +41,13 @@ export default function ConnectConfirm({
   summary?: string;
   avatarUrl?: string | null;
   tone?: Tone;
+  /** Which database function sends the request (owner and seeker requests use the default). */
+  rpcName?: string;
+  rpcArgs?: Record<string, unknown>;
+  /** After how many days an unanswered request ends and the point comes back. */
+  days?: number;
+  /** What to call it in the text, for example "roommate request". */
+  noun?: string;
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -47,11 +58,6 @@ export default function ConnectConfirm({
   // The box is drawn on the page body, outside the card, so nothing on the page can paint over it
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-
-  // No points: go straight to the packages
-  useEffect(() => {
-    if (open && points < 1 && !sent) setShowPlans(true);
-  }, [open, points, sent]);
 
   useEffect(() => {
     if (!open) return;
@@ -74,12 +80,17 @@ export default function ConnectConfirm({
   }
 
   async function send() {
+    // First the person always sees what it costs. Only when they go ahead and have no points do the packages open.
+    if (points < 1) {
+      setShowPlans(true);
+      return;
+    }
     setLoading(true);
     setError("");
-    const { error } = await createClient().rpc("send_connection_request", {
-      p_receiver: receiverId,
-      p_listing: listingId,
-    });
+    const { error } = await createClient().rpc(
+      rpcName,
+      rpcArgs ?? { p_receiver: receiverId, p_listing: listingId }
+    );
     setLoading(false);
     if (error) {
       if (error.message.includes("no Connect Points")) {
@@ -111,7 +122,7 @@ export default function ConnectConfirm({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Send a connection request"
+      aria-label={`Send a ${noun}`}
       className="fixed inset-0 z-[100] flex items-end justify-center bg-black/50 p-4 sm:items-center"
       onClick={close}
     >
@@ -124,8 +135,8 @@ export default function ConnectConfirm({
             <p className="text-4xl" aria-hidden="true">✅</p>
             <h3 className="mt-2 text-xl font-extrabold text-slate-900">Request sent</h3>
             <p className="mt-2 text-sm text-slate-600">
-              {who === "this person" ? "They" : who} will be notified. Their phone number shows here once they accept.
-              If they don&apos;t answer within 3 days, your point comes back.
+              {who === "this person" ? "They" : who} will be notified. Their phone number shows under Requests once they accept.
+              If they don&apos;t answer within {days} days, your point comes back.
             </p>
             <div className="mt-4">
               <PushToggle compact />
@@ -146,14 +157,14 @@ export default function ConnectConfirm({
                 <img src={avatarUrl} alt="" className="h-14 w-14 shrink-0 rounded-full object-cover" />
               )}
               <div className="min-w-0">
-                <h3 className="text-lg font-extrabold text-slate-900">Send a connection request to {who}?</h3>
+                <h3 className="text-lg font-extrabold text-slate-900">Send a {noun} to {who}?</h3>
                 {summary && <p className="mt-0.5 text-sm text-slate-600">{summary}</p>}
               </div>
             </div>
             <p className="mt-4 rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
               This uses <strong>1 Connect Point</strong>. You have <strong>{points}</strong>.
               <br />
-              Your point comes back if they don&apos;t answer within 3 days. It does not come back if they decline or
+              Your point comes back if they don&apos;t answer within {days} days. It does not come back if they decline or
               you cancel.
             </p>
             {error && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}

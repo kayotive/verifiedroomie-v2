@@ -7,6 +7,7 @@ import { SearchIcon, UsersIcon } from "@/components/icons";
 import RequestActions from "./RequestActions";
 import CancelRequest from "./CancelRequest";
 import RemoveConnection from "./RemoveConnection";
+import { RoommateIncoming, RoommateConnected, RoommateSent, type RoommateItem } from "@/components/RoommateCards";
 import { lookingText } from "@/lib/locations";
 import { SEEKER_NO_APARTMENT } from "@/lib/seekerText";
 import { TYPE_OPTIONS } from "@/lib/apartmentTypes";
@@ -172,6 +173,16 @@ export default async function RequestsPage() {
   }
   const listingOf = (r: Row) => (r.listing_id ? listingMap.get(r.listing_id) ?? null : null);
 
+  // Seeker to seeker roommate requests (only seekers have them)
+  let roommate: RoommateItem[] = [];
+  if (me?.user_type === "seeker") {
+    const { data: rm } = await supabase.rpc("my_roommate_requests");
+    roommate = (Array.isArray(rm) ? rm : []) as RoommateItem[];
+  }
+  const rmIncoming = roommate.filter((r) => r.box === "incoming");
+  const rmConnected = roommate.filter((r) => r.box === "connected");
+  const rmSent = roommate.filter((r) => r.box === "sent" || r.box === "declined");
+
   const phones = new Map<string, string | null>();
   await Promise.all(
     accepted.map(async (r) => {
@@ -185,13 +196,13 @@ export default async function RequestsPage() {
     <main className="mx-auto max-w-5xl px-5 py-8 sm:px-8">
       <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Requests</h1>
       <p className="mt-1 text-slate-600">
-        Who wants to connect with you, and the people you&apos;ve reached out to.
+        Who wants to connect with you, the people you&apos;ve reached out to, and the people you are connected with.
       </p>
 
       {/* Waiting for you */}
       <section className="mt-8">
-        <SectionTitle count={incoming.length}>Waiting for you</SectionTitle>
-        {incoming.length === 0 ? (
+        <SectionTitle count={incoming.length + rmIncoming.length}>Waiting for you</SectionTitle>
+        {incoming.length + rmIncoming.length === 0 ? (
           <EmptyState icon={UsersIcon} title="No new requests">
             When someone wants to connect, they&apos;ll show up here.
           </EmptyState>
@@ -212,14 +223,17 @@ export default async function RequestsPage() {
                 <RequestActions id={r.id} />
               </li>
             ))}
+            {rmIncoming.map((r) => (
+              <RoommateIncoming key={r.id} r={r} />
+            ))}
           </ul>
         )}
       </section>
 
       {/* Connections */}
       <section className="mt-10">
-        <SectionTitle count={accepted.length}>Your connections</SectionTitle>
-        {accepted.length === 0 ? (
+        <SectionTitle count={accepted.length + rmConnected.length}>Your connections</SectionTitle>
+        {accepted.length + rmConnected.length === 0 ? (
           <EmptyState
             icon={SearchIcon}
             title="No connections yet"
@@ -275,14 +289,17 @@ export default async function RequestsPage() {
                 </li>
               );
             })}
+            {rmConnected.map((r) => (
+              <RoommateConnected key={r.id} r={r} />
+            ))}
           </ul>
         )}
       </section>
 
       {/* Sent */}
-      {sent.length > 0 && (
+      {sent.length + rmSent.length > 0 && (
         <section className="mt-10">
-          <SectionTitle count={sent.length}>Requests you sent</SectionTitle>
+          <SectionTitle count={sent.length + rmSent.length}>Requests you sent</SectionTitle>
           <ul className="grid gap-4 md:grid-cols-2">
             {sent.map((r) => (
               <li
@@ -307,6 +324,9 @@ export default async function RequestsPage() {
                   </div>
                 )}
               </li>
+            ))}
+            {rmSent.map((r) => (
+              <RoommateSent key={r.id} r={r} />
             ))}
           </ul>
         </section>

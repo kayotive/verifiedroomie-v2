@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { PLANS, perConnection, type Plan } from "@/lib/plans";
 
 export default function BuyPointsModal({
@@ -12,6 +13,19 @@ export default function BuyPointsModal({
 }) {
   const [paying, setPaying] = useState<string | null>(null);
   const [error, setError] = useState("");
+  // Drawn on the page body, outside any card or list, so it always sits on top of the screen the person is looking at
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  // While the window is open, the page behind it does not scroll
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -31,7 +45,7 @@ export default function BuyPointsModal({
     return () => window.removeEventListener("pageshow", onShow);
   }, []);
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
 
   function close() {
     setError("");
@@ -66,16 +80,17 @@ export default function BuyPointsModal({
     }
   }
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-[100] overflow-y-auto bg-black/60"
       role="dialog"
       aria-modal="true"
       aria-label="Get Connect Points"
       onClick={close}
     >
+      <div className="flex min-h-full items-start justify-center p-3 sm:items-center sm:p-4">
       <div
-        className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white p-6 shadow-xl sm:p-8"
+        className="relative w-full max-w-3xl rounded-3xl bg-white p-5 shadow-xl sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -91,33 +106,28 @@ export default function BuyPointsModal({
         <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
           You&apos;re out of Connect Points
         </h2>
-        <p className="mt-2 text-slate-600">
-          Each connection uses 1 point. Pick a package to keep connecting. Browsing is always free,
-          and your credits never expire.
+        <p className="mt-2 text-sm text-slate-600 sm:text-base">
+          Each connection uses 1 point. Browsing is always free and your credits never expire.
         </p>
 
         <div
           role="note"
-          className="mt-5 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-amber-950 sm:p-5"
+          className="mt-4 rounded-2xl border-2 border-amber-400 bg-amber-50 p-3 text-amber-950 sm:p-4"
         >
-          <p className="flex items-start gap-2 text-base font-extrabold sm:text-lg">
+          <p className="flex items-start gap-2 text-sm font-extrabold sm:text-base">
             <span aria-hidden="true">⚠️</span>
-            <span>
-              Please don&apos;t leave the payment screen. Wait for the whole process to finish and
-              see a success or failure screen before you close your browser.
-            </span>
+            <span>Stay on the payment screen until you see a success or failure message.</span>
           </p>
-          <p className="mt-2 text-sm font-medium text-amber-900">
-            If you paid but didn&apos;t get your points, and your bank debited you successfully
-            without a refund,{" "}
+          <p className="mt-1.5 text-xs font-medium text-amber-900 sm:text-sm">
+            Paid but got no points?{" "}
             <a href="/contact" target="_blank" rel="noopener" className="font-bold underline">
-              write to us
+              Write to us
             </a>{" "}
             and we&apos;ll fix it.
           </p>
         </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4">
           {PLANS.map((plan) => (
             <div
               key={plan.id}
@@ -140,8 +150,8 @@ export default function BuyPointsModal({
               <p className="mt-1 text-xs text-slate-500">
                 About ₦{perConnection(plan).toLocaleString("en-NG")} each
               </p>
-              <p className="mt-3 flex-1 text-sm text-slate-600">{plan.blurb}</p>
-              <ul className="mt-3 space-y-1 text-xs text-slate-600">
+              <p className="mt-2 flex-1 text-sm text-slate-600 sm:mt-3">{plan.blurb}</p>
+              <ul className="mt-3 hidden space-y-1 text-xs text-slate-600 sm:block">
                 <li>✓ Phone number shared once accepted</li>
                 <li>✓ Credits never expire</li>
               </ul>
@@ -193,6 +203,8 @@ export default function BuyPointsModal({
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </div>,
+    document.body
   );
 }

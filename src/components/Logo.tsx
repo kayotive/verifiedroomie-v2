@@ -13,7 +13,7 @@ export default function Logo({
       href={href}
       onClick={onClick}
       aria-label="VerifiedRoomie home"
-      className="inline-flex items-center gap-2.5"
+      className="inline-flex shrink-0 items-center gap-2.5"
     >
       <Image
         src="/logo-mark.png"

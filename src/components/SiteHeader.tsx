@@ -30,6 +30,13 @@ export default async function SiteHeader() {
     .eq("receiver_id", user.id)
     .eq("status", "pending");
 
+  // Roommate requests waiting for me count on the Requests badge too
+  let roommatePending = 0;
+  if (p?.user_type === "seeker") {
+    const { data: rp } = await supabase.rpc("my_roommate_pending_count");
+    roommatePending = Number(rp ?? 0) || 0;
+  }
+
   const { count: unread } = await supabase
     .from("notifications")
     .select("id", { count: "exact", head: true })
@@ -46,7 +53,7 @@ export default async function SiteHeader() {
           isAdmin: !!p?.is_admin,
           idVerified: !!p?.id_verified,
           isSuspended: !!p?.is_suspended,
-          pendingRequests: count ?? 0,
+          pendingRequests: (count ?? 0) + roommatePending,
           unreadNotifications: unread ?? 0,
           points: p?.connect_points ?? 0,
         }}

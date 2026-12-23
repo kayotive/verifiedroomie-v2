@@ -274,18 +274,18 @@ function build(n: Notification) {
     return {
       subject: "A seeker wants to connect with you",
       headline: message,
-      extra: "Open it to see their profile. Accepting is free. If you accept, you both see each other's phone number. If you do not answer, the request ends after 7 days.",
+      extra: "Open it to see their profile. Accepting is free. If you accept, you both see each other's phone number. If you do not answer, the request ends after 3 days.",
       buttonText: "See the request",
-      url: absoluteLink(n.link, "/roommates/requests"),
+      url: absoluteLink(n.link, "/requests"),
     };
   }
   if (kind === "roommate_request_reminder") {
     return {
       subject: "A seeker is waiting for your answer",
       headline: message,
-      extra: "Roommate requests that are not answered end after 7 days.",
+      extra: "Roommate requests that are not answered end after 3 days.",
       buttonText: "Answer the request",
-      url: absoluteLink(n.link, "/roommates/requests"),
+      url: absoluteLink(n.link, "/requests"),
     };
   }
   if (kind === "roommate_request_accepted" || kind === "roommate_request_declined") {

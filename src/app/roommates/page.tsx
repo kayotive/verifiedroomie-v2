@@ -5,7 +5,7 @@ import PointsChip from "@/components/PointsChip";
 import SeekerTabs from "@/components/SeekerTabs";
 import MarketFilters from "@/components/MarketFilters";
 import VisibleToSeekers from "@/components/VisibleToSeekers";
-import RpcButton from "@/components/RpcButton";
+import RoommateConnectButton from "@/components/RoommateConnectButton";
 import { Avatar, EmptyState, Pill, ActivityBadge } from "@/components/ui";
 import { UsersIcon } from "@/components/icons";
 import { LOCATIONS, lookingText } from "@/lib/locations";
@@ -101,13 +101,13 @@ export default async function RoommatesPage({
               <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Find a roommate</h1>
               <p className="mt-1 max-w-2xl text-slate-600">
                 Other seekers who also want to share. Connect with one, find a place together, or start a
-                group. Sending a request costs 1 Connect Point and comes back if it is not answered in 7 days.
+                group. Sending a request costs 1 Connect Point and comes back if it is not answered in 3 days.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-sm">
               <PointsChip points={me.connect_points} />
               <Link
-                href="/roommates/requests"
+                href="/requests"
                 className="inline-flex items-center rounded-full bg-white px-4 py-2 font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 hover:bg-brand-50"
               >
                 My roommate requests
@@ -189,7 +189,7 @@ export default async function RoommatesPage({
                   <div className="mt-4">
                     {p.relation === "connected" ? (
                       <Link
-                        href="/roommates/requests"
+                        href="/requests"
                         className="block rounded-xl bg-green-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-green-700"
                       >
                         Connected ✓ See contact
@@ -200,21 +200,19 @@ export default async function RoommatesPage({
                       </p>
                     ) : p.relation === "received" ? (
                       <Link
-                        href="/roommates/requests"
+                        href="/requests"
                         className="block rounded-xl bg-amber-100 px-4 py-2.5 text-center text-sm font-semibold text-amber-900 hover:bg-amber-200"
                       >
                         Wants to connect. Answer →
                       </Link>
                     ) : (
-                      <RpcButton
-                        fn="send_roommate_request"
-                        args={{ p_user: p.user_id }}
-                        spendsPoint
-                        confirm={`Send ${p.first_name || "this person"} a roommate request? It costs 1 Connect Point, returned if they do not answer in 7 days.`}
-                        successText="Request sent."
-                      >
-                        Connect · 1 point
-                      </RpcButton>
+                      <RoommateConnectButton
+                        receiverId={p.user_id}
+                        points={Number(me.connect_points ?? 0)}
+                        name={p.first_name || "this person"}
+                        avatarUrl={p.avatar_url}
+                        summary={[p.age ? `${p.age} yrs` : null, p.occupation ? occupationLabels[p.occupation] : null].filter(Boolean).join(" · ")}
+                      />
                     )}
                   </div>
                 </li>

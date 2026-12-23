@@ -214,7 +214,7 @@ const groups: Group[] = [
     items: [
       {
         q: "Can I connect with another seeker without forming a group?",
-        a: "Yes. Open the Seekers tab. You can see other seekers, men and women, and filter by city, area or gender. Tap Connect to send a request (one Connect Point, returned if they do not answer in 7 days). If they accept, you both see each other's phone number. Until then they only see your photo, first name, age, gender, occupation, About text and the area you are looking in. If you prefer not to be shown, switch off “Show me to other seekers” at the top of the Seekers tab.",
+        a: "Yes. Open the Seekers tab. You can see other seekers, men and women, and filter by city, area or gender. Tap Connect to send a request (one Connect Point, returned if they do not answer in 3 days). If they accept, you both see each other's phone number. Until then they only see your photo, first name, age, gender, occupation, About text and the area you are looking in. If you prefer not to be shown, switch off “Show me to other seekers” at the top of the Seekers tab.",
       },
       {
         q: "What is a search group?",
