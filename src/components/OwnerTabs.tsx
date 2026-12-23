@@ -1,17 +1,21 @@
 import Link from "next/link";
 
-/** The two tabs on an owner's listing pages: their own listings, or what other owners charge (read only). */
+/** The two tabs on an owner's listing pages. Each has a short line under it saying what is inside. */
 export default function OwnerTabs({ active }: { active: "mine" | "similar" }) {
-  const base = "flex-1 rounded-full px-4 py-2.5 text-center text-sm font-bold transition";
+  const base = "flex flex-1 flex-col items-center rounded-2xl px-3 py-3 text-center transition sm:px-5";
   const on = "bg-brand-600 text-white shadow-sm";
-  const off = "text-slate-600 hover:bg-white";
+  const off = "text-slate-700 hover:bg-white";
+  const sub = (isActive: boolean) =>
+    `mt-0.5 text-xs font-medium leading-snug sm:text-[13px] ${isActive ? "text-white/85" : "text-slate-500"}`;
   return (
-    <div className="flex max-w-md gap-1 rounded-full bg-slate-100 p-1" role="tablist" aria-label="Listings">
+    <div className="flex max-w-2xl gap-1 rounded-3xl bg-slate-100 p-1" role="tablist" aria-label="Listings">
       <Link href="/dashboard" role="tab" aria-selected={active === "mine"} className={`${base} ${active === "mine" ? on : off}`}>
-        Your listings
+        <span className="text-sm font-bold sm:text-base">Your listings</span>
+        <span className={sub(active === "mine")}>The rooms you posted</span>
       </Link>
       <Link href="/market" role="tab" aria-selected={active === "similar"} className={`${base} ${active === "similar" ? on : off}`}>
-        Similar listings
+        <span className="text-sm font-bold sm:text-base">Similar listings</span>
+        <span className={sub(active === "similar")}>See what other owners charge</span>
       </Link>
     </div>
   );
