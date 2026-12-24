@@ -11,6 +11,7 @@ import { createPortal } from "react-dom";
 export const HOW_TO_VIDEO_SRC = "/videos/how-to-use-verifiedroomie.mp4";
 export const HOW_TO_POSTER_SRC = "/videos/how-to-use-poster.jpg";
 export const HOW_TO_LENGTH = "2 min 55 sec";
+const POSTER_SECONDS = 5;
 const OPEN_EVENT = "vr:open-how-to-video";
 
 export function openHowToVideo() {
@@ -22,11 +23,16 @@ export function HowToVideoModal() {
   const [open, setOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
+  // The picture stays on screen for a few seconds so people can read it. Tapping it holds it there.
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const [held, setHeld] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const onOpen = () => {
       setFailed(false);
+      setHeld(false);
+      setCountdown(POSTER_SECONDS);
       setOpen(true);
     };
     window.addEventListener(OPEN_EVENT, onOpen);
@@ -37,6 +43,7 @@ export function HowToVideoModal() {
     videoRef.current?.pause();
     setOpen(false);
     setPlaying(false);
+    setCountdown(null);
   }, []);
 
   useEffect(() => {
@@ -53,10 +60,22 @@ export function HowToVideoModal() {
     };
   }, [open, close]);
 
-  // Starts playing as soon as it pops up
+  // Shows the picture first, counts down, then starts playing (unless the person tapped to hold the picture)
   useEffect(() => {
-    if (open) videoRef.current?.play().catch(() => setPlaying(false));
-  }, [open]);
+    if (!open || held || countdown === null) return;
+    if (countdown <= 0) {
+      setCountdown(null);
+      videoRef.current?.play().catch(() => setPlaying(false));
+      return;
+    }
+    const t = setTimeout(() => setCountdown((c) => (c === null ? null : c - 1)), 1000);
+    return () => clearTimeout(t);
+  }, [open, held, countdown]);
+
+  function hold() {
+    setHeld(true);
+    setCountdown(null);
+  }
 
   function toggle() {
     const v = videoRef.current;
@@ -96,17 +115,33 @@ export function HowToVideoModal() {
             playsInline
             preload="metadata"
             controlsList="nodownload"
-            onPlay={() => setPlaying(true)}
+            onPlay={() => {
+              setPlaying(true);
+              setHeld(true);
+              setCountdown(null);
+            }}
             onPause={() => setPlaying(false)}
             onEnded={() => setPlaying(false)}
             onError={() => setFailed(true)}
             className="block max-h-[78vh] w-full bg-black"
           />
+          {/* While the picture is showing, tapping it holds it on screen */}
+          {!failed && !playing && countdown !== null && (
+            <button
+              type="button"
+              onClick={hold}
+              aria-label="Keep the picture on screen"
+              className="absolute inset-x-0 top-0 bottom-14 cursor-pointer opacity-0"
+            />
+          )}
           {/* Big play button in the middle while paused. Tapping the picture pauses it. */}
           {!failed && !playing && (
             <button
               type="button"
-              onClick={toggle}
+              onClick={() => {
+                hold();
+                toggle();
+              }}
               aria-label="Play video"
               className="absolute left-1/2 top-[42%] flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-brand-700 shadow-lg transition hover:scale-105 sm:h-24 sm:w-24"
             >
@@ -123,6 +158,13 @@ export function HowToVideoModal() {
               className="absolute inset-x-0 top-0 bottom-14 cursor-pointer opacity-0"
             />
           )}
+          {!failed && !playing && (
+            <p className="absolute inset-x-0 bottom-16 mx-auto w-fit max-w-[92%] rounded-full bg-black/65 px-4 py-1.5 text-center text-xs font-semibold text-white sm:text-sm">
+              {countdown !== null
+                ? `Starting in ${countdown}… tap the picture to stay on it`
+                : "Press play when you are ready"}
+            </p>
+          )}
           {failed && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/90 p-6 text-center text-sm font-medium text-white">
               The video could not load right now. Please check your internet and try again in a moment.
@@ -135,28 +177,14 @@ export function HowToVideoModal() {
   );
 }
 
-/** A slim card that sits at the top of a page. It can be closed, and the video stays in the account menu. */
+/** A slim card at the top of a page. It is always there, because it sits above the content and covers nothing. */
 export function HowToBanner({ className = "" }: { className?: string }) {
-  const [hidden, setHidden] = useState(true); // hidden until we know it was not closed before
-
-  useEffect(() => {
-    try {
-      setHidden(localStorage.getItem("vr_howto_banner_closed") === "1");
-    } catch {
-      setHidden(false);
-    }
-  }, []);
-
-  if (hidden) return null;
-
   return (
-    <div
-      className={`flex items-center gap-3 rounded-2xl border border-brand-100 bg-brand-50 p-2.5 pr-3 shadow-sm ${className}`}
-    >
+    <div className={`rounded-2xl border border-brand-100 bg-brand-50 p-2.5 shadow-sm ${className}`}>
       <button
         type="button"
         onClick={openHowToVideo}
-        className="flex min-w-0 flex-1 items-center gap-3 rounded-xl text-left"
+        className="flex w-full min-w-0 items-center gap-3 rounded-xl text-left"
       >
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white shadow-sm">
           <svg viewBox="0 0 24 24" className="ml-0.5 h-5 w-5" fill="currentColor" aria-hidden="true">
@@ -167,21 +195,6 @@ export function HowToBanner({ className = "" }: { className?: string }) {
           <span className="block truncate text-sm font-bold text-slate-900 sm:text-base">How to use VerifiedRoomie</span>
           <span className="block truncate text-xs text-slate-600 sm:text-sm">Watch the short video · {HOW_TO_LENGTH}</span>
         </span>
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          setHidden(true);
-          try {
-            localStorage.setItem("vr_howto_banner_closed", "1");
-          } catch {
-            /* ignore */
-          }
-        }}
-        aria-label="Hide this card"
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-white hover:text-slate-800"
-      >
-        ✕
       </button>
     </div>
   );
