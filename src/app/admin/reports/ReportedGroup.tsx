@@ -218,7 +218,7 @@ export default function ReportedGroup({ groupId }: { groupId: string }) {
 
                 <Link
                   href={`/groups/${d.id}?from=reports`}
-                  className="text-center text-xs font-semibold text-slate-500 hover:text-slate-700"
+                  className="text-center text-xs font-semibold text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600"
                 >
                   Open the full group page
                 </Link>

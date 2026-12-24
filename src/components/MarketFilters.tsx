@@ -79,7 +79,7 @@ export default function MarketFilters({
       <div className="mt-3 flex items-center gap-3">
 
         {active > 0 && (
-          <Link href={action} className="text-sm font-semibold text-slate-600 hover:text-slate-900">Clear</Link>
+          <Link href={action} className="text-sm font-semibold text-brand-700 underline decoration-brand-300 underline-offset-4 transition hover:text-brand-800 hover:decoration-brand-600">Clear</Link>
         )}
       </div>
     </AutoFilterForm>

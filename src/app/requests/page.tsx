@@ -332,13 +332,12 @@ export default async function RequestsPage() {
         </section>
       )}
 
-      <div className="mt-12 text-center">
-        <Link href="/blocked" className="text-sm font-semibold text-slate-500 hover:text-slate-700">
-          Blocked users
+      <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
+        <Link href="/blocked" className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700 transition hover:border-brand-300 hover:bg-brand-100">
+          Blocked users <span aria-hidden="true">→</span>
         </Link>
-        <span className="mx-3 text-slate-300">·</span>
-        <Link href="/safety" className="text-sm font-semibold text-slate-500 hover:text-slate-700">
-          Safety tips
+        <Link href="/safety" className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700 transition hover:border-brand-300 hover:bg-brand-100">
+          Safety tips <span aria-hidden="true">→</span>
         </Link>
       </div>
     </main>

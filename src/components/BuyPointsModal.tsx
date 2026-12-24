@@ -181,7 +181,7 @@ export default function BuyPointsModal({
           <button
             type="button"
             onClick={close}
-            className="text-sm font-semibold text-slate-600 transition hover:text-slate-900"
+            className="text-sm font-semibold text-brand-700 underline decoration-brand-300 underline-offset-4 transition hover:text-brand-800 hover:decoration-brand-600"
           >
             Close
           </button>

@@ -389,7 +389,7 @@ export default async function FaqPage() {
         <p className="text-lg font-extrabold text-slate-900">Still need help?</p>
         <p className="mb-4 mt-1 text-slate-600">
           Read our{" "}
-          <Link href="/safety" className="font-semibold text-brand-700">
+          <Link href="/safety" className="font-semibold text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600">
             Safety tips
           </Link>
           , or send us a message:

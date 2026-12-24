@@ -183,7 +183,7 @@ export default function OwnerListingControls({
             <button
               onClick={() => setChoosingFound(false)}
               disabled={loading}
-              className="mt-2 text-sm font-semibold text-gray-600 hover:text-gray-800"
+              className="mt-2 text-sm font-semibold text-brand-700 underline decoration-brand-300 underline-offset-4 transition hover:text-brand-800 hover:decoration-brand-600"
             >
               Not yet
             </button>
@@ -216,7 +216,7 @@ export default function OwnerListingControls({
             <button
               onClick={() => setChoosingReason(false)}
               disabled={loading}
-              className="mt-2 text-sm font-semibold text-gray-600 hover:text-gray-800"
+              className="mt-2 text-sm font-semibold text-brand-700 underline decoration-brand-300 underline-offset-4 transition hover:text-brand-800 hover:decoration-brand-600"
             >
               Cancel
             </button>

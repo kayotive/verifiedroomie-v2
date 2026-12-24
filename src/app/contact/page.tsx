@@ -51,7 +51,7 @@ export default async function ContactPage({
       </h1>
       <p className="mt-2 text-slate-600">
         Have a question or a problem? Send us a message. You may find a quick answer in our{" "}
-        <Link href="/faq" className="font-semibold text-brand-700">
+        <Link href="/faq" className="font-semibold text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600">
           FAQ
         </Link>{" "}
         first.

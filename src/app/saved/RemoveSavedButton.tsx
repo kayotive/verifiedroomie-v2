@@ -26,7 +26,7 @@ export default function RemoveSavedButton({ savedId }: { savedId: string }) {
       <button
         onClick={remove}
         disabled={loading}
-        className="text-sm font-semibold text-slate-600 transition hover:text-red-700 disabled:opacity-60"
+        className="text-sm font-semibold text-red-700 underline decoration-red-300 underline-offset-4 transition hover:decoration-red-600 disabled:opacity-60"
       >
         {loading ? "Removing..." : "Remove from saved"}
       </button>
