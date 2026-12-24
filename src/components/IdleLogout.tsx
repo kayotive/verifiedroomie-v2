@@ -143,6 +143,13 @@ export default function IdleLogout() {
 
     const check = () => {
       if (done) return;
+      // Someone watching a video (like the how-to video) is not idle, even if they touch nothing
+      const video = document.querySelector("video");
+      if (video && !video.paused && !video.ended && Date.now() - lastRef.current >= 5000) {
+        const now = Date.now();
+        lastRef.current = now;
+        writeLast(now);
+      }
       // Also counts activity from other open tabs of the site
       const last = Math.max(lastRef.current, readLast(lastRef.current));
       lastRef.current = last;
