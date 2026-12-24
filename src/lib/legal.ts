@@ -22,7 +22,7 @@ export const LEGAL_ADDRESS = "Abuja, Nigeria";
 export const SUPPORT_EMAIL = "askverifiedroomie@gmail.com";
 
 /** Shown at the top of every legal page. Update it each time the text changes. */
-export const LAST_UPDATED = "23 December 2026";
+export const LAST_UPDATED = "24 December 2026";
 
 /** Saved with each new account so there is a record of what they agreed to. */
 export const LEGAL_VERSION = "2026-12-23";
@@ -246,7 +246,15 @@ export const terms: LegalDoc = {
     {
       heading: "Our content",
       paragraphs: [
-        "The VerifiedRoomie name, logo, design and software belong to us and are protected by law. You may not copy, reproduce, change or distribute any part of the platform without our written permission.",
+        "The VerifiedRoomie name, logo, design, software, videos, guides, pictures and written material (our \"content\") belong to us and are protected by law. We let you view them for your own personal use of VerifiedRoomie, nothing more.",
+      ],
+      bullets: [
+        "You may not copy, download, record (including screen recording), reproduce, change, re-upload, sell or share any of our content, in whole or in part, without our written permission.",
+        "Our videos and guides carry the VerifiedRoomie name on purpose. You may not remove, hide or crop it.",
+        "If you break this rule, we may ask you to take the copy down, suspend your account, and take any other step the law allows.",
+      ],
+      after: [
+        "To ask for permission, contact us using the details at the end of these Terms.",
       ],
     },
     {
