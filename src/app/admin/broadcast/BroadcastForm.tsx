@@ -8,6 +8,7 @@ const AUDIENCES = [
   { key: "everyone", label: "Everyone" },
   { key: "seekers", label: "Seekers" },
   { key: "owners", label: "Owners" },
+  { key: "owners_no_listing", label: "Owners without a listing" },
   { key: "agents", label: "Agents" },
 ] as const;
 
