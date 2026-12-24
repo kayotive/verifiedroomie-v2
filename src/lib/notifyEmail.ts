@@ -59,6 +59,8 @@ const EMAIL_KINDS = new Set([
   "vacant_rented",
   "vacant_rented_by_group",
   "welcome_gift",
+  "welcome",
+  "listing_gift",
   "group_request_received",
   "group_request_accepted",
   "group_request_reminder",
@@ -99,8 +101,52 @@ function shouldEmail(kind: string) {
   return EMAIL_KINDS.has(kind) || kind.includes("reminder");
 }
 
+type Content = {
+  subject: string;
+  headline: string;
+  extra: string;
+  buttonText: string;
+  url: string;
+  // Optional short "do this" blocks, used by the welcome email
+  steps?: { title: string; items: string[] }[];
+};
+
+type Who = { firstName: string; userType: string };
+
+function welcomeContent(n: Notification, who: Who, gift: boolean): Content {
+  const hi = who.firstName ? `Hello ${who.firstName},` : "Hello,";
+  const intro = gift
+    ? "Welcome to VerifiedRoomie! We added 1 free Connect Point to your account for setting up your profile. A Connect Point is what you use to send a connection request: owner to seeker, seeker to owner, or seeker to seeker when you are looking for a place together."
+    : "Welcome to VerifiedRoomie! Your profile is ready. A Connect Point is what you use to send a connection request: owner to seeker, seeker to owner, or seeker to seeker when you are looking for a place together.";
+  const isOwner = who.userType === "owner";
+  const seeker = {
+    title: "If you are a seeker",
+    items: [
+      gift ? "Open People or the apartments feed and use your free point on someone who fits what you want." : "Open People or the apartments feed and find someone who fits what you want.",
+      "Looking for a place together? Start a search group or ask to join one.",
+    ],
+  };
+  const owner = {
+    title: "If you are an owner",
+    items: [
+      `Post your listing${gift ? " (the first one also gives you 1 more free point until 31 January 2027)" : " (your first one also gives you 1 free point until 31 January 2027)"}.`,
+      "Then connect with seekers who are looking for a roommate.",
+    ],
+  };
+  const steps = isOwner ? [owner, seeker] : who.userType === "seeker" ? [seeker, owner] : [seeker, owner];
+  return {
+    subject: gift ? "Welcome to VerifiedRoomie, your free Connect Point is here" : "Welcome to VerifiedRoomie",
+    headline: `${hi}\n\n${intro}`,
+    extra:
+      "Please do not stop here. Plan your move, your house hunt or your shared living now. When your points run out, you can buy more inside the app by card or bank transfer.",
+    steps,
+    buttonText: isOwner ? "Post my listing" : "Find my roommate",
+    url: absoluteLink(isOwner ? "/listings/new" : "/feed", "/feed"),
+  };
+}
+
 // Decide the subject, the extra sentence and the button for each kind of notification
-function build(n: Notification) {
+function build(n: Notification, who: Who = { firstName: "", userType: "" }): Content {
   const kind = (n.kind ?? "").toLowerCase();
   const message = n.message?.trim() || "You have a new notification on VerifiedRoomie.";
 
@@ -531,13 +577,15 @@ function build(n: Notification) {
       url: absoluteLink(n.link, "/groups"),
     };
   }
-  if (kind === "welcome_gift") {
+  if (kind === "welcome_gift") return welcomeContent(n, who, true);
+  if (kind === "welcome") return welcomeContent(n, who, false);
+  if (kind === "listing_gift") {
     return {
       subject: "A free Connect Point was added",
       headline: message,
-      extra: "Use it to send a connection request.",
-      buttonText: "Browse people and listings",
-      url: absoluteLink(n.link, "/feed"),
+      extra: "Use it to send a connection request to a seeker.",
+      buttonText: "Browse people seeking",
+      url: absoluteLink(n.link, "/people"),
     };
   }
   if (kind === "group_member_left") {
@@ -603,13 +651,19 @@ function build(n: Notification) {
   };
 }
 
-function html(b: ReturnType<typeof build>) {
+function html(b: Content) {
   return `<!doctype html>
 <html>
   <body style="margin:0;padding:24px;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">
     <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px;">
       <p style="margin:0 0 16px;font-size:20px;font-weight:700;color:#1f6bf0;">VerifiedRoomie</p>
       <p style="margin:0 0 12px;font-size:16px;line-height:1.5;white-space:pre-line;">${esc(b.headline)}</p>
+      ${(b.steps ?? [])
+        .map(
+          (st) =>
+            `<p style="margin:0 0 4px;font-size:15px;font-weight:700;">${esc(st.title)}</p><ul style="margin:0 0 16px;padding-left:20px;font-size:15px;line-height:1.5;color:#334155;">${st.items.map((i) => `<li style="margin-bottom:4px;">${esc(i)}</li>`).join("")}</ul>`
+        )
+        .join("")}
       ${b.extra ? `<p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#334155;">${esc(b.extra)}</p>` : ""}
       <p style="margin:0 0 24px;">
         <a href="${esc(b.url)}" style="display:inline-block;background:#1f6bf0;color:#ffffff;padding:12px 24px;border-radius:12px;text-decoration:none;font-weight:600;">${esc(b.buttonText)}</a>
@@ -637,7 +691,14 @@ export async function sendNotificationEmail(
   const to = found?.user?.email;
   if (userError || !to) return "skipped";
 
-  const content = build(n);
+  let who: Who = { firstName: "", userType: "" };
+  const kindLower = (n.kind ?? "").toLowerCase();
+  if (kindLower === "welcome" || kindLower === "welcome_gift") {
+    const { data: prof } = await admin.from("profiles").select("full_name, user_type").eq("id", n.user_id).maybeSingle();
+    const first = (prof?.full_name ?? "").trim().split(/\s+/)[0] ?? "";
+    who = { firstName: first.slice(0, 40), userType: prof?.user_type ?? "" };
+  }
+  const content = build(n, who);
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
