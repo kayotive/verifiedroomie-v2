@@ -1,6 +1,5 @@
 import OwnerTabs from "@/components/OwnerTabs";
 import { HowToBanner } from "@/components/HowToVideo";
-import { ownerGiftActive, OWNER_GIFT_LAST_DAY } from "@/lib/promo";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ComponentType, SVGProps } from "react";
@@ -189,7 +188,7 @@ export default async function DashboardPage() {
         <Tile
           href="/people"
           icon={SearchIcon}
-          title="Browse people"
+          title="Browse people seeking"
           body="Find a housemate looking for a place."
         />
         <Tile
@@ -247,9 +246,7 @@ export default async function DashboardPage() {
           <div className="mb-4 rounded-2xl border border-brand-200 bg-brand-50 p-4">
             <p className="font-bold text-brand-900">Seekers can only find you once your listing is live.</p>
             <p className="mt-1 text-sm text-brand-800">
-              {ownerGiftActive()
-                ? `Post your listing before ${OWNER_GIFT_LAST_DAY} and get 1 free Connect Point.`
-                : "It takes a few minutes: add photos, set your share of the rent and pin your location."}
+              It takes a few minutes: add photos, set your share of the rent and pin your location.
             </p>
           </div>
         )}

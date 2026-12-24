@@ -60,7 +60,6 @@ const EMAIL_KINDS = new Set([
   "vacant_rented_by_group",
   "welcome_gift",
   "welcome",
-  "listing_gift",
   "group_request_received",
   "group_request_accepted",
   "group_request_reminder",
@@ -116,24 +115,28 @@ type Who = { firstName: string; userType: string };
 function welcomeContent(n: Notification, who: Who, gift: boolean): Content {
   const hi = who.firstName ? `Hello ${who.firstName},` : "Hello,";
   const intro = gift
-    ? "Welcome to VerifiedRoomie! We added 1 free Connect Point to your account for setting up your profile. A Connect Point is what you use to send a connection request: owner to seeker, seeker to owner, or seeker to seeker when you are looking for a place together."
+    ? "Welcome to VerifiedRoomie! We added 1 free Connect Point to your account for creating your profile. A Connect Point is what you use to send a connection request: owner to seeker, seeker to owner, or seeker to seeker when you are looking for a place together."
     : "Welcome to VerifiedRoomie! Your profile is ready. A Connect Point is what you use to send a connection request: owner to seeker, seeker to owner, or seeker to seeker when you are looking for a place together.";
   const isOwner = who.userType === "owner";
   const seeker = {
     title: "If you are a seeker",
     items: [
-      gift ? "Open People or the apartments feed and use your free point on someone who fits what you want." : "Open People or the apartments feed and find someone who fits what you want.",
+      gift
+        ? "Open the apartments feed or People seeking and use your point on someone who fits what you want."
+        : "Open the apartments feed or People seeking and find someone who fits what you want.",
       "Looking for a place together? Start a search group or ask to join one.",
     ],
   };
   const owner = {
     title: "If you are an owner",
     items: [
-      `Post your listing${gift ? " (the first one also gives you 1 more free point until 31 January 2027)" : " (your first one also gives you 1 free point until 31 January 2027)"}.`,
-      "Then connect with seekers who are looking for a roommate.",
+      "Post your listing so seekers can find you.",
+      gift
+        ? "Then use your point to connect with a seeker who is looking for a roommate."
+        : "Then connect with seekers who are looking for a roommate.",
     ],
   };
-  const steps = isOwner ? [owner, seeker] : who.userType === "seeker" ? [seeker, owner] : [seeker, owner];
+  const steps = isOwner ? [owner, seeker] : [seeker, owner];
   return {
     subject: gift ? "Welcome to VerifiedRoomie, your free Connect Point is here" : "Welcome to VerifiedRoomie",
     headline: `${hi}\n\n${intro}`,
@@ -579,15 +582,6 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
   }
   if (kind === "welcome_gift") return welcomeContent(n, who, true);
   if (kind === "welcome") return welcomeContent(n, who, false);
-  if (kind === "listing_gift") {
-    return {
-      subject: "A free Connect Point was added",
-      headline: message,
-      extra: "Use it to send a connection request to a seeker.",
-      buttonText: "Browse people seeking",
-      url: absoluteLink(n.link, "/people"),
-    };
-  }
   if (kind === "group_member_left") {
     return {
       subject: "Someone left your group",

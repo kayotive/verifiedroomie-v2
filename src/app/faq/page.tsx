@@ -24,7 +24,7 @@ const groups: Group[] = [
       },
       {
         q: "Is it free to join?",
-        a: "Yes. Creating a profile and browsing are free, and so is starting a search group. You use a Connect Point when you send a connection request, ask to join a group, invite someone to your group, or contact an agent. You can buy points when you need them. Seekers and owners who finish setting up their account (confirmed email, profile photo and housing status) before 25 December 2026 get 1 free Connect Point. An owner who posts their first listing gets 1 more, until 31 January 2027. Agents never pay.",
+        a: "Yes. Creating a profile and browsing are free, and so is starting a search group. You use a Connect Point when you send a connection request, ask to join a group, invite someone to your group, or contact an agent. You can buy points when you need them. Seekers and owners who finished setting up their account (confirmed email, profile photo and housing status) before 25 December 2026 received 1 free Connect Point. That offer has ended, so new accounts start with no points. Agents never pay.",
       },
       {
         q: "How do I sign up?",
