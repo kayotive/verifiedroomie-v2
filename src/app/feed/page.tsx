@@ -154,6 +154,7 @@ export default async function FeedPage({
     )
     .eq("status", "published")
     .eq("room_available", true)
+    .eq("profiles.is_admin", false)
     .gte("last_confirmed_at", staleCutoff);
 
   if (leaveOutIds.length > 0) query = query.not("id", "in", `(${leaveOutIds.join(",")})`);
