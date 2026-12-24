@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { useRouter } from "next/navigation";
 
 // Clears the "Needs a look" pile in one go. Paystack is asked about every payment first:
@@ -8,10 +9,11 @@ import { useRouter } from "next/navigation";
 export default function DismissAll() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const { ask, dialog } = useConfirm();
   const [msg, setMsg] = useState("");
 
   async function run() {
-    if (!window.confirm("Ask Paystack about each payment here and dismiss the ones that were never paid? Real payments are never hidden.")) return;
+    if (!(await ask("Ask the payment provider about each payment here and dismiss the ones that were never paid? Real payments are never hidden.", { title: "Dismiss unpaid payments?", confirmLabel: "Yes, check and dismiss", tone: "brand" }))) return;
     setBusy(true);
     setMsg("");
     try {
@@ -54,6 +56,7 @@ export default function DismissAll() {
         {busy ? "Asking Paystack about each one…" : "Dismiss all that were never paid"}
       </button>
       {msg && <p className="max-w-2xl rounded-lg bg-slate-50 p-2.5 text-sm text-slate-700">{msg}</p>}
+      {dialog}
     </div>
   );
 }

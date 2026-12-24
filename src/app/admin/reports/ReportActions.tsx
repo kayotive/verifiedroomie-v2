@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -145,6 +146,7 @@ export function ReportActions({
 export function ReinstateButton({ userId }: { userId: string }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const { ask, dialog } = useConfirm();
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
 
@@ -167,7 +169,7 @@ export function ReinstateButton({ userId }: { userId: string }) {
 
   // Appeal rejected: the account stays suspended, the person is told by email
   async function keepSuspended() {
-    if (!window.confirm("Reject the appeal and email the person that the account stays suspended?")) return;
+    if (!(await ask("Reject the appeal and email the person that the account stays suspended?", { title: "Reject this appeal?", confirmLabel: "Yes, reject appeal", tone: "danger" }))) return;
     setLoading(true);
     setError("");
     await sendAccountEmail(userId, "appeal_rejected");
@@ -195,6 +197,7 @@ export function ReinstateButton({ userId }: { userId: string }) {
         </button>
       </div>
       {error && <p className="mt-1 text-xs text-red-700">{error}</p>}
+      {dialog}
     </div>
   );
 }

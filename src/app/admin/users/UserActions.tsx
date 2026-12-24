@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -23,6 +24,7 @@ async function sendAccountEmail(userId: string, type: "suspended" | "reinstated"
 export default function UserActions({ userId, suspended }: { userId: string; suspended: boolean }) {
   const router = useRouter();
   const [reason, setReason] = useState("");
+  const { ask, dialog } = useConfirm();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -32,7 +34,7 @@ export default function UserActions({ userId, suspended }: { userId: string; sus
       setError("Write the reason first (at least 5 letters). The person will read it.");
       return;
     }
-    if (!window.confirm("Suspend this account? The person is emailed the reason.")) return;
+    if (!(await ask("Suspend this account? The person is emailed the reason.", { title: "Suspend this account?", confirmLabel: "Yes, suspend", tone: "danger" }))) return;
     setBusy(true);
     const supabase = createClient();
     const { error: e1 } = await supabase.rpc("set_user_suspended", { p_user: userId, p_value: true });
@@ -54,7 +56,7 @@ export default function UserActions({ userId, suspended }: { userId: string; sus
   }
 
   async function reinstate() {
-    if (!window.confirm("Reinstate this account? The person is emailed.")) return;
+    if (!(await ask("Reinstate this account? The person is emailed.", { title: "Reinstate this account?", confirmLabel: "Yes, reinstate", tone: "brand" }))) return;
     setBusy(true);
     setError("");
     const { error: e } = await createClient().rpc("set_user_suspended", { p_user: userId, p_value: false });
@@ -98,6 +100,7 @@ export default function UserActions({ userId, suspended }: { userId: string; sus
         </>
       )}
       {error && <p className="text-sm text-red-700">{error}</p>}
+      {dialog}
     </div>
   );
 }

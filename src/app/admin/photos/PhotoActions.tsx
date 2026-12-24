@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -13,10 +14,11 @@ export function PhotoReviewActions({
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const { ask, dialog } = useConfirm();
   const [error, setError] = useState("");
 
   async function askAgain() {
-    if (!window.confirm("Ask this person to upload their photo again? They get a friendly email. The photo is NOT flagged.")) return;
+    if (!(await ask("Ask this person to upload their photo again? They get a friendly email. The photo is NOT flagged.", { title: "Ask for a new photo?", confirmLabel: "Yes, ask again", tone: "brand" }))) return;
     setLoading(true);
     setError("");
     const { error } = await createClient().rpc("admin_request_new_photo", { p_user: userId });
@@ -73,6 +75,7 @@ export function PhotoReviewActions({
         </button>
       )}
       {error && <p className="text-sm text-red-700">{error}</p>}
+      {dialog}
     </div>
   );
 }
@@ -80,10 +83,11 @@ export function PhotoReviewActions({
 export function PhotoSuspendButton({ userId }: { userId: string }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const { ask, dialog } = useConfirm();
   const [error, setError] = useState("");
 
   async function suspend() {
-    if (!window.confirm("Suspend this account because the photo was not fixed?")) return;
+    if (!(await ask("Suspend this account because the photo was not fixed?", { title: "Suspend this account?", confirmLabel: "Yes, suspend", tone: "danger" }))) return;
     setLoading(true);
     setError("");
     const { error } = await createClient().rpc("suspend_for_photo", { p_user: userId });
@@ -105,6 +109,7 @@ export function PhotoSuspendButton({ userId }: { userId: string }) {
         Suspend account
       </button>
       {error && <p className="mt-1 text-sm text-red-700">{error}</p>}
+      {dialog}
     </div>
   );
 }

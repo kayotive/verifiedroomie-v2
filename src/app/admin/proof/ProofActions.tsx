@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import RpcButton from "@/components/RpcButton";
@@ -12,6 +13,7 @@ const input =
 export default function ProofActions({ kind, id }: { kind: "listing" | "apartment"; id: string }) {
   const router = useRouter();
   const [reason, setReason] = useState("");
+  const { ask, dialog } = useConfirm();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -40,7 +42,7 @@ export default function ProofActions({ kind, id }: { kind: "listing" | "apartmen
       setError("Write the reason first. The owner will read it.");
       return;
     }
-    if (!window.confirm("Remove this listing and its photos for good? The owner will be told why.")) return;
+    if (!(await ask("Remove this listing and its photos for good? The owner will be told why.", { title: "Remove this listing?", confirmLabel: "Yes, remove it", tone: "danger" }))) return;
     setBusy(true);
     const { data, error: err } = await createClient().rpc("admin_remove_listing", {
       p_listing: id,
@@ -132,6 +134,7 @@ export default function ProofActions({ kind, id }: { kind: "listing" | "apartmen
         )}
         {error && <p className="text-sm text-red-700">{error}</p>}
       </div>
+      {dialog}
     </div>
   );
 }

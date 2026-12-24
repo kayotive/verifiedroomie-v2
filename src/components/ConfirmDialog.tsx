@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 /** An in-app "are you sure?" box (same look as the Connect confirmation). */
@@ -68,4 +68,40 @@ export default function ConfirmDialog({
     </div>,
     document.body
   );
+}
+
+type AskOptions = { title?: string; confirmLabel?: string; tone?: "brand" | "danger" };
+
+/**
+ * An in-app replacement for window.confirm.
+ * const { ask, dialog } = useConfirm();
+ * if (!(await ask("Are you sure?"))) return;   ...and put {dialog} in the page.
+ */
+export function useConfirm(): { ask: (message: string, opts?: AskOptions) => Promise<boolean>; dialog: ReactNode } {
+  const [state, setState] = useState<({ message: string; resolve: (v: boolean) => void } & AskOptions) | null>(null);
+  const ask = useCallback(
+    (message: string, opts?: AskOptions) =>
+      new Promise<boolean>((resolve) => {
+        setState({ message, resolve, ...opts });
+      }),
+    []
+  );
+  const dialog = state ? (
+    <ConfirmDialog
+      open
+      title={state.title}
+      message={state.message}
+      confirmLabel={state.confirmLabel}
+      tone={state.tone}
+      onConfirm={() => {
+        state.resolve(true);
+        setState(null);
+      }}
+      onCancel={() => {
+        state.resolve(false);
+        setState(null);
+      }}
+    />
+  ) : null;
+  return { ask, dialog };
 }
