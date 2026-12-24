@@ -293,6 +293,10 @@ const groups: Group[] = [
         a: "Open Profile and choose Delete account. Your profile, photos, ID document, listing and requests are removed straight away, and unused Connect Points are lost. If you lead a group, the group is deleted. We keep only the financial record of any points you bought, because the law requires accounting records. This cannot be undone.",
       },
       {
+        q: "What happens if I stop using my account?",
+        a: "If you have not been active for 90 days, your profile and listing are hidden from other members. Log in again and they come back. If you do not log in for 12 months, we email you and delete your account 30 days later unless you log in. Accounts that hold Connect Points or have a purchase record are not deleted this way.",
+      },
+      {
         q: "Why was I logged out?",
         a: "To protect your account, we sign you out after a few minutes of inactivity, or if you leave the app for a while. Just log in again.",
       },

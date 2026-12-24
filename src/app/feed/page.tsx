@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { inactiveCutoffISO } from "@/lib/inactivity";
 import PointsChip from "@/components/PointsChip";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -155,6 +156,7 @@ export default async function FeedPage({
     .eq("status", "published")
     .eq("room_available", true)
     .eq("profiles.is_admin", false)
+    .gte("profiles.last_active_at", inactiveCutoffISO())
     .gte("last_confirmed_at", staleCutoff);
 
   if (leaveOutIds.length > 0) query = query.not("id", "in", `(${leaveOutIds.join(",")})`);

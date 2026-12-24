@@ -60,6 +60,7 @@ const EMAIL_KINDS = new Set([
   "vacant_rented_by_group",
   "welcome_gift",
   "welcome",
+  "inactive_warning",
   "group_request_received",
   "group_request_accepted",
   "group_request_reminder",
@@ -166,7 +167,7 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
     return {
       subject: "Your connection request was accepted",
       headline: message,
-      extra: "Congratulations, you can now contact them.",
+      extra: "Congratulations, you can now contact them. Found your place? You can delete your account any time from your profile.",
       buttonText: "Open my connections",
       url: absoluteLink(n.link, "/requests"),
     };
@@ -476,7 +477,7 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
     return {
       subject: "Congratulations, your group found a place",
       headline: message,
-      extra: "From everyone at VerifiedRoomie: we wish you all the best in your new home.",
+      extra: "From everyone at VerifiedRoomie: we wish you all the best in your new home. Once you are settled, you can delete your account any time from your profile.",
       buttonText: "See my past group",
       url: absoluteLink(n.link, "/groups"),
     };
@@ -578,6 +579,16 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
       extra: "",
       buttonText: "Open my group",
       url: absoluteLink(n.link, "/groups"),
+    };
+  }
+  if (kind === "inactive_warning") {
+    return {
+      subject: "Your VerifiedRoomie account will be deleted in 30 days",
+      headline: message,
+      extra:
+        "Logging in once is enough to keep it. If you already found your place, you do not need to do anything, and your information will be removed.",
+      buttonText: "Log in to keep my account",
+      url: absoluteLink("/login", "/login"),
     };
   }
   if (kind === "welcome_gift") return welcomeContent(n, who, true);

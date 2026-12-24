@@ -1,4 +1,5 @@
 import CardConnect from "@/components/CardConnect";
+import { inactiveCutoffISO } from "@/lib/inactivity";
 import Link from "next/link";
 import PointsChip from "@/components/PointsChip";
 import { redirect } from "next/navigation";
@@ -125,6 +126,7 @@ export default async function PeoplePage({
     .eq("is_suspended", false)
     .eq("is_paused", false)
     .eq("is_admin", false)
+    .gte("last_active_at", inactiveCutoffISO())
     .neq("photo_status", "flagged");
 
   // Seekers looking in this state, and in this area (or anywhere in the state)

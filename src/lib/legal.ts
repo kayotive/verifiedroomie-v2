@@ -449,6 +449,10 @@ export const privacy: LegalDoc = {
           text: "if you create an account but never confirm your email, we send you one reminder email about a day after you sign up and delete the account automatically after 48 hours. If you confirm your email but never finish setting up your profile, we send you one reminder email and delete it after 5 days of no activity. We do not send an email when the deletion happens, and you can register again at any time.",
         },
         {
+          label: "Accounts nobody uses",
+          text: "if you have not been active for 90 days, your profile and listing are hidden from other members until you log in again. If you do not log in for 12 months, we email you and delete your account 30 days later unless you log in. Accounts that still hold connect points or have a purchase record are not deleted this way.",
+        },
+        {
           label: "Deleting a listing",
           text: "removes the listing and its photos straight away. Connections made through it end, and requests still waiting return the connect point to the seeker.",
         },

@@ -233,6 +233,15 @@ export default async function RequestsPage() {
       {/* Connections */}
       <section className="mt-10">
         <SectionTitle count={accepted.length + rmConnected.length}>Your connections</SectionTitle>
+        {accepted.length + rmConnected.length > 0 && (
+          <p className="mb-3 rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 text-sm text-brand-900">
+            Found your place? You can delete your account any time from your{" "}
+            <Link href="/profile" className="font-semibold underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600">
+              profile
+            </Link>
+            .
+          </p>
+        )}
         {accepted.length + rmConnected.length === 0 ? (
           <EmptyState
             icon={SearchIcon}
