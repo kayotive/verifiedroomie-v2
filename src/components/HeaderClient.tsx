@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { goOffline } from "@/lib/presence";
 import Logo from "./Logo";
-import { HowToMenuButton, HowToVideoModal } from "./HowToVideo";
+import { HowToMenuButton, HowToModals } from "./HowToVideo";
 import { ChevronDownIcon, MenuIcon, XIcon } from "./icons";
 
 export type Viewer = {
@@ -431,7 +431,7 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
           )}
         </div>
       )}
-      {viewer && <HowToVideoModal />}
+      {viewer && <HowToModals />}
     </header>
   );
 }
