@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 const AUDIENCES = [
   { key: "everyone", label: "Everyone" },
@@ -22,6 +23,7 @@ export default function BroadcastForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
+  const [asking, setAsking] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -36,15 +38,20 @@ export default function BroadcastForm() {
     };
   }, [audience]);
 
-  async function send() {
+  function ask() {
     setError("");
     setDone("");
     if (message.trim().length < 10) {
       setError("Write at least 10 characters.");
       return;
     }
-    const who = AUDIENCES.find((a) => a.key === audience)?.label.toLowerCase();
-    if (!window.confirm(`Send this to ${count ?? "all"} ${who}${email ? " by notice AND email" : " as an in-app notice"}? It cannot be taken back.`)) return;
+    setAsking(true);
+  }
+
+  async function send() {
+    setAsking(false);
+    setError("");
+    setDone("");
     setLoading(true);
     const { data, error } = await createClient().rpc("admin_send_broadcast", {
       p_message: message.trim(),
@@ -108,7 +115,7 @@ export default function BroadcastForm() {
       </label>
 
       <button
-        onClick={send}
+        onClick={ask}
         disabled={loading}
         className="mt-4 w-full rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
       >
@@ -116,6 +123,14 @@ export default function BroadcastForm() {
       </button>
       {done && <p className="mt-2 rounded-lg bg-green-50 p-2.5 text-sm font-medium text-green-800">{done}</p>}
       {error && <p role="alert" className="mt-2 rounded-lg bg-red-50 p-2.5 text-sm text-red-700">{error}</p>}
+      <ConfirmDialog
+        open={asking}
+        title="Send this announcement?"
+        message={`It goes to ${count ?? "all"} ${(AUDIENCES.find((a) => a.key === audience)?.label ?? "").toLowerCase()}${email ? " by notice AND email" : " as an in-app notice"}. It cannot be taken back.`}
+        confirmLabel="Yes, send it"
+        onConfirm={() => void send()}
+        onCancel={() => setAsking(false)}
+      />
     </div>
   );
 }

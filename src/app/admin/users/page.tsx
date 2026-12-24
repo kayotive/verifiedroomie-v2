@@ -8,7 +8,8 @@ import type { AdminUser } from "./types";
 
 const PAGE_SIZE = 12;
 const TABS = [
-  { key: "owners", role: "owner", label: "Owners" },
+  { key: "owners", role: "owner_listed", label: "Owners with listings" },
+  { key: "owners-no-listing", role: "owner_unlisted", label: "Owners without listings" },
   { key: "seekers", role: "seeker", label: "Seekers" },
   { key: "agents", role: "agent", label: "Agents" },
 ] as const;
