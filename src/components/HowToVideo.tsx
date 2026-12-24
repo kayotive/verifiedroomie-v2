@@ -11,7 +11,7 @@ import { createPortal } from "react-dom";
 export const HOW_TO_VIDEO_SRC = "/videos/how-to-use-verifiedroomie.mp4";
 export const HOW_TO_GUIDE_LANDSCAPE = "/guides/how-to-use-landscape.jpg";
 export const HOW_TO_GUIDE_PORTRAIT = "/guides/how-to-use-portrait.jpg";
-export const HOW_TO_LENGTH = "2 min 28 sec";
+export const HOW_TO_LENGTH = "2 min 55 sec";
 const OPEN_VIDEO = "vr:open-how-to-video";
 const OPEN_GUIDE = "vr:open-how-to-guide";
 
