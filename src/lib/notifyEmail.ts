@@ -730,6 +730,16 @@ export async function sendNotificationEmail(
   // Kinds that are in-app only are skipped here (the notification is still stamped as handled by the caller)
   if (!shouldEmail((n.kind ?? "").toLowerCase())) return "skipped";
 
+  // The owner can stop a kind of email from the database (table email_switches). The bell in the app still works.
+  // These are never skipped: they warn people before something happens to their account, or confirm a payment.
+  const kindNow = (n.kind ?? "").toLowerCase();
+  if (!["inactive_warning", "owner_final_notice", "points_credited"].includes(kindNow)) {
+    const { data: stopped } = await admin.from("email_switches").select("kind");
+    if ((stopped ?? []).some((r: { kind: string }) => kindNow === r.kind || kindNow.startsWith(r.kind + "_"))) {
+      return "skipped";
+    }
+  }
+
   // Find the person's email address
   const { data: found, error: userError } = await admin.auth.admin.getUserById(n.user_id);
   const to = found?.user?.email;
