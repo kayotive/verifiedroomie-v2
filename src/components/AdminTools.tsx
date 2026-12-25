@@ -99,7 +99,7 @@ const GROUP_STYLE: Record<string, { heading: string; dot: string; card: string; 
     card: "border-brand-100 border-l-brand-600 bg-brand-50/60 hover:border-brand-300 hover:border-l-brand-600",
     icon: "bg-brand-100 text-brand-700 group-hover:bg-brand-600 group-hover:text-white",
   },
-  Listings: {
+  Apartments: {
     heading: "text-amber-700",
     dot: "bg-amber-500",
     card: "border-amber-100 border-l-amber-500 bg-amber-50/70 hover:border-amber-300 hover:border-l-amber-500",
