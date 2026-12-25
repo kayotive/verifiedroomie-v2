@@ -296,6 +296,24 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
       url: absoluteLink(n.link, "/listings/new"),
     };
   }
+  if (kind.startsWith("seeker_connect_reminder_")) {
+    const step = Number(kind.slice("seeker_connect_reminder_".length)) || 1;
+    const hi = who.firstName ? `Hello ${who.firstName},` : "Hello,";
+    const subjects: Record<number, string> = {
+      1: who.firstName ? `${who.firstName}, meet a roommate near you` : "Meet a roommate near you",
+      2: "Share an apartment and split the rent",
+      3: "You can be the one to say hello first",
+      4: "Last note: other seekers are waiting to connect",
+    };
+    return {
+      subject: subjects[step] ?? subjects[1],
+      headline: `${hi}\n\n${message}`,
+      extra:
+        "Find roommates is only for people who are also looking, never for apartment owners. You can filter by your state and by gender, open a profile you like and send a request. A request uses 1 Connect Point. If they accept, you both see each other's phone number. Need points? Starter is ₦1,500 for 3 points and Standard is ₦3,000 for 7, paid by card or bank transfer inside the app.",
+      buttonText: step === 2 ? "Find a roommate" : "Open Find roommates",
+      url: absoluteLink(n.link, "/roommates"),
+    };
+  }
   if (kind === "post_listing_reminder") {
     return {
       subject: "Your VerifiedRoomie apartment is not posted yet",
@@ -719,7 +737,7 @@ export async function sendNotificationEmail(
 
   let who: Who = { firstName: "", userType: "" };
   const kindLower = (n.kind ?? "").toLowerCase();
-  if (kindLower === "welcome" || kindLower === "welcome_gift") {
+  if (kindLower === "welcome" || kindLower === "welcome_gift" || kindLower.startsWith("seeker_connect_reminder_")) {
     const { data: prof } = await admin.from("profiles").select("full_name, user_type").eq("id", n.user_id).maybeSingle();
     const first = (prof?.full_name ?? "").trim().split(/\s+/)[0] ?? "";
     who = { firstName: first.slice(0, 40), userType: prof?.user_type ?? "" };

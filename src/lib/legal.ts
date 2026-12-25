@@ -457,6 +457,10 @@ export const privacy: LegalDoc = {
           text: "if you register as an owner and do not post an apartment, we email you reminders. About 10 days after you sign up we send a final notice, and about 14 days after you sign up we delete your account unless you have posted an apartment or switched to a seeker account. Any free promotional points on the account are lost with it. An account that has bought points is never deleted this way.",
         },
         {
+          label: "Reminders to connect",
+          text: "if you are a seeker, we email you up to 4 short reminders, at least 4 days apart, about meeting other seekers and renting a place together. They stop as soon as you send a roommate request, join a group or buy points, and they never go to anyone who is paused or hidden from other seekers.",
+        },
+        {
           label: "Deleting an apartment",
           text: "removes the apartment and its photos straight away. Connections made through it end, and requests still waiting return the connect point to the seeker.",
         },

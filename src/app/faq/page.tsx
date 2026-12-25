@@ -297,6 +297,10 @@ const groups: Group[] = [
         a: "We send you reminders, then a final notice about 10 days after you sign up. If you still have not posted an apartment by about day 14, your account is deleted, and any free promotional points on it are lost. To avoid this, post your apartment, or switch to a seeker account from your profile if you no longer have an apartment. An account that has bought points is never deleted this way.",
       },
       {
+        q: "Why do I get emails about meeting other seekers?",
+        a: "If you are a seeker, we send up to 4 short reminders, at least 4 days apart, about connecting with other seekers and renting a place together. They stop as soon as you send a roommate request, join a Looking together group or buy points. Pause your profile or hide it from other seekers and they stop too.",
+      },
+      {
         q: "What happens if I stop using my account?",
         a: "If you have not been active for 90 days, your profile and apartment are hidden from other members. Log in again and they come back. If you do not log in for 12 months, we email you and delete your account 30 days later unless you log in. Accounts that hold Connect Points or have a purchase record are not deleted this way.",
       },
