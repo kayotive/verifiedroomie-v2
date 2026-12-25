@@ -123,8 +123,8 @@ function welcomeContent(n: Notification, who: Who, gift: boolean): Content {
     title: "If you are a seeker",
     items: [
       gift
-        ? "Open the apartments feed or People seeking and use your point on someone who fits what you want."
-        : "Open the apartments feed or People seeking and find someone who fits what you want.",
+        ? "Open Owners' listings to see apartments, or Find roommates to meet other seekers, and use your point on someone who fits what you want."
+        : "Open Owners' listings to see apartments, or Find roommates to meet other seekers, and find someone who fits what you want.",
       "Looking for a place together? Start a search group or ask to join one.",
     ],
   };
@@ -133,8 +133,8 @@ function welcomeContent(n: Notification, who: Who, gift: boolean): Content {
     items: [
       "Post your listing so seekers can find you.",
       gift
-        ? "Then use your point to connect with a seeker who is looking for a roommate."
-        : "Then connect with seekers who are looking for a roommate.",
+        ? "Then open People seeking and use your point to connect with a seeker who is looking for a roommate."
+        : "Then open People seeking and connect with a seeker who is looking for a roommate.",
     ],
   };
   const steps = isOwner ? [owner, seeker] : [seeker, owner];
@@ -144,7 +144,7 @@ function welcomeContent(n: Notification, who: Who, gift: boolean): Content {
     extra:
       "Please do not stop here. Plan your move, your house hunt or your shared living now. When your points run out, you can buy more inside the app by card or bank transfer.",
     steps,
-    buttonText: isOwner ? "Post my listing" : "Find my roommate",
+    buttonText: isOwner ? "Post my listing" : "Browse owners' listings",
     url: absoluteLink(isOwner ? "/listings/new" : "/feed", "/feed"),
   };
 }
