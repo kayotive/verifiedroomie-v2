@@ -10,7 +10,7 @@ export default function SeekerTabs({ active, waiting = 0 }: { active: "listings"
   return (
     <div className="mt-5 flex max-w-2xl gap-1 rounded-3xl bg-slate-100 p-1" role="tablist" aria-label="Browse">
       <Link href="/feed" role="tab" aria-selected={active === "listings"} className={`${base} ${active === "listings" ? on : off}`}>
-        <span className="text-sm font-bold sm:text-base">Owners&apos; listings</span>
+        <span className="text-sm font-bold sm:text-base">Owners&apos; apartments</span>
         <span className={sub(active === "listings")}>People who already have a room, in every city</span>
       </Link>
       <Link href="/roommates" role="tab" aria-selected={active === "roommates"} className={`${base} ${active === "roommates" ? on : off}`}>

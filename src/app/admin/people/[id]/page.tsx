@@ -31,7 +31,7 @@ type Person = {
 };
 
 const REPORT_TYPES: Record<string, string> = {
-  fake_listing: "Fake listing",
+  fake_listing: "Fake apartment",
   fraud: "Fraud",
   scam: "Scam",
   harassment: "Harassment",
@@ -168,7 +168,7 @@ export default async function AdminPersonPage({
       </Box>
 
       {p.listings.length > 0 && (
-        <Box title={`Roommate listings (${p.listings.length})`}>
+        <Box title={`Roommate apartments (${p.listings.length})`}>
           <ul className="flex flex-col gap-2">
             {p.listings.map((l) => (
               <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 p-2.5">

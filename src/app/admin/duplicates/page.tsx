@@ -93,7 +93,7 @@ export default async function DuplicatesPage({
             <li>{f.id_verified ? "🪪 ID verified" : "ID not verified"}{f.apartment_verified ? " · 🏠 Apartment verified" : ""}</li>
             {f.earlier_removals > 0 && (
               <li className="font-semibold text-red-700">
-                {f.earlier_removals} listing{f.earlier_removals === 1 ? "" : "s"} removed before
+                {f.earlier_removals} apartment{f.earlier_removals === 1 ? "" : "s"} removed before
               </li>
             )}
             {f.proof_requested_at && !f.proof_resolved_at && (
@@ -108,7 +108,7 @@ export default async function DuplicatesPage({
           href={`/listings/${id}?from=duplicates`}
           className="mt-1 inline-block font-semibold text-emerald-700"
         >
-          Open listing
+          Open apartment
         </Link>
         <AdminListingActions listingId={id} proofAskedRecently={!!f?.proof_requested_at} verified={f ? f.apartment_verified : undefined} />
       </div>
@@ -123,7 +123,7 @@ export default async function DuplicatesPage({
       <h1 className="mb-1 mt-2 text-2xl font-bold text-gray-900">Admin: possible duplicates</h1>
       <div className="mb-4 flex flex-wrap gap-2">
         {[
-          { key: "rooms", label: "Roommate listings", n: pairs.length },
+          { key: "rooms", label: "Roommate apartments", n: pairs.length },
           { key: "apartments", label: "Agent apartments", n: vacantPairs.length },
         ].map((t) => (
           <Link
@@ -153,7 +153,7 @@ export default async function DuplicatesPage({
       ) : (
       <>
       <p className="mb-4 text-sm text-gray-500">
-        Listings from different accounts that share a photo or the same description. This is a hint,
+        Apartments from different accounts that share a photo or the same description. This is a hint,
         not proof. Open both and decide. Only photos uploaded after this feature was added are checked.
       </p>
 
@@ -176,7 +176,7 @@ export default async function DuplicatesPage({
               </p>
               <p className="mb-2 text-xs text-gray-500">
                 The one who listed first is most likely the real owner. Ask the other for proof, then remove their
-                listing if they cannot show it. Suspending the account is the last step, from the reports page.
+                apartment if they cannot show it. Suspending the account is the last step, from the reports page.
               </p>
               <div className="flex flex-col gap-2">
                 {(() => {

@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import BuyPointsModal from "@/components/BuyPointsModal";
+import { apartmentWords } from "@/lib/words";
 
 const tones = {
   primary: "bg-brand-600 text-white shadow-sm hover:bg-brand-700",
@@ -80,7 +81,7 @@ export default function RpcButton({
         setShowPlans(true);
         return;
       }
-      setError(error.message);
+      setError(apartmentWords(error.message));
       return;
     }
     setDone(true);

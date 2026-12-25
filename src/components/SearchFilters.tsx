@@ -151,7 +151,7 @@ export default function SearchFilters({
             className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
           />
           {mode === "feed"
-            ? "Hide listings I've already connected with"
+            ? "Hide apartments I've already connected with"
             : "Hide people I've already connected with"}
         </label>
       </div>

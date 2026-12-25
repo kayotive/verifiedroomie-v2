@@ -82,7 +82,7 @@ const safety: { art: SafetyKind; title: string; body: string }[] = [
   {
     art: "review",
     title: "Human review",
-    body: "Our team reviews submissions before a verified badge appears on any profile or listing.",
+    body: "Our team reviews submissions before a verified badge appears on any profile or apartment.",
   },
   {
     art: "report",
@@ -156,7 +156,7 @@ export default async function HomePage() {
     } else if (p.user_type === "agent") {
       cta = { href: "/agent", label: "Open your apartments" };
     } else {
-      cta = { href: "/feed", label: "Browse listings" };
+      cta = { href: "/feed", label: "Browse apartments" };
     }
   }
 

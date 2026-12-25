@@ -100,7 +100,7 @@ export async function GET(request: NextRequest) {
     counts("Connection requests, by state", d.requests);
     counts("Looking-together groups created, by state", d.groups);
     counts("Agent apartments posted, by state", d.apartments);
-    counts("Owner listings created, by state", d.listings);
+    counts("Owner apartments created, by state", d.listings);
     counts("ID checks sent in, by state", d.id_checks);
     table("Other", ["Item", "Count"], [
       ["People who joined a group", d.group_members],

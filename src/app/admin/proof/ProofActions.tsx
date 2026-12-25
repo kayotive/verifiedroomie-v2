@@ -42,7 +42,7 @@ export default function ProofActions({ kind, id }: { kind: "listing" | "apartmen
       setError("Write the reason first. The owner will read it.");
       return;
     }
-    if (!(await ask("Remove this listing and its photos for good? The owner will be told why.", { title: "Remove this listing?", confirmLabel: "Yes, remove it", tone: "danger" }))) return;
+    if (!(await ask("Remove this apartment and its photos for good? The owner will be told why.", { title: "Remove this apartment?", confirmLabel: "Yes, remove it", tone: "danger" }))) return;
     setBusy(true);
     const { data, error: err } = await createClient().rpc("admin_remove_listing", {
       p_listing: id,
@@ -110,7 +110,7 @@ export default function ProofActions({ kind, id }: { kind: "listing" | "apartmen
             disabled={busy}
             className="inline-flex items-center justify-center rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60"
           >
-            {busy ? "Removing…" : "Remove listing"}
+            {busy ? "Removing…" : "Remove apartment"}
           </button>
         ) : (
           <div className="grid gap-2 sm:grid-cols-2">

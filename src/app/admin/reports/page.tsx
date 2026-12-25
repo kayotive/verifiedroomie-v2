@@ -11,7 +11,7 @@ const GROUP_TAG = /^\[Group ([0-9a-fA-F-]{36})\]\s*/;
 const VACANT_TAG = /^\[Vacant ([0-9a-fA-F-]{36})\]\s*/;
 
 const typeLabels: Record<string, string> = {
-  fake_listing: "Fake listing",
+  fake_listing: "Fake apartment",
   fraud: "Fraud",
   scam: "Scam",
   harassment: "Harassment",
@@ -127,7 +127,7 @@ export default async function AdminReportsPage() {
                           href={`/listings/${r.listing_id}`}
                           className="mt-1 inline-block text-sm font-semibold text-emerald-700"
                         >
-                          Open listing →
+                          Open apartment →
                         </Link>
                       )}
                     </li>

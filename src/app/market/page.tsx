@@ -101,7 +101,7 @@ export default async function MarketPage({
       <section className="border-b border-slate-100 bg-linear-to-b from-brand-50 to-white">
         <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
           <OwnerTabs active="similar" />
-          <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Similar listings</h1>
+          <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Similar apartments</h1>
           <p className="mt-1 max-w-2xl text-slate-600">
             See what other owners ask for their rooms, so you can price and present yours well. This page is for looking
             only: you see the first photo of the room, the apartment type, the area and the rent. Names, exact places
@@ -131,19 +131,19 @@ export default async function MarketPage({
                 <p className="font-extrabold text-slate-900">{naira(stats.max_rent)}</p>
               </div>
             </div>
-            <p className="mt-2 text-center text-xs text-slate-500">Per year, from {total} listings.</p>
+            <p className="mt-2 text-center text-xs text-slate-500">Per year, from {total} apartments.</p>
             {compare && <p className="mt-2 text-center text-sm font-medium text-slate-700">{compare}</p>}
           </div>
         )}
 
         {rows.length === 0 ? (
-          <EmptyState icon={HomeIcon} title="No other listings here yet">
-            There are no other listings for these choices right now. Try a wider area or another apartment type.
+          <EmptyState icon={HomeIcon} title="No other apartments here yet">
+            There are no other apartments for these choices right now. Try a wider area or another apartment type.
           </EmptyState>
         ) : (
           <>
             <p className="mb-4 text-sm text-slate-600">
-              {total} listing{total === 1 ? "" : "s"} in {where}
+              {total} apartment{total === 1 ? "" : "s"} in {where}
             </p>
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {rows.map((r, i) => (

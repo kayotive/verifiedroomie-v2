@@ -61,8 +61,8 @@ export default async function AdminApartmentsPage({
       </Link>
       <h1 className="mb-1 mt-2 text-2xl font-bold text-gray-900">Admin: owner apartment verification</h1>
       <p className="mb-5 text-sm text-gray-500">
-        Owners who list a room can earn the Apartment verified badge. Open the listing, check that the photos and
-        location look genuine, then mark it verified. Not sure about one? Ask the owner for proof, and remove the listing if they cannot give it.
+        Owners who list a room can earn the Apartment verified badge. Open the apartment, check that the photos and
+        location look genuine, then mark it verified. Not sure about one? Ask the owner for proof, and remove the apartment if they cannot give it.
       </p>
 
       <p className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">
@@ -82,7 +82,7 @@ export default async function AdminApartmentsPage({
         </Link>
       </div>
       {listings.length === 0 ? (
-        <p className="text-sm text-gray-500">No unverified listings.</p>
+        <p className="text-sm text-gray-500">No unverified apartments.</p>
       ) : (
         <ul className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
           {listings.map((l) => (
@@ -123,7 +123,7 @@ export default async function AdminApartmentsPage({
               )}
               <br />
               <Link href={`/listings/${l.id}?from=apartments`} className="mt-1 inline-block text-sm font-semibold text-emerald-700">
-                Open listing
+                Open apartment
               </Link>
               <AdminListingActions listingId={l.id} verified={false} />
             </li>

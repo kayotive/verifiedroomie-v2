@@ -346,7 +346,7 @@ export default async function FeedPage({
       }${hostGender ? `&is=${hostGender}` : ""}${acceptsGender ? `&pref=${acceptsGender}` : ""}${type ? `&type=${type}` : ""}`}
       className="font-semibold text-brand-700 hover:text-brand-800"
     >
-      📍 Show owners&apos; listings in{" "}
+      📍 Show owners&apos; apartments in{" "}
       {me.looking_area || /^(anywhere|all|any)\b/i.test(lookingText(me.looking_state, null))
         ? lookingText(me.looking_state, me.looking_area)
         : `anywhere in ${lookingText(me.looking_state, null)}`}
@@ -362,17 +362,17 @@ export default async function FeedPage({
       <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
         {error ? (
           <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">
-            Something went wrong loading listings: {error.message}
+            Something went wrong loading apartments: {error.message}
           </p>
         ) : (
           <>
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm font-medium text-slate-600">
                 {filtered
-                  ? `${total} listing${total === 1 ? "" : "s"} match your search${summary ? ` (${summary})` : ""}`
+                  ? `${total} apartment${total === 1 ? "" : "s"} match your search${summary ? ` (${summary})` : ""}`
                   : total === 1
-                    ? "1 owner's listing available right now"
-                    : `${total} owners' listings available right now`}
+                    ? "1 owner's apartment available right now"
+                    : `${total} owners' apartments available right now`}
               </p>
               <SortTabs
                 options={sortOptions}
@@ -384,7 +384,7 @@ export default async function FeedPage({
             {listings.length === 0 ? (
               <EmptyState
                 icon={SearchIcon}
-                title="No listings match yet"
+                title="No apartments match yet"
                 action={
                   filtered ? (
                     <Link
@@ -466,7 +466,7 @@ export default async function FeedPage({
                           )}
                           {isNew(l.created_at) && (
                             <span className="absolute left-3 top-3 rounded-md bg-amber-300 px-2.5 py-1 text-xs font-bold text-amber-950 shadow-md">
-                              New listing
+                              New apartment
                             </span>
                           )}
                           <span className="absolute right-3 top-3 rounded-md bg-brand-600 px-2.5 py-1 text-xs font-bold text-white shadow-md">

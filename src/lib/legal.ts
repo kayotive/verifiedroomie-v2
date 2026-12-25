@@ -93,7 +93,7 @@ export const terms: LegalDoc = {
       heading: "About VerifiedRoomie",
       paragraphs: [
         'VerifiedRoomie helps people who have a room or apartment to share ("owners") meet people who are looking for one ("seekers"). Seekers can also search together in a group ("Looking Together"), and estate agents ("agents") can show vacant apartments to groups that are ready to rent and to seekers who are renting on their own.',
-        "We provide the platform only. We are not a landlord, agent or broker. We are not a party to any rent, housing or roommate arrangement between users. Agents are independent people. We do not employ, represent or endorse them, we do not take part in their rent or fees, and we do not own, manage or inspect any property. We do not guarantee any listing, group, agent or person.",
+        "We provide the platform only. We are not a landlord, agent or broker. We are not a party to any rent, housing or roommate arrangement between users. Agents are independent people. We do not employ, represent or endorse them, we do not take part in their rent or fees, and we do not own, manage or inspect any property. We do not guarantee any apartment, group, agent or person.",
       ],
     },
     {
@@ -133,7 +133,7 @@ export const terms: LegalDoc = {
         },
         {
           label: "Apartment verified",
-          text: "our team reviewed the listing information you gave. We may ask you for proof that you may offer the place, such as a tenancy or ownership document or a utility bill, and we may remove a listing if the proof is not given.",
+          text: "our team reviewed the apartment information you gave. We may ask you for proof that you may offer the place, such as a tenancy or ownership document or a utility bill, and we may remove an apartment if the proof is not given.",
         },
       ],
       after: [
@@ -141,15 +141,15 @@ export const terms: LegalDoc = {
       ],
     },
     {
-      heading: "Listings",
+      heading: "Apartments",
       bullets: [
-        "Each owner may have one listing.",
-        "A listing must describe a real place that you have the right to offer, with accurate price, area, availability and photos of that place.",
-        "You must confirm availability regularly. A listing that has not been confirmed for 30 days stops showing to seekers until you confirm it again. We send a reminder after 25 days, and we may ask you whether you found your roommate after you accept a connection. If you found someone, please close your listing.",
-        "Do not put phone numbers or other contact details in your bio, listing description or photos. Contact details are shared only through the connection process described below.",
-        "We may hide, edit or remove any listing that breaks these Terms. When we remove a listing, the owner is told why.",
-        "A listing that copies another person's photos or text may be treated as a duplicate and removed.",
-        "Other owners can see your listing on a read-only \"Similar listings\" page: the apartment type, area, yearly rent, how long ago it was posted and the first photo of the room. They do not see your name, your own photo, the exact address or your contact details.",
+        "Each owner may have one apartment.",
+        "An apartment must describe a real place that you have the right to offer, with accurate price, area, availability and photos of that place.",
+        "You must confirm availability regularly. An apartment that has not been confirmed for 30 days stops showing to seekers until you confirm it again. We send a reminder after 25 days, and we may ask you whether you found your roommate after you accept a connection. If you found someone, please close your apartment.",
+        "Do not put phone numbers or other contact details in your bio, apartment description or photos. Contact details are shared only through the connection process described below.",
+        "We may hide, edit or remove any apartment that breaks these Terms. When we remove an apartment, the owner is told why.",
+        "An apartment that copies another person's photos or text may be treated as a duplicate and removed.",
+        "Other owners can see your apartment on a read-only \"Similar apartments\" page: the apartment type, area, yearly rent, how long ago it was posted and the first photo of the room. They do not see your name, your own photo, the exact address or your contact details.",
       ],
     },
     {
@@ -193,11 +193,11 @@ export const terms: LegalDoc = {
       bullets: [
         "A seeker uses one connect point to send a request to an owner.",
         "A connect point is also used to ask to join a search group, to invite a seeker to a group, to send a roommate request to another seeker, and for a group leader to contact an agent. The sections on groups, roommate requests and agents explain each case.",
-        "New accounts start with no connect points. A seeker or owner who finished setting up their account (confirmed their email, added a profile photo and chose their housing status) before 25 December 2026 received one free connect point, once per account. That offer has ended, and posting a listing does not give any free point. Points already held stay on the account. Agents do not need connect points. Points are bought in packages and do not expire. We may change the packages and prices.",
+        "New accounts start with no connect points. A seeker or owner who finished setting up their account (confirmed their email, added a profile photo and chose their housing status) before 25 December 2026 received one free connect point, once per account. That offer has ended, and posting an apartment does not give any free point. Points already held stay on the account. Agents do not need connect points. Points are bought in packages and do not expire. We may change the packages and prices.",
         "Payments are handled by our payment provider, Paystack. We add the points to your account only after Paystack confirms the payment. If you paid and the points did not arrive, contact us with your payment details and we will check with Paystack and fix it.",
         "The point is not returned if the owner declines the request, if you cancel it yourself, or if you join a group and your other waiting requests are cancelled.",
-        "When a request or invitation is declined, the two people stay hidden from each other and cannot send each other new requests, even if the owner posts a new listing.",
-        "The point is returned if the request is not answered within 3 days and expires, if the listing is deleted, if the owner deletes their account, or if the owner switches to a seeker account.",
+        "When a request or invitation is declined, the two people stay hidden from each other and cannot send each other new requests, even if the owner posts a new apartment.",
+        "The point is returned if the request is not answered within 3 days and expires, if the apartment is deleted, if the owner deletes their account, or if the owner switches to a seeker account.",
         "When a request is accepted, each person's phone number is shown to the other.",
         "Connect points have no cash value. Points you have bought are not refunded as money, and they cannot be transferred, sold or exchanged.",
         "We may add points to your account by hand to correct a mistake, such as a payment that did not arrive.",
@@ -214,7 +214,7 @@ export const terms: LegalDoc = {
       heading: "Rules",
       paragraphs: ["You must not:"],
       bullets: [
-        "post fake or misleading listings, or ask anyone for money before they have seen the place;",
+        "post fake or misleading apartments, or ask anyone for money before they have seen the place;",
         "commit or attempt fraud or scams, make threats, harass anyone, or send sexual or abusive messages;",
         "pretend to be someone else, or use a profile photo that is not of you;",
         "share another person's private information, or upload photos of people without their consent;",
@@ -231,7 +231,7 @@ export const terms: LegalDoc = {
     {
       heading: "Reports, suspension and appeals",
       paragraphs: [
-        "Users can report accounts, listings and agents. We may warn, hide, suspend or remove any account, listing, group or vacant apartment, with or without notice, if we believe these Terms have been broken or someone may be at risk. We may ask you for proof, for example that an apartment is yours to offer, and we may keep a record of the actions we take and why.",
+        "Users can report accounts, apartments and agents. We may warn, hide, suspend or remove any account, apartment, group or vacant apartment, with or without notice, if we believe these Terms have been broken or someone may be at risk. We may ask you for proof, for example that an apartment is yours to offer, and we may keep a record of the actions we take and why.",
         'Where we can, we will show you the reason on your suspended-account page. You may appeal by using the Contact page and choosing "Appeal a suspension". We will review it and reinstate your account if we agree it was a mistake. Our decision after review is final.',
         "We may also send announcements about the service, such as new prices, planned downtime or rule changes. They appear in your notifications and, for important news, by email.",
       ],
@@ -260,7 +260,7 @@ export const terms: LegalDoc = {
     {
       heading: "Ending your account",
       paragraphs: [
-        "You may delete your account at any time in the app. Your profile, listing, photos and other information are then removed as described in the Privacy Policy, and any unused connect points are lost. If you lead a search group, the group is deleted and requests still waiting get their points back.",
+        "You may delete your account at any time in the app. Your profile, apartment, photos and other information are then removed as described in the Privacy Policy, and any unused connect points are lost. If you lead a search group, the group is deleted and requests still waiting get their points back.",
       ],
     },
     {
@@ -320,12 +320,12 @@ export const privacy: LegalDoc = {
           text: "your full name, gender, date of birth, occupation, smoking preference, optional religion, bio, profile photo, preferred roommate gender, and where and which apartment types you are looking for.",
         },
         {
-          label: "Listings",
+          label: "Apartments",
           text: "apartment type, yearly price, city and area, move-in date, description, house rules and photos.",
         },
         {
           label: "Identity documents",
-          text: "a photo of an ID that you choose to submit for verification. If you use the in-app camera for this or for apartment photos, the camera is on only while you have it open, and nothing is recorded, saved or uploaded until you submit the form. We also note whether each apartment photo was taken with the in-app camera, so our admin team can use that as one sign that the apartment is genuine. Owners can also add an optional photo of themselves inside the apartment. It is seen only by our admin team, never by other members, and is used to check that the apartment belongs to the person listing it.",
+          text: "a photo of an ID that you choose to submit for verification. If you use the in-app camera for this or for apartment photos, the camera is on only while you have it open, and nothing is recorded, saved or uploaded until you submit the form. We also note whether each apartment photo was taken with the in-app camera, so our admin team can use that as one sign that the apartment is genuine. Owners can also add an optional photo of themselves inside the apartment. It is seen only by our admin team, never by other members, and is used to check that the apartment belongs to the person apartment it.",
         },
         {
           label: "Groups",
@@ -341,11 +341,11 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Activity",
-          text: "connection requests, saved listings, blocks, a record of who declined whom, reports, notifications, connect points, and when you were last active.",
+          text: "connection requests, saved apartments, blocks, a record of who declined whom, reports, notifications, connect points, and when you were last active.",
         },
         {
           label: "Admin records",
-          text: "a log of actions our team takes on accounts, listings and reports (for example approving or rejecting an ID, suspending an account, removing a listing, asking for proof, or sending an announcement), with the reason. We also record each time a member of our team opens an identity document, and which one.",
+          text: "a log of actions our team takes on accounts, apartments and reports (for example approving or rejecting an ID, suspending an account, removing an apartment, asking for proof, or sending an announcement), with the reason. We also record each time a member of our team opens an identity document, and which one.",
         },
         {
           label: "Points record",
@@ -368,10 +368,10 @@ export const privacy: LegalDoc = {
       heading: "How we use your information",
       bullets: [
         "To create and protect your account and run the service you signed up for.",
-        "To show your profile and listing to other users and to power search and filters.",
+        "To show your profile and apartment to other users and to power search and filters.",
         "To verify identity documents and photos and give you badges.",
         "To run connection requests, search groups, invitations, vacant apartments, connect points, payments and refunds.",
-        "To check apartments and agents, ask for proof, and remove duplicate or false listings.",
+        "To check apartments and agents, ask for proof, and remove duplicate or false apartments.",
         "To send you announcements about the service.",
         "To keep users safe, prevent fraud, handle reports and appeals, and enforce our Terms.",
         "To run automatic checks for unusual activity, for example many accounts using the same phone number or many role changes in a short time. These checks only mark an account for a person on our team to look at. They never suspend or remove anyone by themselves.",
@@ -398,17 +398,17 @@ export const privacy: LegalDoc = {
     {
       heading: "Who can see what",
       bullets: [
-        "Other users can see your profile photo, full name, age, gender, occupation, smoking preference, religion if you gave it, your bio, your badges, and the city or area you are looking in. Listing details are shown on the listing.",
+        "Other users can see your profile photo, full name, age, gender, occupation, smoking preference, religion if you gave it, your bio, your badges, and the city or area you are looking in. Apartment details are shown on the apartment.",
         "Your phone number is shown only to the person you are connected with, after a request is accepted.",
         "Members of a group can see each other's profile details, and the group's WhatsApp chat link. The group leader also sees the WhatsApp number of each member they accept, and, if the leader switches it on, accepted members can see the leader's WhatsApp number. Members never see each other's phone numbers. The leader of an open group can see the profile of seekers who have switched on \"Open to being invited\" and match the group's gender and area.",
         "Other seekers: seekers can see each other, men and women, in a \"Seekers\" tab. Another seeker sees your profile photo, first name, age, gender, occupation, smoking preference, About text and the area you are looking in. They do not see your phone number, last name, date of birth or the apartment type you want. This is on by default, and you can switch it off at any time with \"Show me to other seekers\" in the Seekers tab. When it is off you disappear from the list and nobody can send you a roommate request.",
         "Roommate requests between seekers: a request costs the sender one connect point. It is returned if the request is not answered within 3 days, or the other person deletes their account or stops being a seeker. It is not returned if the request is declined or the sender cancels it. Your phone number is shown to the other seeker only after you accept their request, and theirs to you.",
-        "Other owners: an owner can look at other owners' listings on a read-only \"Similar listings\" page. They see the apartment type, the area, the yearly rent, how long ago it was posted and the first photo of the room. They never see your name, your own photo, the exact address or your contact details. A photo of you in the room is never shown there.",
+        "Other owners: an owner can look at other owners' apartments on a read-only \"Similar apartments\" page. They see the apartment type, the area, the yearly rent, how long ago it was posted and the first photo of the room. They never see your name, your own photo, the exact address or your contact details. A photo of you in the room is never shown there.",
         "An agent's WhatsApp number is shown to the seeker, or the group leader, who contacts that agent. An agent sees that person's first name and photo when they contact them, and, for a group, the group's area and total budget.",
         "Your email address is never shown to other users.",
         "Your date of birth is not shown to other users. They see your age only.",
         "Identity documents are seen only by our admin team for verification, and are never shown to other users.",
-        "Our admin team can see the account and listing information needed to review reports, photos, verification and appeals.",
+        "Our admin team can see the account and apartment information needed to review reports, photos, verification and appeals.",
       ],
     },
     {
@@ -450,15 +450,19 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Accounts nobody uses",
-          text: "if you have not been active for 90 days, your profile and listing are hidden from other members until you log in again. If you do not log in for 12 months, we email you and delete your account 30 days later unless you log in. Accounts that still hold connect points or have a purchase record are not deleted this way.",
+          text: "if you have not been active for 90 days, your profile and apartment are hidden from other members until you log in again. If you do not log in for 12 months, we email you and delete your account 30 days later unless you log in. Accounts that still hold connect points or have a purchase record are not deleted this way.",
         },
         {
-          label: "Deleting a listing",
-          text: "removes the listing and its photos straight away. Connections made through it end, and requests still waiting return the connect point to the seeker.",
+          label: "Owners who never post an apartment",
+          text: "if you register as an owner and do not post an apartment, we email you reminders. About 10 days after you sign up we send a final notice, and about 14 days after you sign up we delete your account unless you have posted an apartment or switched to a seeker account. Any free promotional points on the account are lost with it. An account that has bought points is never deleted this way.",
+        },
+        {
+          label: "Deleting an apartment",
+          text: "removes the apartment and its photos straight away. Connections made through it end, and requests still waiting return the connect point to the seeker.",
         },
         {
           label: "Deleting your account",
-          text: "removes your profile, phone number, listing, photos, identity documents, profile photo, group memberships, requests, invitations, saved listings, blocks, declined-request records, notifications and any messages you sent us while logged in. If you are an agent, your vacant apartments and their photos are removed too. This happens the moment you confirm, and you cannot undo it.",
+          text: "removes your profile, phone number, apartment, photos, identity documents, profile photo, group memberships, requests, invitations, saved apartments, blocks, declined-request records, notifications and any messages you sent us while logged in. If you are an agent, your vacant apartments and their photos are removed too. This happens the moment you confirm, and you cannot undo it.",
         },
         {
           label: "Requests nobody answers",
@@ -568,8 +572,8 @@ export const guidelines: LegalDoc = {
         "Treat everyone equally, whatever their tribe, religion, gender, age, disability or background.",
         "List only a real place that is fit to live in, and that you would be happy to live in yourself.",
         "Be truthful about yourself, your housemates and your property. Use your real name and a clear photo of yourself.",
-        "Keep your listing up to date, and confirm it when we ask you to.",
-        "Keep phone numbers out of your bio, listing and photos. Numbers are shared only after a request is accepted.",
+        "Keep your apartment up to date, and confirm it when we ask you to.",
+        "Keep phone numbers out of your bio, apartment and photos. Numbers are shared only after a request is accepted.",
         "Reply to requests, or decline them politely, so nobody is left waiting.",
         "In a search group, be honest about your budget and plans, be fair when you accept or remove people, and hand over leadership if you can no longer lead.",
         "When you ask another seeker to connect, be honest and respectful, send a request only if you really want a housemate, and accept a no politely.",
@@ -588,7 +592,7 @@ export const guidelines: LegalDoc = {
         "Offering free or cheaper rent in exchange for sexual favours",
         "Explicit or suggestive messages",
         "Sending or asking for inappropriate photos",
-        "Fake or misleading listings, or photos of a place that is not yours to offer",
+        "Fake or misleading apartments, or photos of a place that is not yours to offer",
         "Asking for money, a deposit or any fee before the other person has seen the place",
         "Pretending to be someone else, or using a photo that is not of you",
         "Sharing another person's private information or photos without their permission",
@@ -605,12 +609,12 @@ export const guidelines: LegalDoc = {
       heading: "Important to know",
       bulletStyle: "alert",
       bullets: [
-        "Breaking these standards, or any of our other terms, can lead to a warning, a hidden listing, a suspended account or permanent removal. Where the law requires it, we may report serious cases to the police or other authorities.",
+        "Breaking these standards, or any of our other terms, can lead to a warning, a hidden apartment, a suspended account or permanent removal. Where the law requires it, we may report serious cases to the police or other authorities.",
         "Content on VerifiedRoomie is created by members. Our badges show limited checks only. We do not visit properties or meet members in person, so always do your own checks and read our Safety tips.",
         "Contact details are shared only after a request is accepted. After that, you talk by phone or WhatsApp outside the website, so stay careful and never pay before you have seen the place and met the person.",
-        "To help us remove inappropriate content and behaviour, use the Report button at the bottom of any listing or profile. You can also use Block to stop someone from contacting you.",
+        "To help us remove inappropriate content and behaviour, use the Report button at the bottom of any apartment or profile. You can also use Block to stop someone from contacting you.",
         `You can also report a problem by email to ${SUPPORT_EMAIL}. Please include screenshots that clearly show the content that breaks these standards, together with the person's name, email or phone number.`,
-        "We may ask you for proof, such as that an apartment is yours to offer, and we may remove listings that cannot be proved.",
+        "We may ask you for proof, such as that an apartment is yours to offer, and we may remove apartments that cannot be proved.",
         "If you think we made a mistake, you can appeal through the Contact page. Every appeal is reviewed and gets a reply.",
       ],
       after: ["Read our Terms & Conditions and Safety tips to learn more."],

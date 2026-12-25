@@ -31,7 +31,7 @@ export default function CardConnect({
   if (needsListing) {
     return (
       <Link href="/listings/new" className={cls}>
-        Add a listing to send requests
+        Add an apartment to send requests
       </Link>
     );
   }

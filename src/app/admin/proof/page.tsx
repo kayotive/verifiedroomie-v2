@@ -38,7 +38,7 @@ export default async function AdminProofPage() {
         <Pill tone={r.overdue ? "red" : "amber"}>
           {r.overdue ? `Overdue · ${r.days_waiting} days` : `Waiting · ${r.days_waiting} day${r.days_waiting === 1 ? "" : "s"}`}
         </Pill>
-        <Pill tone="brand">{r.kind === "listing" ? "Roommate listing" : "Agent apartment"}</Pill>
+        <Pill tone="brand">{r.kind === "listing" ? "Roommate apartment" : "Agent apartment"}</Pill>
         <Pill>📍 {r.area}</Pill>
       </div>
       <p className="mt-2 text-sm text-slate-700">
@@ -51,7 +51,7 @@ export default async function AdminProofPage() {
       <p className="mt-2 text-sm">
         {r.kind === "listing" ? (
           <Link href={`/listings/${r.item_id}?from=duplicates`} className="font-semibold text-brand-700">
-            Open the listing →
+            Open the apartment →
           </Link>
         ) : (
           <Link href="/admin/vacant?tab=all" className="font-semibold text-brand-700">
@@ -72,7 +72,7 @@ export default async function AdminProofPage() {
       <p className="mt-1 max-w-3xl text-slate-600">
         Owners and agents you asked for proof. People have 3 days to email it to the support address. When it arrives,
         press <b>Proof received</b>. When 3 days pass with no answer it moves to Overdue and you get a notice each
-        morning. Then ask again, or take the listing down.
+        morning. Then ask again, or take the apartment down.
       </p>
 
       <h2 className="mt-8 text-xl font-extrabold text-slate-900">Overdue ({overdue.length})</h2>

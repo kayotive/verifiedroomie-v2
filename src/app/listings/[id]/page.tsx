@@ -98,16 +98,16 @@ export default async function ListingDetailsPage({
   const unavailable = (
     <main className="mx-auto max-w-md px-4 py-10 text-center">
       <p className="text-4xl" aria-hidden="true">🔒</p>
-      <h1 className="mt-3 text-2xl font-bold text-gray-900">This listing isn&apos;t available right now</h1>
+      <h1 className="mt-3 text-2xl font-bold text-gray-900">This apartment isn&apos;t available right now</h1>
       <p className="mt-2 text-gray-600">
-        It may have been removed, taken, or is not available at the moment. Saved listings that are still
+        It may have been removed, taken, or is not available at the moment. Saved apartments that are still
         available stay in your Saved tab.
       </p>
       <Link
         href="/feed"
         className="mt-5 inline-block rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700"
       >
-        Browse listings
+        Browse apartments
       </Link>
     </main>
   );
@@ -358,7 +358,7 @@ export default async function ListingDetailsPage({
           <OwnerListingControls listingId={l.id} roomAvailable={l.room_available} hiddenReason={l.hidden_reason} lastConfirmedAt={l.last_confirmed_at} />
         ) : myProfile?.user_type !== "seeker" ? (
           <p className="text-center text-gray-700">
-            Only people looking for an apartment can connect with a listing.
+            Only people looking for an apartment can connect with an apartment.
           </p>
         ) : !connection ? (
           myProfile?.is_paused ? (

@@ -170,7 +170,7 @@ export default async function DashboardPage() {
             href="/listings/new"
             className="rounded-xl bg-white px-5 py-3 font-semibold text-brand-700 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
           >
-            + Create listing
+            + Create apartment
           </Link>
           )}
         </div>
@@ -205,7 +205,7 @@ export default async function DashboardPage() {
   <section className="mt-8 rounded-3xl border border-amber-200 bg-amber-50 p-5">
     <h2 className="font-extrabold text-amber-900">Is your room still available?</h2>
     <p className="mt-1 text-sm text-amber-900">
-      Tap to confirm, so seekers know your listing is up to date. Listings not confirmed for{" "}
+      Tap to confirm, so seekers know your apartment is up to date. Apartments not confirmed for{" "}
       {STALE_DAYS} days are hidden from the feed.
     </p>
     <ul className="mt-3 flex flex-col gap-2">
@@ -244,7 +244,7 @@ export default async function DashboardPage() {
         )}
         {listings.length === 0 && (
           <div className="mb-4 rounded-2xl border border-brand-200 bg-brand-50 p-4">
-            <p className="font-bold text-brand-900">Seekers can only find you once your listing is live.</p>
+            <p className="font-bold text-brand-900">Seekers can only find you once your apartment is live.</p>
             <p className="mt-1 text-sm text-brand-800">
               It takes a few minutes: add photos, set your share of the rent and pin your location.
             </p>
@@ -259,7 +259,7 @@ export default async function DashboardPage() {
                 href="/listings/new"
                 className="rounded-xl bg-brand-600 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-brand-700"
               >
-                Create your first listing
+                Create your first apartment
               </Link>
             }
           >

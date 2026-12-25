@@ -574,7 +574,7 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
             <CountList title="Connection requests made, by state (these dates)" data={d.requests} />
             <CountList title="Looking-together groups created, by state (these dates)" data={d.groups} />
             <CountList title="Agent apartments posted, by state (these dates)" data={d.apartments} />
-            <CountList title="Owner listings created, by state (these dates)" data={d.listings} />
+            <CountList title="Owner apartments created, by state (these dates)" data={d.listings} />
             <CountList title="ID checks sent in, by state (these dates)" data={d.id_checks} />
           </div>
           <Bars title="Connection requests made" series={d.requests_series} />

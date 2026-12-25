@@ -50,13 +50,13 @@ export async function POST() {
       const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;font-size:15px;line-height:1.6;color:#0f172a">
 <h2 style="margin:0 0 12px">Your account has been deleted</h2>
 <p>${greeting}</p>
-<p>This is to inform you that you have deleted your VerifiedRoomie account. Every piece of information and record concerning your profile and listings has been deleted from our system, effective immediately (${esc(when)}).</p>
+<p>This is to inform you that you have deleted your VerifiedRoomie account. Every piece of information and record concerning your profile and apartments has been deleted from our system, effective immediately (${esc(when)}).</p>
 <p><strong>What has been removed</strong></p>
 <ul style="padding-left:20px;margin:0 0 12px">
 <li>Your profile and contact details</li>
-<li>Your listing and photos, if you had any</li>
+<li>Your apartment and photos, if you had any</li>
 <li>Any ID document you uploaded</li>
-<li>Your connection requests, saved listings and notifications</li>
+<li>Your connection requests, saved apartments and notifications</li>
 <li>Any unused Connect Points</li>
 </ul>
 <p>A few copies, such as email delivery logs kept by our email provider and system backups, are cleared automatically after a short time.</p>

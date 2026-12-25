@@ -58,7 +58,7 @@ export default function SaveButton({
         type="button"
         onClick={toggle}
         aria-pressed={saved}
-        aria-label={saved ? "Remove from saved listings" : "Save this listing"}
+        aria-label={saved ? "Remove from saved apartments" : "Save this apartment"}
         className={buttonClass}
       >
         <svg

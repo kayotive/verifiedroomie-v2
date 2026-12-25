@@ -118,7 +118,7 @@ export default function DeleteAccount({ isAdmin }: { isAdmin: boolean }) {
       {!open ? (
         <>
           <p className="mt-1 text-sm text-gray-600">
-            Permanently delete your profile, listings, photos, connections and any ID
+            Permanently delete your profile, apartments, photos, connections and any ID
             document you uploaded.
           </p>
           <button

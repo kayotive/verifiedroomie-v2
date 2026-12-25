@@ -165,7 +165,7 @@ export default async function AdminTools() {
       badge: idWaiting ?? 0,
     },
     {
-      group: "Listings",
+      group: "Apartments",
       href: "/admin/apartments",
       icon: MapPinIcon,
       title: "Admin: owner apartment verification",
@@ -174,7 +174,7 @@ export default async function AdminTools() {
       badge: aptWaiting ?? 0,
     },
     {
-      group: "Listings",
+      group: "Apartments",
       href: "/admin/vacant",
       icon: HomeIcon,
       title: "Admin: agents' vacant apartments",
@@ -183,12 +183,12 @@ export default async function AdminTools() {
       badge: vacantWaiting,
     },
     {
-      group: "Listings",
+      group: "Apartments",
       href: "/admin/duplicates",
       icon: CopyIcon,
-      title: "Admin: duplicate listings",
-      job: "Find copied listings and apartments.",
-      how: "See who posted first, ask for proof, remove a listing with a reason, or mark a pair as fine.",
+      title: "Admin: duplicate apartments",
+      job: "Find apartments copied between different accounts.",
+      how: "See who posted first, ask for proof, remove an apartment with a reason, or mark a pair as fine.",
     },
     {
       group: "People and trust",
@@ -196,7 +196,7 @@ export default async function AdminTools() {
       icon: UsersIcon,
       title: "Admin: view all users",
       job: "See every owner, seeker and agent.",
-      how: "Browse them as cards in three tabs, open a profile or listing, and suspend, review a photo or verify a listing.",
+      how: "Browse them as cards in three tabs, open a profile or apartment, and suspend, review a photo or verify an apartment.",
     },
     {
       group: "People and trust",
@@ -233,7 +233,7 @@ export default async function AdminTools() {
       badge: photosWaiting ?? 0,
     },
     {
-      group: "Listings",
+      group: "Apartments",
       href: "/admin/groups",
       icon: UsersIcon,
       title: "Admin: groups",
@@ -246,15 +246,15 @@ export default async function AdminTools() {
       icon: SearchIcon,
       title: "Admin: find a person",
       job: "Look up anyone by name or email.",
-      how: "See their role, points, ID status, listings, reports, payments and everything admins did about them.",
+      how: "See their role, points, ID status, apartments, reports, payments and everything admins did about them.",
     },
     {
-      group: "Listings",
+      group: "Apartments",
       href: "/admin/proof",
       icon: ClockIcon,
       title: "Admin: proof overdue",
       job: "Follow up on people you asked for proof.",
-      how: "Close a request when proof arrives, ask again, or take the listing down after 3 days of silence.",
+      how: "Close a request when proof arrives, ask again, or take the apartment down after 3 days of silence.",
       badge: overdueProofs,
     },
     {
@@ -334,7 +334,7 @@ export default async function AdminTools() {
           <span className="ml-auto text-sm font-semibold text-brand-700">Open the audit →</span>
         </Link>
       )}
-      {["People and trust", "Listings", "Money and records", "System"].map((g) => {
+      {["People and trust", "Apartments", "Money and records", "System"].map((g) => {
         const c = GROUP_STYLE[g];
         return (
         <div key={g} className="mt-6">

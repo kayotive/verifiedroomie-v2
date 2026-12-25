@@ -117,10 +117,10 @@ export default function OwnerListingControls({
       {roomAvailable ? (
         <>
           <p className="text-center font-semibold text-gray-900">
-            {stale ? "⚠️ Hidden from the feed until you confirm" : "✅ Listing is live"}
+            {stale ? "⚠️ Hidden from the feed until you confirm" : "✅ Apartment is live"}
           </p>
           <p className="text-center text-xs text-gray-500">
-            Availability confirmed {agoLabel(days)}. Listings not confirmed for {STALE_DAYS} days
+            Availability confirmed {agoLabel(days)}. Apartments not confirmed for {STALE_DAYS} days
             are hidden from the feed.
           </p>
           <button
@@ -135,11 +135,11 @@ export default function OwnerListingControls({
         <>
           <p className="text-center font-semibold text-gray-900">🔒 Hidden from the feed</p>
           <p className="text-center text-xs text-gray-500">
-            {reasonLabel}. Seekers can&apos;t see this listing until you show it again.
+            {reasonLabel}. Seekers can&apos;t see this apartment until you show it again.
           </p>
           {(hiddenReason === "found_here" || hiddenReason === "found_elsewhere") && (
             <p className="text-center text-sm font-semibold text-emerald-800">
-              🎉 Congratulations! Nobody can see this listing now. You can delete it whenever you like (below),
+              🎉 Congratulations! Nobody can see this apartment now. You can delete it whenever you like (below),
               or show it again if things change.
             </p>
           )}
@@ -148,7 +148,7 @@ export default function OwnerListingControls({
             disabled={loading}
             className="rounded-xl bg-emerald-600 px-4 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
           >
-            Show listing again
+            Show apartment again
           </button>
         </>
       )}
@@ -164,7 +164,7 @@ export default function OwnerListingControls({
         ) : (
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
             <p className="text-sm font-medium text-emerald-900">
-              Great news! Where did you find them? Your listing will be hidden from everyone straight away.
+              Great news! Where did you find them? Your apartment will be hidden from everyone straight away.
             </p>
             <div className="mt-2 flex flex-col gap-2">
               {reasonOptions
@@ -196,7 +196,7 @@ export default function OwnerListingControls({
             onClick={() => setChoosingReason(true)}
             className="rounded-xl border border-gray-300 px-4 py-3 font-semibold text-gray-700 hover:bg-white"
           >
-            Hide listing from feed
+            Hide apartment from feed
           </button>
         ) : (
           <div className="rounded-xl border border-gray-200 bg-white p-3">
@@ -228,12 +228,12 @@ export default function OwnerListingControls({
           onClick={() => setConfirming(true)}
           className="text-sm font-semibold text-red-600 hover:text-red-700"
         >
-          Delete this listing
+          Delete this apartment
         </button>
       ) : (
         <div className="rounded-xl border border-red-200 bg-red-50 p-3">
           <p className="text-sm text-red-800">
-            This permanently deletes the listing, its photos, and ends every connection made through it (phone numbers will stop showing). Seekers with unanswered requests get their Connect Point back. This cannot be undone.
+            This permanently deletes the apartment, its photos, and ends every connection made through it (phone numbers will stop showing). Seekers with unanswered requests get their Connect Point back. This cannot be undone.
           </p>
           <div className="mt-2 flex gap-2">
             <button

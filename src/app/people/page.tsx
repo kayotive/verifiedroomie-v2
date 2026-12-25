@@ -302,7 +302,7 @@ export default async function PeoplePage({
             <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-medium text-slate-600">
                 {total} {total === 1 ? "seeker" : "seekers"}{" "}
-                {filtered ? `match your search${fullSummary ? ` (${fullSummary})` : ""}` : "looking at listings right now"}
+                {filtered ? `match your search${fullSummary ? ` (${fullSummary})` : ""}` : "looking at apartments right now"}
               </p>
               <SortTabs
                 options={sortOptions}

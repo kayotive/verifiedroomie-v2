@@ -43,8 +43,8 @@ export default function SwitchRole({ userType }: { userType: string }) {
       </h2>
       <p className="mt-1 text-sm text-gray-600">
         {isSeeker
-          ? "Switch to an owner account. You keep your account, photo and Connect Points. Your seeker profile stops showing to owners, and you will be asked to create your listing."
-          : "Switch to a seeker account and look for a place or a roomie. Delete your listing first. You keep your account, photo and Connect Points."}
+          ? "Switch to an owner account. You keep your account, photo and Connect Points. Your seeker profile stops showing to owners, and you will be asked to create your apartment."
+          : "Switch to a seeker account and look for a place or a roomie. Delete your apartment first. You keep your account, photo and Connect Points."}
       </p>
       <p className="mt-1 text-xs text-gray-500">
         Requests you sent must be cancelled first (under Requests). Requests sent to you are cleared automatically. You can switch once every 7 days.

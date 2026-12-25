@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/ui";
 import { HomeIcon, SearchIcon } from "@/components/icons";
 import RemoveSavedButton from "./RemoveSavedButton";
 
-export const metadata: Metadata = { title: "Saved listings" };
+export const metadata: Metadata = { title: "Saved apartments" };
 
 const typeLabels: Record<string, string> = {
   self_contained: "Self-contained",
@@ -94,32 +94,32 @@ export default async function SavedPage({
   return (
     <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
       <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-        Saved listings
+        Saved apartments
       </h1>
       <p className="mt-1 text-slate-600">
-        Listings you saved to come back to. Once an owner accepts your request, the listing moves
+        Apartments you saved to come back to. Once an owner accepts your request, the apartment moves
         to your connections on the Requests page.
       </p>
 
       {error ? (
         <p className="mt-6 rounded-2xl bg-red-50 p-4 text-sm text-red-700">
-          Something went wrong loading your saved listings: {error.message}
+          Something went wrong loading your saved apartments: {error.message}
         </p>
       ) : items.length === 0 ? (
         <div className="mt-8">
           <EmptyState
             icon={SearchIcon}
-            title="No saved listings yet"
+            title="No saved apartments yet"
             action={
               <Link
                 href="/feed"
                 className="rounded-xl bg-brand-600 px-5 py-3 font-semibold text-white transition hover:bg-brand-700"
               >
-                Browse listings
+                Browse apartments
               </Link>
             }
           >
-            Tap the heart on a listing to save it here.
+            Tap the heart on an apartment to save it here.
           </EmptyState>
         </div>
       ) : (
@@ -174,7 +174,7 @@ export default async function SavedPage({
                         </span>
                       </div>
                       <div className="flex-1 p-5">
-                        <p className="text-slate-600">Sorry, this listing has been deleted.</p>
+                        <p className="text-slate-600">Sorry, this apartment has been deleted.</p>
                       </div>
                       <div className="border-t border-slate-100 px-5 py-3">
                         <RemoveSavedButton savedId={i.saved_id} />
@@ -209,7 +209,7 @@ export default async function SavedPage({
                         <p className="font-bold text-slate-700">{type}</p>
                         <p className="mt-1 truncate text-sm text-slate-500">{i.area}</p>
                         <p className="mt-3 text-xs text-slate-500">
-                          This listing can&apos;t be opened right now.
+                          This apartment can&apos;t be opened right now.
                         </p>
                         <Tag text={tag} />
                       </div>

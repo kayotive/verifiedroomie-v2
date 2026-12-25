@@ -3,7 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 import { safeEqual } from "@/lib/safeEqual";
 import { SITE_URL } from "@/lib/site";
 
-// Deletes accounts that were warned 30 days ago and never came back (see 20261224170000_inactive_accounts.sql).
+// Deletes (1) accounts warned 30 days ago that never came back (20261224170000_inactive_accounts.sql) and
+// (2) owners who never posted an apartment, 4+ days after their final notice (20261225100000_owner_apartment_sequence.sql).
 // A scheduled job in Supabase calls this once a day. It removes the person's files first, then runs the same
 // database routine as "Delete account" on the profile page. At most 10 accounts per run.
 //   * POST ?dry=1 only lists who WOULD be deleted. Nothing is touched.
@@ -30,20 +31,35 @@ export async function POST(request: NextRequest) {
   const dry = request.nextUrl.searchParams.get("dry") === "1";
   const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
 
-  const { data: ids, error: listError } = await admin.rpc("inactive_account_candidates", { p_stage: "delete", p_limit: 10 });
-  if (listError) {
-    console.error("purge-inactive: lookup failed", listError.message);
-    return NextResponse.json({ error: "Lookup failed" }, { status: 500 });
+  const jobs = [
+    { reason: "inactive" as const, list: "inactive_account_candidates", del: "system_delete_inactive_account" },
+    { reason: "owner" as const, list: "owner_apartment_candidates", del: "system_delete_owner_no_apartment" },
+  ];
+
+  const found: { reason: "inactive" | "owner"; del: string; ids: string[] }[] = [];
+  for (const job of jobs) {
+    const { data: ids, error: listError } = await admin.rpc(job.list, { p_stage: "delete", p_limit: 10 });
+    if (listError) {
+      console.error("purge-inactive: lookup failed", job.list, listError.message);
+      continue;
+    }
+    found.push({ reason: job.reason, del: job.del, ids: (ids ?? []) as string[] });
   }
-  const due = (ids ?? []) as string[];
-  if (dry) return NextResponse.json({ dry: true, would_delete: due.length, ids: due });
+  if (dry) {
+    return NextResponse.json({
+      dry: true,
+      would_delete_inactive: found.find((f) => f.reason === "inactive")?.ids.length ?? 0,
+      would_delete_owner_no_apartment: found.find((f) => f.reason === "owner")?.ids.length ?? 0,
+    });
+  }
 
   let deleted = 0;
+  let deletedOwner = 0;
   let failed = 0;
-  for (const id of due) {
+  for (const group of found) for (const id of group.ids) {
     try {
-      const { data: found } = await admin.auth.admin.getUserById(id);
-      const email = found?.user?.email ?? "";
+      const { data: userRow } = await admin.auth.admin.getUserById(id);
+      const email = userRow?.user?.email ?? "";
       const { data: profile } = await admin.from("profiles").select("full_name").eq("id", id).maybeSingle();
       const firstName = (profile?.full_name ?? "").trim().split(/\s+/)[0] ?? "";
 
@@ -69,7 +85,7 @@ export async function POST(request: NextRequest) {
       mediaPaths = Array.from(new Set(mediaPaths));
       if (mediaPaths.length > 0) {
         const { error } = await admin.storage.from("listing-media").remove(mediaPaths);
-        if (error) throw new Error(`listing files: ${error.message}`);
+        if (error) throw new Error(`apartment files: ${error.message}`);
       }
       if (docPaths.length > 0) {
         const { error } = await admin.storage.from("id-documents").remove(docPaths);
@@ -78,10 +94,11 @@ export async function POST(request: NextRequest) {
       await admin.storage.from("avatars").remove([`${id}/avatar`]);
 
       // 2. The account (re-checks that the person is still due, then runs the normal delete routine)
-      const { data: ok, error: delError } = await admin.rpc("system_delete_inactive_account", { p_user: id });
+      const { data: ok, error: delError } = await admin.rpc(group.del, { p_user: id });
       if (delError) throw new Error(delError.message);
       if (!ok) continue; // came back in the meantime
-      deleted++;
+      if (group.reason === "owner") deletedOwner++;
+      else deleted++;
 
       // 3. Tell them (a problem here never undoes the deletion)
       const apiKey = process.env.RESEND_API_KEY;
@@ -89,14 +106,14 @@ export async function POST(request: NextRequest) {
         const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;font-size:15px;line-height:1.6;color:#0f172a">
 <h2 style="margin:0 0 12px">Your account was deleted</h2>
 <p>${firstName ? `Hi ${esc(firstName)},` : "Hi,"}</p>
-<p>You had not logged in to VerifiedRoomie for over a year and we warned you 30 days ago, so we have deleted your account and the information in it, as described in our Privacy Policy.</p>
-<p>You are always welcome to register again.</p>
+${group.reason === "owner" ? "<p>You registered as an owner but did not post an apartment, and we warned you 4 days ago, so we have deleted your account and the information in it, as described in our Privacy Policy.</p><p>If you do have an apartment to share, you are welcome to register again and post it.</p>" : "<p>You had not logged in to VerifiedRoomie for over a year and we warned you 30 days ago, so we have deleted your account and the information in it, as described in our Privacy Policy.</p>"}
+${group.reason === "owner" ? "" : "<p>You are always welcome to register again.</p>"}
 <p><a href="${esc(SITE_URL)}/register" style="display:inline-block;background:#1f6bf0;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:10px">Create a new account</a></p>
 <p style="font-size:13px;color:#64748b">Questions? Write to ${SUPPORT}</p></div>`;
         try {
           await fetch("https://api.resend.com/emails", {
             method: "POST",
-            headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": `inactive-deleted-${id}` },
+            headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": `account-deleted-${id}` },
             body: JSON.stringify({ from: FROM, to: [email], reply_to: SUPPORT, subject: "Your VerifiedRoomie account was deleted", html }),
           });
         } catch (e) {
@@ -110,6 +127,8 @@ export async function POST(request: NextRequest) {
     await sleep(600);
   }
 
-  if (deleted > 0) await admin.from("purge_log").insert({ unconfirmed_deleted: 0, unfinished_deleted: 0, inactive_deleted: deleted });
-  return NextResponse.json({ checked: due.length, deleted, failed });
+  if (deleted + deletedOwner > 0) {
+    await admin.from("purge_log").insert({ unconfirmed_deleted: 0, unfinished_deleted: 0, inactive_deleted: deleted, owner_deleted: deletedOwner });
+  }
+  return NextResponse.json({ deleted_inactive: deleted, deleted_owner_no_apartment: deletedOwner, failed });
 }

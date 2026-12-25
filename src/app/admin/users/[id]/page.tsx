@@ -104,9 +104,9 @@ export default async function AdminUserProfilePage({
           </section>
 
           {u.user_type === "owner" && (
-            <Box title="Listing">
+            <Box title="Apartment">
               {!l ? (
-                "This owner has not posted a listing yet."
+                "This owner has not posted an apartment yet."
               ) : (
                 <>
                   {cover && (
@@ -140,7 +140,7 @@ export default async function AdminUserProfilePage({
                       : `No photos taken with the in-app camera (${l.photos} chosen from files)`}
                   </p>
                   <Link href={`/listings/${l.id}?from=users`} className="mt-3 inline-block font-semibold text-brand-700">
-                    Open the full listing →
+                    Open the full apartment →
                   </Link>
                   <AdminListingActions
                     listingId={l.id}

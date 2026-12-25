@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { SITE_URL } from "@/lib/site";
+import { apartmentWords } from "@/lib/words";
 
 // Shared by the webhook route and the retry route: builds and sends one notification email.
 
@@ -61,6 +62,7 @@ const EMAIL_KINDS = new Set([
   "welcome_gift",
   "welcome",
   "inactive_warning",
+  "owner_final_notice",
   "group_request_received",
   "group_request_accepted",
   "group_request_reminder",
@@ -123,15 +125,15 @@ function welcomeContent(n: Notification, who: Who, gift: boolean): Content {
     title: "If you are a seeker",
     items: [
       gift
-        ? "Open Owners' listings to see apartments, or Find roommates to meet other seekers, and use your point on someone who fits what you want."
-        : "Open Owners' listings to see apartments, or Find roommates to meet other seekers, and find someone who fits what you want.",
+        ? "Open Owners' apartments to see apartments, or Find roommates to meet other seekers, and use your point on someone who fits what you want."
+        : "Open Owners' apartments to see apartments, or Find roommates to meet other seekers, and find someone who fits what you want.",
       "Looking for a place together? Start a search group or ask to join one.",
     ],
   };
   const owner = {
     title: "If you are an owner",
     items: [
-      "Post your listing so seekers can find you.",
+      "Post your apartment so seekers can find you.",
       gift
         ? "Then open People seeking and use your point to connect with a seeker who is looking for a roommate."
         : "Then open People seeking and connect with a seeker who is looking for a roommate.",
@@ -144,7 +146,7 @@ function welcomeContent(n: Notification, who: Who, gift: boolean): Content {
     extra:
       "Please do not stop here. Plan your move, your house hunt or your shared living now. When your points run out, you can buy more inside the app by card or bank transfer.",
     steps,
-    buttonText: isOwner ? "Post my listing" : "Browse owners' listings",
+    buttonText: isOwner ? "Post my apartment" : "Browse owners' apartments",
     url: absoluteLink(isOwner ? "/listings/new" : "/feed", "/feed"),
   };
 }
@@ -152,7 +154,7 @@ function welcomeContent(n: Notification, who: Who, gift: boolean): Content {
 // Decide the subject, the extra sentence and the button for each kind of notification
 function build(n: Notification, who: Who = { firstName: "", userType: "" }): Content {
   const kind = (n.kind ?? "").toLowerCase();
-  const message = n.message?.trim() || "You have a new notification on VerifiedRoomie.";
+  const message = apartmentWords(n.message?.trim() || "You have a new notification on VerifiedRoomie.");
 
   if (kind === "request_received") {
     return {
@@ -176,7 +178,7 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
     return {
       subject: "Update on your connection request",
       headline: message,
-      extra: "Don't be discouraged. There are more people and listings waiting for you.",
+      extra: "Don't be discouraged. There are more people and apartments waiting for you.",
       buttonText: "Open VerifiedRoomie",
       url: absoluteLink(n.link, "/requests"),
     };
@@ -186,7 +188,7 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
       subject: "Your Connect Point was returned",
       headline: message,
       extra: "",
-      buttonText: "Browse listings",
+      buttonText: "Browse apartments",
       url: absoluteLink(n.link, "/feed"),
     };
   }
@@ -228,10 +230,10 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
   }
   if (kind === "listing_stale") {
     return {
-      subject: "Is your listing still available?",
+      subject: "Is your apartment still available?",
       headline: message,
-      extra: "Listings that are not confirmed for 30 days are hidden from the feed. It takes one tap.",
-      buttonText: "Confirm my listing",
+      extra: "Apartments that are not confirmed for 30 days are hidden from the feed. It takes one tap.",
+      buttonText: "Confirm my apartment",
       url: absoluteLink(n.link, "/dashboard"),
     };
   }
@@ -239,7 +241,7 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
     return {
       subject: "Did you find your roommate?",
       headline: message,
-      extra: "If you found someone, tell us and we will hide your listing. If you are still looking, just ignore this.",
+      extra: "If you found someone, tell us and we will hide your apartment. If you are still looking, just ignore this.",
       buttonText: "Tell us",
       url: absoluteLink(n.link, "/dashboard"),
     };
@@ -275,12 +277,31 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
       url: absoluteLink(n.link, "/agent/new"),
     };
   }
-  if (kind === "post_listing_reminder") {
+  if (kind === "owner_apartment_reminder") {
     return {
-      subject: "Your VerifiedRoomie listing is not posted yet",
+      subject: "Seekers are searching now, post your apartment",
       headline: message,
       extra: "It takes a few minutes: add photos, set your share of the rent and pin your location.",
-      buttonText: "Post my listing",
+      buttonText: "Post my apartment",
+      url: absoluteLink(n.link, "/listings/new"),
+    };
+  }
+  if (kind === "owner_final_notice") {
+    return {
+      subject: "Final notice: your VerifiedRoomie account will be deleted in 4 days",
+      headline: message,
+      extra:
+        "To switch, open your profile and choose seeker. Free promo points on the account are lost with it, but an account that bought points is never deleted this way.",
+      buttonText: "Post my apartment",
+      url: absoluteLink(n.link, "/listings/new"),
+    };
+  }
+  if (kind === "post_listing_reminder") {
+    return {
+      subject: "Your VerifiedRoomie apartment is not posted yet",
+      headline: message,
+      extra: "It takes a few minutes: add photos, set your share of the rent and pin your location.",
+      buttonText: "Post my apartment",
       url: absoluteLink(n.link, "/listings/new"),
     };
   }
@@ -412,7 +433,7 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
   }
   if (kind === "listing_removed") {
     return {
-      subject: "Your listing was removed",
+      subject: "Your apartment was removed",
       headline: message,
       extra: "If you believe this is a mistake, reply to this email or write to our support address.",
       buttonText: "Open my dashboard",
@@ -421,9 +442,9 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
   }
   if (kind === "listing_proof_requested") {
     return {
-      subject: "Please send proof for your listing",
+      subject: "Please send proof for your apartment",
       headline: message,
-      extra: "This keeps listings on VerifiedRoomie genuine. It only takes a minute.",
+      extra: "This keeps apartments on VerifiedRoomie genuine. It only takes a minute.",
       buttonText: "Open my dashboard",
       url: absoluteLink(n.link, "/dashboard"),
     };

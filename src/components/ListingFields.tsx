@@ -8,6 +8,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { compressImage, convertHeic, isHeic, HEIC_MESSAGE, HEIC_WORKING } from "@/lib/compressImage";
 import { checkListingField, checkListingCombined, numbersToWords } from "@/lib/bioCheck";
 import { LOCATIONS, OTHER_AREA, areaText, stateLabel } from "@/lib/locations";
+import { apartmentWords } from "@/lib/words";
 
 const inputClass =
   "w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 focus:border-emerald-600 focus:outline-none";
@@ -186,7 +187,7 @@ export function useListingDraft() {
       .select("id")
       .single();
 
-    if (insertError || !listing) return insertError?.message ?? "Could not create the listing.";
+    if (insertError || !listing) return insertError ? apartmentWords(insertError.message) : "Could not create the apartment.";
 
     try {
       for (const [key, file] of Object.entries(files)) {
@@ -315,7 +316,7 @@ export function ListingFields({ draft }: { draft: ListingDraft }) {
             />
           )}
           <p className="mt-1 text-xs text-gray-500">
-            People search listings by this area. It can&apos;t be changed after you publish.
+            People search apartments by this area. It can&apos;t be changed after you publish.
           </p>
         </div>
 

@@ -60,7 +60,7 @@ export default function NewListingPage() {
       <Link href="/dashboard" className="text-sm font-semibold text-emerald-700">
         ← Back
       </Link>
-      <h1 className="mt-3 text-3xl font-bold text-gray-900">Create Listing</h1>
+      <h1 className="mt-3 text-3xl font-bold text-gray-900">Add your apartment</h1>
       <p className="mb-6 mt-1 text-gray-600">Tell people about your apartment.</p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -73,7 +73,7 @@ export default function NewListingPage() {
           disabled={loading}
           className="rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
         >
-          {loading ? "Uploading, please wait..." : "Publish Listing"}
+          {loading ? "Uploading, please wait..." : "Publish apartment"}
         </button>
       </form>
     </main>

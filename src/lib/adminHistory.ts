@@ -10,7 +10,7 @@ export type HistoryRow = {
 };
 
 export const HISTORY_LABELS: Record<string, { icon: string; text: string }> = {
-  listing_removed: { icon: "🗑️", text: "Removed a roommate listing" },
+  listing_removed: { icon: "🗑️", text: "Removed a roommate apartment" },
   listing_proof_requested: { icon: "📸", text: "Asked an owner for proof" },
   vacant_proof_requested: { icon: "📸", text: "Asked an agent for proof of permission" },
   vacant_rejected: { icon: "⚠️", text: "Rejected an apartment" },

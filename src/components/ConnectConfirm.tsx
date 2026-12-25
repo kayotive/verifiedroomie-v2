@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import BuyPointsModal from "@/components/BuyPointsModal";
 import PushToggle from "@/components/PushToggle";
+import { apartmentWords } from "@/lib/words";
 
 type Tone = "brand" | "emerald";
 const SOLID: Record<Tone, string> = {
@@ -97,7 +98,7 @@ export default function ConnectConfirm({
         setShowPlans(true);
         return;
       }
-      setError(error.message);
+      setError(apartmentWords(error.message));
       return;
     }
     setSent(true);

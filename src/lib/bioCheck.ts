@@ -335,7 +335,7 @@ export function checkListingCombined(values: string[]): BioCheck {
     return {
       ok: false,
       message:
-        "There are too many numbers across your listing text. Please remove any numbers or number words you don't need.",
+        "There are too many numbers across your apartment text. Please remove any numbers or number words you don't need.",
     };
   }
   // A phone number split into pieces across the area, description and house rules

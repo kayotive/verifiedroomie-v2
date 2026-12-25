@@ -35,7 +35,7 @@ export default function AdminListingActions({
       setError("Write the reason first. The owner will read it.");
       return;
     }
-    if (!(await ask("Remove this listing and its photos for good? The owner will be told why.", { title: "Remove this listing?", confirmLabel: "Yes, remove it", tone: "danger" }))) return;
+    if (!(await ask("Remove this apartment and its photos for good? The owner will be told why.", { title: "Remove this apartment?", confirmLabel: "Yes, remove it", tone: "danger" }))) return;
     setBusy(true);
     const supabase = createClient();
     const { data, error: err } = await supabase.rpc("admin_remove_listing", {
@@ -98,7 +98,7 @@ export default function AdminListingActions({
         </RpcButton>
       </div>
       <div className="flex flex-col gap-2 border-t border-slate-100 pt-3">
-        <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Remove listing</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Remove apartment</p>
         <input
           value={reason}
           onChange={(e) => setReason(e.target.value)}
@@ -112,7 +112,7 @@ export default function AdminListingActions({
           disabled={busy}
           className="inline-flex items-center justify-center rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60"
         >
-          {busy ? "Removing…" : "Remove listing"}
+          {busy ? "Removing…" : "Remove apartment"}
         </button>
         {error && <p className="text-sm text-red-700">{error}</p>}
       </div>

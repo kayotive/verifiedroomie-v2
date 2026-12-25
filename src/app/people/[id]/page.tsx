@@ -158,9 +158,9 @@ export default async function PersonPage({
 <section className="mt-6 rounded-2xl border border-gray-200 bg-gray-50 p-4">
         {!myListing ? (
      <p className="text-center text-gray-700">
-       Create your listing first, then you can connect with people.{" "}
+       Create your apartment first, then you can connect with people.{" "}
        <Link href="/listings/new" className="font-semibold text-emerald-700">
-         Create listing
+         Create apartment
        </Link>
      </p>
    ) : !connection ? (

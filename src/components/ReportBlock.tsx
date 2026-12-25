@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 const LISTING_REASONS: [string, string][] = [
-  ["fake_listing", "Fake listing"],
+  ["fake_listing", "Fake apartment"],
   ["fraud", "Fraud"],
   ["scam", "Scam"],
   ["harassment", "Harassment"],

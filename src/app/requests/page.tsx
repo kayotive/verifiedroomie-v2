@@ -251,7 +251,7 @@ export default async function RequestsPage() {
                 href={browseHref}
                 className="rounded-xl bg-brand-600 px-5 py-3 font-semibold text-white transition hover:bg-brand-700"
               >
-                {me?.user_type === "owner" ? "Browse people seeking" : "Browse listings"}
+                {me?.user_type === "owner" ? "Browse people seeking" : "Browse apartments"}
               </Link>
             }
           >

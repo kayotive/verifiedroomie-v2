@@ -13,7 +13,7 @@ const sections = [
     icon: "🔎",
     title: "Before you connect",
     tips: [
-      "Read the full profile or listing, and check that the bio, photos, area and price all make sense together.",
+      "Read the full profile or apartment, and check that the bio, photos, area and price all make sense together.",
       "ID verified and Apartment verified badges mean our team reviewed documents. They help, but they don't replace your own checks.",
       "Be careful with rent that is far lower than similar places in the same area. If it sounds too good to be true, it usually is.",
       "Phone numbers are shared only after a request is accepted, so you can take your time getting to know a profile first. Group members talk in the group's WhatsApp chat, and a group leader sees an agent's WhatsApp number after contacting them.",
@@ -59,7 +59,7 @@ const sections = [
     tips: [
       "Meet in daylight, at the apartment or in a public place, for the first meeting.",
       "Tell a friend or family member where you're going, who you're meeting and when you'll be back. If you can, bring someone with you.",
-      "Check that the person matches their profile photo, and that the apartment matches the listing photos and the area and landmarks described.",
+      "Check that the person matches their profile photo, and that the apartment matches the apartment photos and the area and landmarks described.",
       "If you are moving in, ask to meet the other people who live there and ask how bills and chores are shared.",
       "Trust your instincts. If you feel pressured or uncomfortable, leave.",
     ],
@@ -102,7 +102,7 @@ const sections = [
     icon: "🆘",
     title: "If something goes wrong",
     tips: [
-      "Use the Report button at the bottom of any listing, profile or vacant apartment. Our team reviews reports and can suspend accounts.",
+      "Use the Report button at the bottom of any apartment, profile or vacant apartment. Our team reviews reports and can suspend accounts.",
       "Use Block to stop someone from contacting you.",
       "Stop sending money. Keep screenshots, receipts and messages, and report the matter to the police.",
       "If you have sent money to a scammer, contact your bank immediately. The sooner they know, the better.",

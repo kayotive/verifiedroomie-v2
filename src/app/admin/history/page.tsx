@@ -5,7 +5,7 @@ import { HISTORY_LABELS, dayTime, type HistoryRow } from "@/lib/adminHistory";
 
 const TABS = [
   { key: "all", label: "Everything" },
-  { key: "listings", label: "Roommate listings" },
+  { key: "listings", label: "Roommate apartments" },
   { key: "apartments", label: "Agent apartments" },
   { key: "people", label: "IDs, photos and suspensions" },
   { key: "announcements", label: "Announcements" },
@@ -38,7 +38,7 @@ export default async function AdminHistoryPage({
       <h1 className="mt-3 text-3xl font-extrabold text-slate-900">Admin: action history</h1>
       <p className="mt-1 max-w-3xl text-slate-600">
         A record of what admins did: who did it, to whom, when and why. It shows the last 200 actions. Use it when
-        someone writes in to ask why their listing was removed, their ID was rejected or their account was suspended.
+        someone writes in to ask why their apartment was removed, their ID was rejected or their account was suspended.
       </p>
 
       <div className="mt-5 flex flex-wrap gap-2">

@@ -40,7 +40,7 @@ export default async function AdminPeoplePage({
       </Link>
       <h1 className="mt-3 text-3xl font-extrabold text-slate-900">Admin: find a person</h1>
       <p className="mt-1 max-w-3xl text-slate-600">
-        Type a name or an email address. Open the person to see their role, points, ID status, listings, reports,
+        Type a name or an email address. Open the person to see their role, points, ID status, apartments, reports,
         payments and everything admins have done about them, all in one place.
       </p>
 

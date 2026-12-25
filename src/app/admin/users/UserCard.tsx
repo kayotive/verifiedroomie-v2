@@ -48,7 +48,7 @@ export default function UserCard({
             )}
             {!l && (
               <span className="absolute left-3 top-3 rounded-md bg-white px-2.5 py-1 text-xs font-bold text-slate-700 shadow-md">
-                No listing yet
+                No apartment yet
               </span>
             )}
           </div>
@@ -154,11 +154,11 @@ export default function UserCard({
           {u.photo_status === "flagged" && <Pill tone="red">Photo flagged</Pill>}
           {u.photo_status === "unreviewed" && u.photo && <Pill tone="amber">Photo not reviewed</Pill>}
           <Pill>{u.points} point{u.points === 1 ? "" : "s"}</Pill>
-          {l && l.status !== "published" && <Pill tone="amber">Listing {l.status}</Pill>}
+          {l && l.status !== "published" && <Pill tone="amber">Apartment {l.status}</Pill>}
         </div>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-semibold text-brand-700">
           <Link href={`/admin/users/${u.id}?from=${from}`}>Open profile & actions</Link>
-          {l && <Link href={`/listings/${l.id}?from=users`}>Open listing</Link>}
+          {l && <Link href={`/listings/${l.id}?from=users`}>Open apartment</Link>}
           <Link href={`/admin/people/${u.id}?from=${from}`}>Full file</Link>
         </div>
       </div>

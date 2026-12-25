@@ -40,7 +40,7 @@ const groups: Group[] = [
       },
       {
         q: "Can I see what other owners charge?",
-        a: "Yes. If you have an apartment, open the Similar listings tab next to Your listings on your dashboard. You can see the first photo of the room, the apartment type, the area, the yearly rent and when it was posted, so you can price and present your room well. It is for looking only: you cannot see the other owner's name, their own photo, the exact place or contact details, and they cannot see yours there.",
+        a: "Yes. If you have an apartment, open the Similar apartments tab next to Your apartments on your dashboard. You can see the first photo of the room, the apartment type, the area, the yearly rent and when it was posted, so you can price and present your room well. It is for looking only: you cannot see the other owner's name, their own photo, the exact place or contact details, and they cannot see yours there.",
       },
       {
         q: "Can I get alerts on my phone?",
@@ -48,7 +48,7 @@ const groups: Group[] = [
       },
       {
         q: "What is the difference between “I have an apartment” and “I'm looking”?",
-        a: "If you have an apartment, you post a listing and can browse people who are looking for a place. If you are looking, you browse listings, save the ones you like and send connection requests.",
+        a: "If you have an apartment, you add it to the app and can browse people who are looking for a place. If you are looking, you browse apartments, save the ones you like and send connection requests.",
       },
       {
         q: "I am an estate agent. Can I join?",
@@ -78,7 +78,7 @@ const groups: Group[] = [
       },
       {
         q: "What does “Apartment verified” mean?",
-        a: "Our team reviewed the apartment's photos and location before the badge was added to the listing. We may also ask an owner for proof that the place is theirs to offer, such as a tenancy or ownership document or a utility bill.",
+        a: "Our team reviewed the apartment's photos and location before the badge was added to the apartment. We may also ask an owner for proof that the place is theirs to offer, such as a tenancy or ownership document or a utility bill.",
       },
       {
         q: "How do I get my ID verified?",
@@ -108,7 +108,7 @@ const groups: Group[] = [
       },
       {
         q: "How do I connect with someone?",
-        a: "Tap Send a connection request on a card, or open the listing or profile first if you want to read more. A box asks you to confirm before a Connect Point is used. If you have no points, it opens the packages instead. The other person gets a notification and an email, and can accept or decline.",
+        a: "Tap Send a connection request on a card, or open the apartment or profile first if you want to read more. A box asks you to confirm before a Connect Point is used. If you have no points, it opens the packages instead. The other person gets a notification and an email, and can accept or decline.",
       },
       {
         q: "What does the other person see when I send a request?",
@@ -120,11 +120,11 @@ const groups: Group[] = [
       },
       {
         q: "What happens if my request is declined?",
-        a: "You'll get a notification. A declined request is not refunded. You and that person will not see each other again on the app, even if they post a new listing, and neither of you can send the other a new request. If a Connect Point is returned to you for another reason, you'll get a notification for that too.",
+        a: "You'll get a notification. A declined request is not refunded. You and that person will not see each other again on the app, even if they post a new apartment, and neither of you can send the other a new request. If a Connect Point is returned to you for another reason, you'll get a notification for that too.",
       },
       {
         q: "When do I get my Connect Point back?",
-        a: "When a request is not answered within 3 days, when the listing or group is deleted or closed, when the other person deletes their account, when an owner switches to a seeker account, when the group you invited someone to fills up, and when a group leader takes a point back from an agent who never replied (up to 2 times in 30 days). You do not get it back if the request is declined, if you cancel it yourself, or if you join a group and your other waiting requests are cancelled.",
+        a: "When a request is not answered within 3 days, when the apartment or group is deleted or closed, when the other person deletes their account, when an owner switches to a seeker account, when the group you invited someone to fills up, and when a group leader takes a point back from an agent who never replied (up to 2 times in 30 days). You do not get it back if the request is declined, if you cancel it yourself, or if you join a group and your other waiting requests are cancelled.",
       },
       {
         q: "How will I know when someone sends me a request?",
@@ -166,31 +166,31 @@ const groups: Group[] = [
   },
   {
     icon: "🏠",
-    title: "Listings (for owners)",
+    title: "Apartments (for owners)",
     items: [
       {
         q: "How do I post an apartment?",
-        a: "Choose “I have an apartment” when you set up your profile, then add a listing with the yearly rent, area, move-in date, a short description, clear photos.",
+        a: "Choose “I have an apartment” when you set up your profile, then add an apartment with the yearly rent, area, move-in date, a short description, clear photos.",
       },
       {
         q: "Why isn't my apartment verified yet?",
-        a: "Every listing is reviewed by our team before the badge appears. Make sure your photos are clear, taken at the apartment, and match the location you entered.",
+        a: "Every apartment is reviewed by our team before the badge appears. Make sure your photos are clear, taken at the apartment, and match the location you entered.",
       },
       {
-        q: "Can I use photos from the internet or someone else's listing?",
-        a: "No. Use your own photos of the actual apartment. Our system checks for photos and descriptions that are reused across different accounts, and listings that look copied may be reviewed and removed.",
+        q: "Can I use photos from the internet or someone else's apartment?",
+        a: "No. Use your own photos of the actual apartment. Our system checks for photos and descriptions that are reused across different accounts, and apartments that look copied may be reviewed and removed.",
       },
       {
-        q: "How do I hide my listing once it is taken?",
-        a: "Open the listing from your dashboard and use the controls to mark it as taken or to confirm availability.",
+        q: "How do I hide my apartment once it is taken?",
+        a: "Open the apartment from your dashboard and use the controls to mark it as taken or to confirm availability.",
       },
       {
-        q: "Why did my listing disappear from seekers?",
-        a: "A listing that has not been confirmed for 30 days stops showing until you confirm that it is still available. We remind you by notice and email on day 25. Open it from your dashboard and confirm. If you found your roommate, tap “I found my roommate” on your listing and it is hidden straight away. Five days after you accept a connection we also ask you whether you found someone. Our team may also hide or remove a listing that breaks the rules, and you will be told why.",
+        q: "Why did my apartment disappear from seekers?",
+        a: "An apartment that has not been confirmed for 30 days stops showing until you confirm that it is still available. We remind you by notice and email on day 25. Open it from your dashboard and confirm. If you found your roommate, tap “I found my roommate” on your apartment and it is hidden straight away. Five days after you accept a connection we also ask you whether you found someone. Our team may also hide or remove an apartment that breaks the rules, and you will be told why.",
       },
       {
         q: "Why did the team ask me for proof?",
-        a: "To keep fake listings out. We may ask you to send proof that you may offer the apartment, such as a tenancy or ownership document or a utility bill. Once we have seen it we mark the apartment as verified.",
+        a: "To keep fake apartments out. We may ask you to send proof that you may offer the apartment, such as a tenancy or ownership document or a utility bill. Once we have seen it we mark the apartment as verified.",
       },
     ],
   },
@@ -200,7 +200,7 @@ const groups: Group[] = [
     items: [
       {
         q: "How do I search for a place?",
-        a: "Choose a state first, then an area in that state, and the listings update. You can also use the filters to narrow your search.",
+        a: "Choose a state first, then an area in that state, and the apartments update. You can also use the filters to narrow your search.",
       },
       {
         q: "I found a place. Can I hide my profile?",
@@ -290,11 +290,15 @@ const groups: Group[] = [
       },
       {
         q: "How do I delete my account?",
-        a: "Open Profile and choose Delete account. Your profile, photos, ID document, listing and requests are removed straight away, and unused Connect Points are lost. If you lead a group, the group is deleted. We keep only the financial record of any points you bought, because the law requires accounting records. This cannot be undone.",
+        a: "Open Profile and choose Delete account. Your profile, photos, ID document, apartment and requests are removed straight away, and unused Connect Points are lost. If you lead a group, the group is deleted. We keep only the financial record of any points you bought, because the law requires accounting records. This cannot be undone.",
+      },
+      {
+        q: "I registered as an owner. What happens if I never post an apartment?",
+        a: "We send you reminders, then a final notice about 10 days after you sign up. If you still have not posted an apartment by about day 14, your account is deleted, and any free promotional points on it are lost. To avoid this, post your apartment, or switch to a seeker account from your profile if you no longer have an apartment. An account that has bought points is never deleted this way.",
       },
       {
         q: "What happens if I stop using my account?",
-        a: "If you have not been active for 90 days, your profile and listing are hidden from other members. Log in again and they come back. If you do not log in for 12 months, we email you and delete your account 30 days later unless you log in. Accounts that hold Connect Points or have a purchase record are not deleted this way.",
+        a: "If you have not been active for 90 days, your profile and apartment are hidden from other members. Log in again and they come back. If you do not log in for 12 months, we email you and delete your account 30 days later unless you log in. Accounts that hold Connect Points or have a purchase record are not deleted this way.",
       },
       {
         q: "Why was I logged out?",
@@ -302,7 +306,7 @@ const groups: Group[] = [
       },
       {
         q: "How do I stop someone from contacting me?",
-        a: "Use Block on their profile or listing. You can see and manage blocked people from Blocked users in the menu under your photo.",
+        a: "Use Block on their profile or apartment. You can see and manage blocked people from Blocked users in the menu under your photo.",
       },
     ],
   },
@@ -311,8 +315,8 @@ const groups: Group[] = [
     title: "Safety and reporting",
     items: [
       {
-        q: "How do I report a suspicious listing or person?",
-        a: "Use the Report button at the bottom of any listing or profile. Our team reviews reports and can suspend accounts.",
+        q: "How do I report a suspicious apartment or person?",
+        a: "Use the Report button at the bottom of any apartment or profile. Our team reviews reports and can suspend accounts.",
       },
       {
         q: "Should I pay before I see the apartment?",

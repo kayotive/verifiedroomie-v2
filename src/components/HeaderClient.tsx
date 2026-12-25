@@ -168,7 +168,7 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
     ];
   } else if (!limited) {
     links = [
-      { href: "/feed", label: "Owners' listings", short: "Listings" },
+      { href: "/feed", label: "Owners' apartments", short: "Apartments" },
       { href: "/roommates", label: "Find roommates", short: "Roommates" },
       { href: "/groups", label: "Looking together groups", short: "Groups" },
       { href: "/vacant", label: "Agents' vacant apartments", short: "Agent apartments" },
@@ -194,7 +194,7 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
           : "/feed";
 
   const navLinkClass = (href: string) =>
-    `inline-flex items-center rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors ${
+    `inline-flex items-center rounded-lg px-2 py-2 text-sm font-semibold transition-colors xl:px-2.5 ${
       isActive(href)
         ? "bg-brand-50 text-brand-700"
         : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"

@@ -9,8 +9,8 @@ import type { AdminUser } from "./types";
 const PAGE_SIZE = 12;
 const TABS = [
   { key: "all", role: "any", label: "All users" },
-  { key: "owners", role: "owner_listed", label: "Owners with listings" },
-  { key: "owners-no-listing", role: "owner_unlisted", label: "Owners without listings" },
+  { key: "owners", role: "owner_listed", label: "Owners with apartments" },
+  { key: "owners-no-listing", role: "owner_unlisted", label: "Owners without apartments" },
   { key: "seekers", role: "seeker", label: "Seekers" },
   { key: "agents", role: "agent", label: "Agents" },
 ] as const;
@@ -69,7 +69,7 @@ export default async function AdminUsersPage({
       <h1 className="mt-3 text-3xl font-extrabold text-slate-900">Admin: view all users</h1>
       <p className="mt-1 max-w-3xl text-slate-600">
         Every owner, seeker and agent on the app, as cards the way members see each other. Open a card to see the full
-        profile, the listing, and to take action (suspend, reinstate, review the photo, verify or remove a listing).
+        profile, the apartment, and to take action (suspend, reinstate, review the photo, verify or remove an apartment).
       </p>
 
       <nav className="mt-6 flex flex-wrap gap-2" aria-label="Groups">
