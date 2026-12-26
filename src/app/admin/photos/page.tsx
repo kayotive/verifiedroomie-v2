@@ -19,6 +19,7 @@ type Row = {
 const roleLabels: Record<string, string> = {
   owner: "Apartment owner",
   seeker: "Looking for a room",
+  agent: "Agent",
 };
 
 export default async function AdminPhotosPage() {
@@ -86,6 +87,7 @@ export default async function AdminPhotosPage() {
                   <div>
                     <p className="font-semibold text-gray-900">{r.full_name || "New user"}</p>
                     <p className="text-sm text-gray-600">{roleLabels[r.user_type ?? ""] ?? ""}</p>
+                    <p className="text-xs text-gray-500">Joined {timeAgo(r.created_at)}</p>
                     <p className={`text-xs font-semibold ${expired ? "text-red-700" : "text-amber-700"}`}>
                       {expired
                         ? `24 hours passed (flagged ${timeAgo(r.photo_flagged_at as string)})`
