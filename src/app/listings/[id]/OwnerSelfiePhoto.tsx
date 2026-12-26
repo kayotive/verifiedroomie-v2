@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import UploadPicker from "@/components/UploadPicker";
 import { createClient } from "@/lib/supabase/client";
-import { compressImage, convertHeic, isHeic, HEIC_MESSAGE, HEIC_WORKING } from "@/lib/compressImage";
+import { compressApartmentPhoto, convertHeic, isHeic, HEIC_MESSAGE, HEIC_WORKING } from "@/lib/compressImage";
+import { ownerFirstName } from "@/lib/watermark";
 
 const MAX_PHOTO = 10 * 1024 * 1024; // 10 MB
 
@@ -57,7 +58,7 @@ export default function OwnerSelfiePhoto({
     setBusy("Saving your photo...");
     try {
       const supabase = createClient();
-      const small = await compressImage(f);
+      const small = await compressApartmentPhoto(f, await ownerFirstName(supabase, ownerId));
       const ext = small.name.split(".").pop()?.toLowerCase() || "jpg";
       const path = `${ownerId}/${listingId}/owner_in_room-${Date.now()}.${ext}`;
       const { error: upErr } = await supabase.storage

@@ -4,8 +4,9 @@ import { OWNER_RENT_MAX, RENT_MIN, maxMoveInLocal, moveInDateProblem, rentProble
 import UploadPicker from "@/components/UploadPicker";
 import { useState } from "react";
 import { hashImage } from "@/lib/imageHash";
+import { ownerFirstName } from "@/lib/watermark";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { compressImage, convertHeic, isHeic, HEIC_MESSAGE, HEIC_WORKING } from "@/lib/compressImage";
+import { compressApartmentPhoto, convertHeic, isHeic, HEIC_MESSAGE, HEIC_WORKING } from "@/lib/compressImage";
 import { checkListingField, checkListingCombined, numbersToWords } from "@/lib/bioCheck";
 import { LOCATIONS, OTHER_AREA, areaText, stateLabel } from "@/lib/locations";
 import { apartmentWords } from "@/lib/words";
@@ -190,9 +191,10 @@ export function useListingDraft() {
     if (insertError || !listing) return insertError ? apartmentWords(insertError.message) : "Could not create the apartment.";
 
     try {
+      const markName = await ownerFirstName(supabase, userId);
       for (const [key, file] of Object.entries(files)) {
-        // Photos are shrunk before upload; the duplicate check below uses the original
-        const toUpload = await compressImage(file);
+        // Photos are shrunk and given a faint VerifiedRoomie mark before upload; the duplicate check below uses the original
+        const toUpload = await compressApartmentPhoto(file, markName);
         const ext = toUpload.name.split(".").pop()?.toLowerCase() || "jpg";
         const path = `${userId}/${listing.id}/${key}-${Date.now()}.${ext}`;
 

@@ -181,6 +181,10 @@ const groups: Group[] = [
         a: "No. Use your own photos of the actual apartment. Our system checks for photos and descriptions that are reused across different accounts, and apartments that look copied may be reviewed and removed.",
       },
       {
+        q: "Why is there a VerifiedRoomie mark on apartment photos?",
+        a: "When you post an apartment photo, we add a faint VerifiedRoomie mark with your first name across the middle. It stops other people from copying the photo and posting it as their own apartment. It is added once when you upload, and your original photo on your phone is not changed. Photos you uploaded before today have no mark.",
+      },
+      {
         q: "How do I hide my apartment once it is taken?",
         a: "Open the apartment from your dashboard and use the controls to mark it as taken or to confirm availability.",
       },

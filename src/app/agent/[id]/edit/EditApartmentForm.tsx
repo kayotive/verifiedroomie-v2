@@ -4,7 +4,8 @@ import UploadPicker from "@/components/UploadPicker";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { compressImage, convertHeic, isHeic, HEIC_MESSAGE, HEIC_WORKING } from "@/lib/compressImage";
+import { compressApartmentPhoto, convertHeic, isHeic, HEIC_MESSAGE, HEIC_WORKING } from "@/lib/compressImage";
+import { ownerFirstName } from "@/lib/watermark";
 import { hashImage } from "@/lib/imageHash";
 import { prettyPhone, slotsFor } from "@/lib/vacant";
 
@@ -81,8 +82,9 @@ export default function EditApartmentForm({ apt, userId }: { apt: EditApartment;
     try {
       const add: { category: string; path: string; kind?: string }[] = [];
       const fingerprints: { path: string; photo_hash: string | null; visual_hash: string | null }[] = [];
+      const markName = await ownerFirstName(supabase, userId);
       for (const [key, file] of Object.entries(files) as [string, File][]) {
-        const small = await compressImage(file);
+        const small = await compressApartmentPhoto(file, markName);
         const ext = small.name.split(".").pop()?.toLowerCase() || "jpg";
         const path = `${userId}/${apt.id}/${key}-${Date.now()}.${ext}`;
         const { error: upError } = await supabase.storage

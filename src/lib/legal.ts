@@ -241,6 +241,7 @@ export const terms: LegalDoc = {
       paragraphs: [
         "You keep ownership of what you post. You give us a non-exclusive, worldwide, royalty-free licence to host, store, display and process it only to run and improve VerifiedRoomie.",
         "The licence ends when you delete the content or your account, except for copies we must keep by law.",
+        "When you post an apartment photo, we add a faint VerifiedRoomie mark with your first name across the middle of the picture, so that the photo cannot be passed off as someone else's. The mark stays on the copy we show in the app. You keep your own original photo.",
       ],
     },
     {
@@ -370,6 +371,7 @@ export const privacy: LegalDoc = {
         "To create and protect your account and run the service you signed up for.",
         "To show your profile and apartment to other users and to power search and filters.",
         "To verify identity documents and photos and give you badges.",
+        "To add a faint VerifiedRoomie mark with your first name to apartment photos, so they cannot be reused elsewhere.",
         "To run connection requests, search groups, invitations, vacant apartments, connect points, payments and refunds.",
         "To check apartments and agents, ask for proof, and remove duplicate or false apartments.",
         "To send you announcements about the service.",
@@ -604,6 +606,7 @@ export const guidelines: LegalDoc = {
         "Using someone's phone number for anything other than arranging to live together",
         "Asking a group or a seeker for an inspection fee, booking fee or any money before they have seen the place",
         "Posting an apartment that is not available, copying another agent's photos, or posting the same apartment twice",
+        "Removing, covering or editing the VerifiedRoomie mark on an apartment photo, or using a photo from VerifiedRoomie on another site or in another advert",
         "Removing a member from a group unfairly, or pressuring members for money",
         "Sharing a group's WhatsApp chat link with outsiders, or using a group chat for adverts or spam",
         "Taking a Connect Point back after the agent has replied, or other tricks to get points for free",
