@@ -118,16 +118,17 @@ type Who = { firstName: string; userType: string };
 function welcomeContent(n: Notification, who: Who, gift: boolean): Content {
   const hi = who.firstName ? `Hello ${who.firstName},` : "Hello,";
   const intro = gift
-    ? "Welcome to VerifiedRoomie! We added 1 free Connect Point to your account for creating your profile. A Connect Point is what you use to send a connection request: owner to seeker, seeker to owner, or seeker to seeker when you are looking for a place together."
-    : "Welcome to VerifiedRoomie! Your profile is ready. A Connect Point is what you use to send a connection request: owner to seeker, seeker to owner, or seeker to seeker when you are looking for a place together.";
+    ? "Welcome to VerifiedRoomie! We added 1 free Connect Point to your account for creating your profile. A Connect Point is what you use to send a connection request: owner to seeker, seeker to owner, or seeker to seeker to find a roommate and look for a place together."
+    : "Welcome to VerifiedRoomie! Your profile is ready. A Connect Point is what you use to send a connection request: owner to seeker, seeker to owner, or seeker to seeker to find a roommate and look for a place together.";
   const isOwner = who.userType === "owner";
   const seeker = {
     title: "If you are a seeker",
     items: [
+      "Open Owners' apartments to see people who have an apartment, and connect with the ones you like.",
       gift
-        ? "Open Owners' apartments to see apartments, or Find roommates to meet other seekers, and use your point on someone who fits what you want."
-        : "Open Owners' apartments to see apartments, or Find roommates to meet other seekers, and find someone who fits what you want.",
-      "Looking for a place together? Start a search group or ask to join one.",
+        ? "Open Find roommates to meet other seekers in your state. Use your point on someone who fits what you want, talk, and find a place together to split the rent."
+        : "Open Find roommates to meet other seekers in your state. Connect with someone who fits what you want, talk, and find a place together to split the rent.",
+      "In Abuja and Lagos you can also start or join a Looking together group and search as a team.",
     ],
   };
   const owner = {
