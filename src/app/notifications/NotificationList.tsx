@@ -37,6 +37,7 @@ const icons: Record<string, string> = {
   seeker_connect_reminder_2: "🏡",
   seeker_connect_reminder_3: "👋",
   seeker_connect_reminder_4: "🤝",
+  points_used_reminder: "🪙",
   group_invite_accepted: "🎉",
   group_invite_declined: "🚫",
   group_invite_reminder: "⏰",

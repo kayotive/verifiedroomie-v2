@@ -296,6 +296,17 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
       url: absoluteLink(n.link, "/listings/new"),
     };
   }
+  if (kind === "points_used_reminder") {
+    const hi = who.firstName ? `Hello ${who.firstName},` : "Hello,";
+    return {
+      subject: who.firstName ? `${who.firstName}, your Connect Points are used` : "Your Connect Points are used",
+      headline: `${hi}\n\n${message}`,
+      extra:
+        "Starter is ₦1,500 for 3 points and Standard is ₦3,000 for 7, paid by card or bank transfer. To buy, tap your profile picture, choose Connect Points and tap Buy. Your points never expire. Accepting a request is always free, so you can still answer anyone who contacts you. We will not send you this reminder again.",
+      buttonText: "Open VerifiedRoomie",
+      url: absoluteLink(n.link, "/feed"),
+    };
+  }
   if (kind.startsWith("seeker_connect_reminder_")) {
     const step = Number(kind.slice("seeker_connect_reminder_".length)) || 1;
     const hi = who.firstName ? `Hello ${who.firstName},` : "Hello,";
@@ -747,7 +758,7 @@ export async function sendNotificationEmail(
 
   let who: Who = { firstName: "", userType: "" };
   const kindLower = (n.kind ?? "").toLowerCase();
-  if (kindLower === "welcome" || kindLower === "welcome_gift" || kindLower.startsWith("seeker_connect_reminder_")) {
+  if (kindLower === "welcome" || kindLower === "welcome_gift" || kindLower.startsWith("seeker_connect_reminder_") || kindLower === "points_used_reminder") {
     const { data: prof } = await admin.from("profiles").select("full_name, user_type").eq("id", n.user_id).maybeSingle();
     const first = (prof?.full_name ?? "").trim().split(/\s+/)[0] ?? "";
     who = { firstName: first.slice(0, 40), userType: prof?.user_type ?? "" };
