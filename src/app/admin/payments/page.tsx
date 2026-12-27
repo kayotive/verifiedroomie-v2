@@ -5,6 +5,7 @@ import { Pill } from "@/components/ui";
 import { naira } from "@/lib/groups";
 import PaymentActions from "./PaymentActions";
 import DismissAll from "./DismissAll";
+import RpcButton from "@/components/RpcButton";
 
 type Row = {
   id: string;
@@ -23,11 +24,14 @@ type Row = {
   credit_note: string | null;
   stuck: boolean;
   dismissed?: boolean;
+  dismissed_at?: string | null;
+  dismissed_note?: string | null;
 };
 
 const TABS = [
   { key: "stuck", label: "Needs a look" },
   { key: "paid", label: "Successful" },
+  { key: "dismissed", label: "Never paid" },
   { key: "all", label: "All" },
 ] as const;
 
@@ -68,7 +72,8 @@ export default async function AdminPaymentsPage({
         minutes ago that were never confirmed. Most are people who closed the page without paying. A few may be people who
         paid and got nothing: if someone writes to you, find their payment here. Press <b>Check with Paystack</b>{" "}
         first: it asks Paystack directly and adds the points if the payment really went through. If Paystack says the
-        person never paid, press <b>Dismiss</b>: the card leaves this list but stays under All.
+        person never paid, press <b>Dismiss</b>: the card moves to <b>Never paid</b>, where you can put it back if you
+        change your mind. <b>All</b> shows everything.
       </p>
 
       <div className="mt-5 flex flex-wrap gap-2">
@@ -101,7 +106,11 @@ export default async function AdminPaymentsPage({
       <div className="mt-6 grid items-start gap-4 lg:grid-cols-2">
         {rows.length === 0 && (
           <p className="rounded-2xl bg-slate-50 p-6 text-center text-slate-600">
-            {tab === "stuck" ? "Nothing needs a look. Every started payment was confirmed." : "Nothing here."}
+            {tab === "stuck"
+              ? "Nothing needs a look. Every started payment was confirmed."
+              : tab === "dismissed"
+                ? "No payment has been dismissed yet."
+                : "Nothing here."}
           </p>
         )}
         {rows.map((r) => (
@@ -129,7 +138,25 @@ export default async function AdminPaymentsPage({
             <p className="mt-1 break-all text-xs text-slate-500">Reference: {r.tx_ref}</p>
             {r.paid_at && <p className="text-xs text-slate-500">Paid: {day(r.paid_at)}</p>}
             {r.credit_note && <p className="mt-2 rounded-lg bg-slate-50 p-2.5 text-sm text-slate-700">Your note: {r.credit_note}</p>}
+            {r.dismissed && r.dismissed_at && <p className="text-xs text-slate-500">Dismissed: {day(r.dismissed_at)}</p>}
+            {r.dismissed && r.dismissed_note && (
+              <p className="mt-1 text-xs text-slate-500">Reason: {r.dismissed_note}</p>
+            )}
             {r.status !== "paid" && !r.dismissed && <PaymentActions id={r.id} txRef={r.tx_ref} />}
+            {r.status !== "paid" && r.dismissed && (
+              <div className="mt-3">
+                <RpcButton
+                  fn="admin_restore_payment"
+                  args={{ p_id: r.id }}
+                  tone="soft"
+                  confirm="Put this payment back under Needs a look? Use this if the person says they did pay."
+                  confirmTitle="Put it back?"
+                  confirmLabel="Yes, put it back"
+                >
+                  Put back
+                </RpcButton>
+              </div>
+            )}
           </article>
         ))}
       </div>

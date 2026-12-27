@@ -17,7 +17,7 @@ const ABANDONED =
   "Paystack says the person opened the payment page but did not pay. No money was taken. You can dismiss it.";
 
 const DISMISS_MESSAGES: Record<string, string> = {
-  dismissed: "Dismissed. It stays under All, with a Dismissed label.",
+  dismissed: "Dismissed. It moved to the Never paid tab.",
   credited: "Paystack says this payment did go through, so the points were added instead.",
   in_progress: "Paystack says the person is still in the middle of paying, so it cannot be dismissed yet.",
   mismatch: "Paystack reports a different amount from what we asked for. Check it in the Paystack dashboard.",
