@@ -145,7 +145,7 @@ function welcomeContent(n: Notification, who: Who, gift: boolean): Content {
     subject: gift ? "Welcome to VerifiedRoomie, your free Connect Point is here" : "Welcome to VerifiedRoomie",
     headline: `${hi}\n\n${intro}`,
     extra:
-      "Please do not stop here. Plan your move, your house hunt or your shared living now. When your points run out, you can buy more inside the app by card or bank transfer.",
+      "Please do not stop here. Plan your move, your house hunt or your shared living now. You can buy Connect Points inside the app by card or bank transfer whenever you are ready to connect.",
     steps,
     buttonText: isOwner ? "Post my apartment" : "Browse owners' apartments",
     url: absoluteLink(isOwner ? "/listings/new" : "/feed", "/feed"),

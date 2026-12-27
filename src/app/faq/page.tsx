@@ -24,7 +24,7 @@ const groups: Group[] = [
       },
       {
         q: "Is it free to join?",
-        a: "Yes. Creating a profile and browsing are free, and so is starting a search group. You use a Connect Point when you send a connection request, ask to join a group, invite someone to your group, or contact an agent. You can buy points when you need them. Seekers and owners who finished setting up their account (confirmed email, profile photo and housing status) before 25 December 2026 received 1 free Connect Point. That offer has ended, so new accounts start with no points. Agents never pay.",
+        a: "Creating a profile and browsing are free, and so is starting a search group. Connect Points are not free: you buy them, and you use one point when you send a connection request, ask to join a group, invite someone to your group, or contact an agent. To send a connection request you must have points. Accepting a request is always free. Agents never pay.",
       },
       {
         q: "How do I sign up?",
@@ -156,7 +156,7 @@ const groups: Group[] = [
       },
       {
         q: "Do Connect Points expire?",
-        a: "No. Connect Points never expire.",
+        a: "No. Points you buy never expire.",
       },
       {
         q: "Will anyone ask me for money to contact them?",
@@ -298,7 +298,7 @@ const groups: Group[] = [
       },
       {
         q: "I registered as an owner. What happens if I never post an apartment?",
-        a: "We send you reminders, then a final notice about 10 days after you sign up. If you still have not posted an apartment by about day 14, your account is deleted, and any free promotional points on it are lost. To avoid this, post your apartment, or switch to a seeker account from your profile if you no longer have an apartment. An account that has bought points is never deleted this way.",
+        a: "We send you reminders, then a final notice about 10 days after you sign up. If you still have not posted an apartment by about day 14, your account is deleted, and any points on it are lost. To avoid this, post your apartment, or switch to a seeker account from your profile if you no longer have an apartment. An account that has bought points is never deleted this way.",
       },
       {
         q: "Why do I get emails about meeting other seekers?",
