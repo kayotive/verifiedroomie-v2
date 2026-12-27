@@ -277,6 +277,14 @@ export default async function AdminTools() {
     },
     {
       group: "System",
+      href: "/admin/watermark",
+      icon: CameraIcon,
+      title: "Admin: mark old apartment photos",
+      job: "Add the faint VerifiedRoomie mark to photos uploaded before it existed.",
+      how: "Test with one photo, then mark the rest. Originals are backed up first and can be put back.",
+    },
+    {
+      group: "System",
       href: "/admin/health",
       icon: HeartbeatIcon,
       title: "Admin: system health",

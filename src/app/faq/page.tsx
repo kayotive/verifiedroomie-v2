@@ -182,7 +182,7 @@ const groups: Group[] = [
       },
       {
         q: "Why is there a VerifiedRoomie mark on apartment photos?",
-        a: "When you post an apartment photo, we add a faint VerifiedRoomie mark with your first name across the middle. It stops other people from copying the photo and posting it as their own apartment. It is added once when you upload, and your original photo on your phone is not changed. Photos you uploaded before today have no mark.",
+        a: "When you post an apartment photo, we add a faint VerifiedRoomie mark with your first name across the middle. It stops other people from copying the photo and posting it as their own apartment. It is added once when you upload, and your original photo on your phone is not changed. Photos uploaded before this change are being marked too.",
       },
       {
         q: "How do I hide my apartment once it is taken?",

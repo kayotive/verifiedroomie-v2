@@ -371,7 +371,7 @@ export const privacy: LegalDoc = {
         "To create and protect your account and run the service you signed up for.",
         "To show your profile and apartment to other users and to power search and filters.",
         "To verify identity documents and photos and give you badges.",
-        "To add a faint VerifiedRoomie mark with your first name to apartment photos, so they cannot be reused elsewhere.",
+        "To add a faint VerifiedRoomie mark with your first name to apartment photos, so they cannot be reused elsewhere. When we add the mark to older photos, we keep a private copy of each unmarked original for a short time in case something goes wrong, then delete it.",
         "To run connection requests, search groups, invitations, vacant apartments, connect points, payments and refunds.",
         "To check apartments and agents, ask for proof, and remove duplicate or false apartments.",
         "To send you announcements about the service.",
