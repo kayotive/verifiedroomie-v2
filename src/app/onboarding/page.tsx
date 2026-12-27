@@ -204,6 +204,17 @@ export default function OnboardingPage() {
         </p>
       </div>
 
+      {!isAgent && (
+        <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-center text-sm font-bold leading-relaxed text-emerald-900">
+          <p className="text-base">Welcome to your final step!</p>
+          <p className="mt-1">
+            Have an apartment? List it right here with photos from your phone or camera, or add it later from your
+            dashboard.
+          </p>
+          <p className="mt-1">Need an apartment? Fill in the form, then continue to your dashboard.</p>
+        </div>
+      )}
+
       <div className="flex flex-col items-center gap-3">
         <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-gray-300 bg-gray-50">
           {preview ? (
