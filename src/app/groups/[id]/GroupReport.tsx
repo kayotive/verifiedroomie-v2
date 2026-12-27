@@ -1,5 +1,6 @@
 "use client";
 
+import { friendlyError } from "@/lib/friendlyError";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -37,7 +38,7 @@ export default function GroupReport({ groupId, ownerId }: { groupId: string; own
       details: text,
     });
     setLoading(false);
-    if (error) return setError(error.message);
+    if (error) return setError(friendlyError(error.message));
     setSent(true);
     setOpen(false);
   }

@@ -1,5 +1,6 @@
 "use client";
 
+import { friendlyError } from "@/lib/friendlyError";
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -35,7 +36,7 @@ export default function ForgotPasswordPage() {
     setCaptchaReset((n) => n + 1);
 
     if (error) {
-      setError(error.message);
+      setError(friendlyError(error.message));
       return;
     }
     setSent(true);

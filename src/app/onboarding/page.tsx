@@ -1,5 +1,6 @@
 "use client";
 
+import { friendlyError } from "@/lib/friendlyError";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -95,7 +96,7 @@ export default function OnboardingPage() {
 
     if (uploadError) {
       setLoading(false);
-      setError(uploadError.message);
+      setError(friendlyError(uploadError.message));
       return;
     }
 
@@ -118,7 +119,7 @@ export default function OnboardingPage() {
 
     if (updateError) {
       setLoading(false);
-      setError(updateError.message);
+      setError(friendlyError(updateError.message));
       return;
     }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { friendlyError } from "@/lib/friendlyError";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import LocationSelect from "@/components/LocationSelect";
@@ -29,7 +30,7 @@ export default function SwitchRole({ userType }: { userType: string }) {
     });
     if (error) {
       setLoading(false);
-      setError(error.message);
+      setError(friendlyError(error.message));
       return;
     }
     // Full reload so the menu and every page pick up the new role

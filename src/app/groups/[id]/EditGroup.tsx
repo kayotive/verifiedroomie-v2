@@ -1,5 +1,6 @@
 "use client";
 
+import { friendlyError } from "@/lib/friendlyError";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -58,7 +59,7 @@ export default function EditGroup({
       p_share_number: shareNumber,
     });
     setLoading(false);
-    if (error) return setError(error.message);
+    if (error) return setError(friendlyError(error.message));
     setSaved(true);
     router.refresh();
   }

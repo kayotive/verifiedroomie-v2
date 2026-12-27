@@ -1,5 +1,6 @@
 "use client";
 
+import { friendlyError } from "@/lib/friendlyError";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -16,7 +17,7 @@ export default function VisibleToSeekers({ initial }: { initial: boolean }) {
     setError("");
     const { data, error } = await createClient().rpc("set_visible_to_seekers", { p_on: !on });
     setLoading(false);
-    if (error) return setError(error.message);
+    if (error) return setError(friendlyError(error.message));
     setOn(Boolean(data));
     router.refresh();
   }

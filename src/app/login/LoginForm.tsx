@@ -1,5 +1,6 @@
 "use client";
 
+import { friendlyError } from "@/lib/friendlyError";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -69,7 +70,7 @@ export default function LoginForm({ linkFailed }: { linkFailed: boolean }) {
         // which email addresses have an account.
         setBadLogin(true);
       } else {
-        setError(error.message);
+        setError(friendlyError(error.message));
       }
       return;
     }

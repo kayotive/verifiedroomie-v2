@@ -1,5 +1,6 @@
 "use client";
 
+import { friendlyError } from "@/lib/friendlyError";
 import UploadPicker from "@/components/UploadPicker";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -60,7 +61,7 @@ export default function VerifyForm() {
       .upload(path, file, { contentType: file.type });
     if (uploadError) {
       setLoading(false);
-      setError(uploadError.message);
+      setError(friendlyError(uploadError.message));
       return;
     }
 
@@ -71,7 +72,7 @@ export default function VerifyForm() {
     });
     setLoading(false);
     if (insertError) {
-      setError(insertError.message);
+      setError(friendlyError(insertError.message));
       return;
     }
 

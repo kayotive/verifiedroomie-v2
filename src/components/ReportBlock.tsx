@@ -1,5 +1,6 @@
 "use client";
 
+import { friendlyError } from "@/lib/friendlyError";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -63,7 +64,7 @@ export default function ReportBlock({
     });
     setLoading(false);
     if (error) {
-      setError(error.message);
+      setError(friendlyError(error.message));
       return;
     }
     setSent(true);
@@ -76,7 +77,7 @@ export default function ReportBlock({
     const { error } = await supabase.rpc("block_user", { p_user: userId });
     if (error) {
       setLoading(false);
-      setError(error.message);
+      setError(friendlyError(error.message));
       return;
     }
     router.push(afterBlockHref);

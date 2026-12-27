@@ -1,5 +1,6 @@
 "use client";
 
+import { friendlyError } from "@/lib/friendlyError";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -53,7 +54,7 @@ export default function OwnerListingControls({
     const { error } = await supabase.from("listings").update(changes).eq("id", listingId);
     setLoading(false);
     if (error) {
-      setError(error.message);
+      setError(friendlyError(error.message));
       return false;
     }
     router.refresh();
@@ -96,7 +97,7 @@ export default function OwnerListingControls({
         .remove(paths);
       if (removeError) {
         setLoading(false);
-        setError(removeError.message);
+        setError(friendlyError(removeError.message));
         return;
       }
     }
@@ -104,7 +105,7 @@ export default function OwnerListingControls({
     const { error } = await supabase.from("listings").delete().eq("id", listingId);
     if (error) {
       setLoading(false);
-      setError(error.message);
+      setError(friendlyError(error.message));
       return;
     }
 

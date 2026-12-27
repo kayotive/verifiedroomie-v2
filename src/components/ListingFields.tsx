@@ -1,5 +1,6 @@
 "use client";
 
+import { friendlyError } from "@/lib/friendlyError";
 import { OWNER_RENT_MAX, RENT_MIN, maxMoveInLocal, moveInDateProblem, rentProblem, todayLocal } from "@/lib/sanity";
 import UploadPicker from "@/components/UploadPicker";
 import { useState } from "react";
@@ -230,7 +231,7 @@ export function useListingDraft() {
     return null;
   }
 
-  return { form, setForm, files, loc, error, setError, update, pickFile, started, reset, validate, submit };
+  return { form, setForm, files, loc, error: friendlyError(error, ""), setError, update, pickFile, started, reset, validate, submit };
 }
 
 /** The listing fields (type, rent, place, description, photos and the optional photo of you in the room). */

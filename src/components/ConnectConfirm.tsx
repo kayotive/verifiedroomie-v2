@@ -1,5 +1,6 @@
 "use client";
 
+import { friendlyError } from "@/lib/friendlyError";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -98,7 +99,7 @@ export default function ConnectConfirm({
         setShowPlans(true);
         return;
       }
-      setError(apartmentWords(error.message));
+      setError(friendlyError(apartmentWords(error.message)));
       return;
     }
     setSent(true);

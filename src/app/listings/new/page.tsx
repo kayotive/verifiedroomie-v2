@@ -1,5 +1,6 @@
 "use client";
 
+import { friendlyError } from "@/lib/friendlyError";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -48,7 +49,7 @@ export default function NewListingPage() {
     const failed = await draft.submit(supabase, user.id);
     if (failed) {
       setLoading(false);
-      draft.setError(failed);
+      draft.setError(friendlyError(failed));
       return;
     }
     router.push("/dashboard");

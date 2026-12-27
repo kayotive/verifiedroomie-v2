@@ -1,5 +1,6 @@
 "use client";
 
+import { friendlyError } from "@/lib/friendlyError";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -86,13 +87,13 @@ export default function ProfileForm({ initial }: { initial: Initial }) {
 
     const bioCheck = checkBio(form.bio);
     if (!bioCheck.ok) {
-      setError(bioCheck.message);
+      setError(friendlyError(bioCheck.message));
       return;
     }
 
     const phoneCheck = checkPhone(form.phone);
     if (!phoneCheck.ok) {
-      setError(phoneCheck.message);
+      setError(friendlyError(phoneCheck.message));
       return;
     }
 
@@ -132,7 +133,7 @@ export default function ProfileForm({ initial }: { initial: Initial }) {
         .upload(path, small, { upsert: true, contentType: small.type });
       if (uploadError) {
         setLoading(false);
-        setError(uploadError.message);
+        setError(friendlyError(uploadError.message));
         return;
       }
       avatarUrl = `${supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
@@ -159,7 +160,7 @@ export default function ProfileForm({ initial }: { initial: Initial }) {
 
     if (profileError) {
       setLoading(false);
-      setError(profileError.message);
+      setError(friendlyError(profileError.message));
       return;
     }
 
@@ -172,7 +173,7 @@ export default function ProfileForm({ initial }: { initial: Initial }) {
 
     setLoading(false);
     if (phoneError) {
-      setError(phoneError.message);
+      setError(friendlyError(phoneError.message));
       return;
     }
 

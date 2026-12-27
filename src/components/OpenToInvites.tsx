@@ -1,5 +1,6 @@
 "use client";
 
+import { friendlyError } from "@/lib/friendlyError";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -16,7 +17,7 @@ export default function OpenToInvites({ initial, photoOk }: { initial: boolean; 
     setError("");
     const { data, error } = await createClient().rpc("set_open_to_invites", { p_on: !on });
     setLoading(false);
-    if (error) return setError(error.message);
+    if (error) return setError(friendlyError(error.message));
     setOn(Boolean(data));
     router.refresh();
   }

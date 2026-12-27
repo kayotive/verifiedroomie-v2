@@ -1,5 +1,6 @@
 "use client";
 
+import { friendlyError } from "@/lib/friendlyError";
 import UploadPicker from "@/components/UploadPicker";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -138,9 +139,10 @@ export default function EditApartmentForm({ apt, userId }: { apt: EditApartment;
       if (uploaded.length) await supabase.storage.from("listing-media").remove(uploaded);
       setLoading(false);
       setError(
-        typeof err === "object" && err !== null && "message" in err
-          ? String((err as { message: unknown }).message)
-          : "Could not save. Please try again."
+        friendlyError(
+          typeof err === "object" && err !== null && "message" in err ? String((err as { message: unknown }).message) : "",
+          "Could not save. Please try again."
+        )
       );
     }
   }

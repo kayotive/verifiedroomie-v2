@@ -1,5 +1,6 @@
 "use client";
 
+import { friendlyError } from "@/lib/friendlyError";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -76,7 +77,7 @@ export default function DeleteAccount({ isAdmin }: { isAdmin: boolean }) {
       const { error } = await supabase.storage.from("listing-media").remove(mediaPaths);
       if (error) {
         setLoading(false);
-        setError(error.message);
+        setError(friendlyError(error.message));
         return;
       }
     }
@@ -84,7 +85,7 @@ export default function DeleteAccount({ isAdmin }: { isAdmin: boolean }) {
       const { error } = await supabase.storage.from("id-documents").remove(docPaths);
       if (error) {
         setLoading(false);
-        setError(error.message);
+        setError(friendlyError(error.message));
         return;
       }
     }

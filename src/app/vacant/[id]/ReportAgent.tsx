@@ -1,5 +1,6 @@
 "use client";
 
+import { friendlyError } from "@/lib/friendlyError";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -30,7 +31,7 @@ export default function ReportAgent({ apartmentId }: { apartmentId: string }) {
       p_details: details.trim() || null,
     });
     setLoading(false);
-    if (error) return setError(error.message);
+    if (error) return setError(friendlyError(error.message));
     setSent(true);
     setOpen(false);
   }

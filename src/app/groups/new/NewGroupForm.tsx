@@ -1,5 +1,6 @@
 "use client";
 
+import { friendlyError } from "@/lib/friendlyError";
 import { APARTMENT_RENT_MAX, rentProblem } from "@/lib/sanity";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -66,7 +67,7 @@ export default function NewGroupForm({
       p_share_number: shareNumber,
     });
     setLoading(false);
-    if (error) return setError(error.message);
+    if (error) return setError(friendlyError(error.message));
     router.push(`/groups/${data}`);
     router.refresh();
   }

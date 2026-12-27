@@ -1,5 +1,6 @@
 "use client";
 
+import { friendlyError } from "@/lib/friendlyError";
 import { APARTMENT_RENT_MAX, RENT_MIN, maxMoveInLocal, moveInDateProblem, rentProblem, todayLocal } from "@/lib/sanity";
 import UploadPicker from "@/components/UploadPicker";
 import { useState } from "react";
@@ -105,7 +106,7 @@ export default function NewApartmentForm() {
     });
     if (createError || !id) {
       setLoading(false);
-      setError(createError?.message ?? "Could not save the apartment.");
+      setError(friendlyError(createError?.message, "Could not save the apartment."));
       return;
     }
 
@@ -147,9 +148,10 @@ export default function NewApartmentForm() {
       if (uploaded.length) await supabase.storage.from("listing-media").remove(uploaded);
       setLoading(false);
       setError(
-        typeof err === "object" && err !== null && "message" in err
-          ? String((err as { message: unknown }).message)
-          : "Upload failed. Please try again."
+        friendlyError(
+          typeof err === "object" && err !== null && "message" in err ? String((err as { message: unknown }).message) : "",
+          "Upload failed. Please try again."
+        )
       );
     }
   }

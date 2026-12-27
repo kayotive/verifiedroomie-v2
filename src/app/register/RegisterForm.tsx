@@ -1,5 +1,6 @@
 "use client";
 
+import { friendlyError } from "@/lib/friendlyError";
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -88,13 +89,13 @@ export default function RegisterForm({ agent }: { agent: boolean }) {
     const tidyFull = tidyName(form.fullName);
     const nameCheck = checkFullName(tidyFull);
     if (!nameCheck.ok) {
-      setError(nameCheck.message);
+      setError(friendlyError(nameCheck.message));
       return;
     }
 
     const emailCheck = checkEmail(form.email);
     if (!emailCheck.ok) {
-      setError(emailCheck.message);
+      setError(friendlyError(emailCheck.message));
       return;
     }
     if (!form.bio.trim()) {
@@ -103,12 +104,12 @@ export default function RegisterForm({ agent }: { agent: boolean }) {
     }
     const bioCheck = checkBio(form.bio);
     if (!bioCheck.ok) {
-      setError(bioCheck.message);
+      setError(friendlyError(bioCheck.message));
       return;
     }
     const phoneCheck = checkPhone(form.phone);
     if (!phoneCheck.ok) {
-      setError(phoneCheck.message);
+      setError(friendlyError(phoneCheck.message));
       return;
     }
     if (TURNSTILE_ENABLED && !captchaToken) {
@@ -164,7 +165,7 @@ export default function RegisterForm({ agent }: { agent: boolean }) {
     setCaptchaReset((n) => n + 1);
 
     if (error) {
-      setError(error.message);
+      setError(friendlyError(error.message));
       return;
     }
     if (data.user && data.user.identities?.length === 0) {
