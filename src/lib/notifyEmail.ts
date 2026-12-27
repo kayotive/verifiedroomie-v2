@@ -63,6 +63,7 @@ const EMAIL_KINDS = new Set([
   "welcome",
   "inactive_warning",
   "owner_final_notice",
+  "suspended_deletion_warning",
   "group_request_received",
   "group_request_accepted",
   "group_request_reminder",
@@ -292,9 +293,19 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
       subject: "Final notice: your VerifiedRoomie account will be deleted in 4 days",
       headline: message,
       extra:
-        "To switch, open your profile and choose seeker. Free promo points on the account are lost with it, but an account that bought points is never deleted this way.",
+        "To switch, open your profile and choose seeker. Any points on the account are lost with it, but an account that bought points is never deleted this way.",
       buttonText: "Post my apartment",
       url: absoluteLink(n.link, "/listings/new"),
+    };
+  }
+  if (kind === "suspended_deletion_warning") {
+    return {
+      subject: "Your VerifiedRoomie account will be deleted in 15 days",
+      headline: message,
+      extra:
+        "If you think the suspension was a mistake, or you have fixed the problem, log in and send an appeal from the page you see. If we do not hear from you, your account and the information in it will be deleted, as described in our Privacy Policy.",
+      buttonText: "Appeal my suspension",
+      url: absoluteLink(n.link, "/suspended"),
     };
   }
   if (kind === "points_used_reminder") {
@@ -745,11 +756,18 @@ export async function sendNotificationEmail(
   // The owner can stop a kind of email from the database (table email_switches). The bell in the app still works.
   // These are never skipped: they warn people before something happens to their account, or confirm a payment.
   const kindNow = (n.kind ?? "").toLowerCase();
-  if (!["inactive_warning", "owner_final_notice", "points_credited"].includes(kindNow)) {
+  if (!["inactive_warning", "owner_final_notice", "points_credited", "suspended_deletion_warning"].includes(kindNow)) {
     const { data: stopped } = await admin.from("email_switches").select("kind");
     if ((stopped ?? []).some((r: { kind: string }) => kindNow === r.kind || kindNow.startsWith(r.kind + "_"))) {
       return "skipped";
     }
+  }
+
+  // A suspended account gets no ordinary emails. The one exception is the warning that the account will be deleted.
+  // (The suspension email itself and replies to appeals are sent from other places and are not affected.)
+  if (kindNow !== "suspended_deletion_warning") {
+    const { data: susp } = await admin.from("profiles").select("is_suspended").eq("id", n.user_id).maybeSingle();
+    if (susp?.is_suspended) return "skipped";
   }
 
   // Find the person's email address

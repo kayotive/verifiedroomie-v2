@@ -4,7 +4,8 @@ import { safeEqual } from "@/lib/safeEqual";
 import { SITE_URL } from "@/lib/site";
 
 // Deletes (1) accounts warned 30 days ago that never came back (20261224170000_inactive_accounts.sql) and
-// (2) owners who never posted an apartment, 4+ days after their final notice (20261225100000_owner_apartment_sequence.sql).
+// (2) owners who never posted an apartment, 4+ days after their final notice (20261225100000_owner_apartment_sequence.sql) and
+// (3) accounts suspended for 90+ days that never appealed, 15+ days after the warning (20261227120000_suspended_accounts_cleanup.sql).
 // A scheduled job in Supabase calls this once a day. It removes the person's files first, then runs the same
 // database routine as "Delete account" on the profile page. At most 10 accounts per run.
 //   * POST ?dry=1 only lists who WOULD be deleted. Nothing is touched.
@@ -34,9 +35,10 @@ export async function POST(request: NextRequest) {
   const jobs = [
     { reason: "inactive" as const, list: "inactive_account_candidates", del: "system_delete_inactive_account" },
     { reason: "owner" as const, list: "owner_apartment_candidates", del: "system_delete_owner_no_apartment" },
+    { reason: "suspended" as const, list: "suspended_account_candidates", del: "system_delete_suspended_account" },
   ];
 
-  const found: { reason: "inactive" | "owner"; del: string; ids: string[] }[] = [];
+  const found: { reason: "inactive" | "owner" | "suspended"; del: string; ids: string[] }[] = [];
   for (const job of jobs) {
     const { data: ids, error: listError } = await admin.rpc(job.list, { p_stage: "delete", p_limit: 10 });
     if (listError) {
@@ -50,11 +52,13 @@ export async function POST(request: NextRequest) {
       dry: true,
       would_delete_inactive: found.find((f) => f.reason === "inactive")?.ids.length ?? 0,
       would_delete_owner_no_apartment: found.find((f) => f.reason === "owner")?.ids.length ?? 0,
+      would_delete_suspended: found.find((f) => f.reason === "suspended")?.ids.length ?? 0,
     });
   }
 
   let deleted = 0;
   let deletedOwner = 0;
+  let deletedSuspended = 0;
   let failed = 0;
   for (const group of found) for (const id of group.ids) {
     try {
@@ -98,6 +102,7 @@ export async function POST(request: NextRequest) {
       if (delError) throw new Error(delError.message);
       if (!ok) continue; // came back in the meantime
       if (group.reason === "owner") deletedOwner++;
+      else if (group.reason === "suspended") deletedSuspended++;
       else deleted++;
 
       // 3. Tell them (a problem here never undoes the deletion)
@@ -106,8 +111,8 @@ export async function POST(request: NextRequest) {
         const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;font-size:15px;line-height:1.6;color:#0f172a">
 <h2 style="margin:0 0 12px">Your account was deleted</h2>
 <p>${firstName ? `Hi ${esc(firstName)},` : "Hi,"}</p>
-${group.reason === "owner" ? "<p>You registered as an owner but did not post an apartment, and we warned you 4 days ago, so we have deleted your account and the information in it, as described in our Privacy Policy.</p><p>If you do have an apartment to share, you are welcome to register again and post it.</p>" : "<p>You had not logged in to VerifiedRoomie for over a year and we warned you 30 days ago, so we have deleted your account and the information in it, as described in our Privacy Policy.</p>"}
-${group.reason === "owner" ? "" : "<p>You are always welcome to register again.</p>"}
+${group.reason === "suspended" ? "<p>Your account had been suspended for more than 90 days, we warned you 15 days ago, and we did not receive an appeal, so we have deleted your account and the information in it, as described in our Privacy Policy.</p><p>If you would like to use VerifiedRoomie again, you can register a new account and follow our Community Guidelines.</p>" : group.reason === "owner" ? "<p>You registered as an owner but did not post an apartment, and we warned you 4 days ago, so we have deleted your account and the information in it, as described in our Privacy Policy.</p><p>If you do have an apartment to share, you are welcome to register again and post it.</p>" : "<p>You had not logged in to VerifiedRoomie for over a year and we warned you 30 days ago, so we have deleted your account and the information in it, as described in our Privacy Policy.</p>"}
+${group.reason === "owner" || group.reason === "suspended" ? "" : "<p>You are always welcome to register again.</p>"}
 <p><a href="${esc(SITE_URL)}/register" style="display:inline-block;background:#1f6bf0;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:10px">Create a new account</a></p>
 <p style="font-size:13px;color:#64748b">Questions? Write to ${SUPPORT}</p></div>`;
         try {
@@ -127,8 +132,10 @@ ${group.reason === "owner" ? "" : "<p>You are always welcome to register again.<
     await sleep(600);
   }
 
-  if (deleted + deletedOwner > 0) {
-    await admin.from("purge_log").insert({ unconfirmed_deleted: 0, unfinished_deleted: 0, inactive_deleted: deleted, owner_deleted: deletedOwner });
+  if (deleted + deletedOwner + deletedSuspended > 0) {
+    await admin
+      .from("purge_log")
+      .insert({ unconfirmed_deleted: 0, unfinished_deleted: 0, inactive_deleted: deleted, owner_deleted: deletedOwner, suspended_deleted: deletedSuspended });
   }
-  return NextResponse.json({ deleted_inactive: deleted, deleted_owner_no_apartment: deletedOwner, failed });
+  return NextResponse.json({ deleted_inactive: deleted, deleted_owner_no_apartment: deletedOwner, deleted_suspended: deletedSuspended, failed });
 }

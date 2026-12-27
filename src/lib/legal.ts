@@ -232,7 +232,7 @@ export const terms: LegalDoc = {
       heading: "Reports, suspension and appeals",
       paragraphs: [
         "Users can report accounts, apartments and agents. We may warn, hide, suspend or remove any account, apartment, group or vacant apartment, with or without notice, if we believe these Terms have been broken or someone may be at risk. We may ask you for proof, for example that an apartment is yours to offer, and we may keep a record of the actions we take and why.",
-        'Where we can, we will show you the reason on your suspended-account page. You may appeal by using the Contact page and choosing "Appeal a suspension". We will review it and reinstate your account if we agree it was a mistake. Our decision after review is final.',
+        'Where we can, we will show you the reason on your suspended-account page. You may appeal by using the Contact page and choosing "Appeal a suspension". We will review it and reinstate your account if we agree it was a mistake. Our decision after review is final. If an account stays suspended for 90 days with no appeal, we email a warning and then delete the account 15 days later. We do not delete an account that has an appeal waiting, a purchase record, or an open report, so that evidence is kept.',
         "We may also send announcements about the service, such as new prices, planned downtime or rule changes. They appear in your notifications and, for important news, by email.",
       ],
     },
@@ -452,7 +452,7 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Accounts nobody uses",
-          text: "if you have not been active for 90 days, your profile and apartment are hidden from other members until you log in again. If you do not log in for 12 months, we email you and delete your account 30 days later unless you log in. Accounts that still hold connect points or have a purchase record are not deleted this way.",
+          text: "if you have not been active for 90 days, your profile and apartment are hidden from other members until you log in again. If you do not log in for 12 months, we email you and delete your account 30 days later unless you log in. Accounts that still hold connect points or have a purchase record are not deleted this way. Suspended accounts that are not appealed within 90 days are deleted after a warning email.",
         },
         {
           label: "Owners who never post an apartment",

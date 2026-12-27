@@ -290,7 +290,7 @@ const groups: Group[] = [
       },
       {
         q: "My account was suspended. What can I do?",
-        a: "The suspended page shows the reason. If you think it was a mistake, use the Contact page and choose “Appeal a suspension”. Every appeal is reviewed, and your account is reinstated if we agree.",
+        a: "The suspended page shows the reason. If you think it was a mistake, use the Contact page and choose “Appeal a suspension”. Every appeal is reviewed, and your account is reinstated if we agree. While an account is suspended we do not send it ordinary emails. If a suspended account is not appealed within 90 days, we send one warning and delete it 15 days later.",
       },
       {
         q: "How do I delete my account?",
