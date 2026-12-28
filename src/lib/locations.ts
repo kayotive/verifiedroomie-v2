@@ -199,5 +199,6 @@ export function lookingText(
   const loc = LOCATIONS.find((l) => l.state === state);
   if (!loc) return "";
   const place = loc.display ?? loc.state;
-  return area ? `${area}, ${place}` : `Anywhere in ${place}`;
+  // With no area, name the part of the city the person picked (for example "Lagos Mainland"), as the sign-up form does
+  return area ? `${area}, ${place}` : `Anywhere in ${stateLabel(loc)}`;
 }

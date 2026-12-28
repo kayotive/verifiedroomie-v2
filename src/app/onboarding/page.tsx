@@ -240,7 +240,7 @@ export default function OnboardingPage() {
         <button type="button" onClick={() => setStatus("seeker")} className={optionClass(status === "seeker")}>
           <span className="block">🔍 I need an apartment</span>
           <span className="mt-1 block text-sm font-semibold text-gray-900">
-            I don&apos;t have one yet. I am looking for a roommate who already has an apartment.
+            I don&apos;t have one yet. I am looking for a roommate who already has an apartment, or a fellow seeker to rent together.
           </span>
         </button>
       </div>
