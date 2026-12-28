@@ -64,6 +64,7 @@ type Row = {
   listing_id: string | null;
   hidden_by_requester: boolean;
   hidden_by_receiver: boolean;
+  decline_reason: string | null;
   requester: Person;
   receiver: Person;
 };
@@ -145,7 +146,7 @@ export default async function RequestsPage() {
   const { data } = await supabase
     .from("connections")
     .select(
-      `id, status, created_at, requester_id, receiver_id, listing_id, hidden_by_requester, hidden_by_receiver,
+      `id, status, created_at, requester_id, receiver_id, listing_id, hidden_by_requester, hidden_by_receiver, decline_reason,
        requester:profiles!connections_requester_id_fkey(${personFields}),
        receiver:profiles!connections_receiver_id_fkey(${personFields})`
     )
@@ -220,7 +221,7 @@ export default async function RequestsPage() {
                 <p className="mt-4 text-xs font-semibold text-amber-700">
                   {expiryText(r.created_at)}. Answer before then, or the request is removed.
                 </p>
-                <RequestActions id={r.id} />
+                <RequestActions id={r.id} isOwner={me?.user_type === "owner"} listingId={r.listing_id} />
               </li>
             ))}
             {rmIncoming.map((r) => (
@@ -330,6 +331,14 @@ export default async function RequestsPage() {
                 ) : (
                   <div className="mt-4">
                     <Pill>Declined</Pill>
+                    {r.decline_reason && (
+                      <p className="mt-3 rounded-2xl bg-slate-50 p-3 text-sm text-slate-700">
+                        <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          Their reason
+                        </span>
+                        {r.decline_reason}
+                      </p>
+                    )}
                   </div>
                 )}
               </li>

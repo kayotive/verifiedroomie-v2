@@ -10,6 +10,8 @@ export type NotificationItem = {
   id: string;
   kind: string;
   message: string;
+  /** Extra text such as the reason for a decline. */
+  detail?: string | null;
   link: string | null;
   read: boolean;
   when: string;
@@ -103,6 +105,12 @@ export default function NotificationList({ items }: { items: NotificationItem[] 
             </span>
             <div className="min-w-0 flex-1">
               <p className="whitespace-pre-line text-sm text-slate-800">{apartmentWords(n.message)}</p>
+              {n.detail && (
+                <p className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-700">
+                  <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500">Their reason</span>
+                  {n.detail}
+                </p>
+              )}
               <p className="mt-1 text-xs text-slate-500">{n.when}</p>
             </div>
             {isNew && (

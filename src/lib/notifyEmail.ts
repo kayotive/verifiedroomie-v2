@@ -13,6 +13,8 @@ export type Notification = {
   kind: string | null;
   message: string | null;
   link: string | null;
+  // Extra text, for example the reason someone gave when declining a request
+  detail?: string | null;
 };
 
 function esc(s: string) {
@@ -110,6 +112,8 @@ type Content = {
   extra: string;
   buttonText: string;
   url: string;
+  // Optional quoted box shown under the headline (for example the reason for a decline)
+  quote?: string;
   // Optional short "do this" blocks, used by the welcome email
   steps?: { title: string; items: string[] }[];
 };
@@ -162,7 +166,7 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
     return {
       subject: "You have a new connection request",
       headline: message,
-      extra: "Kindly log in and visit your Requests page to accept their connection.",
+      extra: "Kindly log in and visit your Requests page to answer. You can accept, or decline and, if you want, tell them why. If you accept, pause your profile (seekers) or hide your apartment from the feed (owners) so more people do not send requests while you talk to them. Stay visible only if you want more options.",
       buttonText: "View the request",
       url: absoluteLink(n.link, "/requests"),
     };
@@ -180,9 +184,10 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
     return {
       subject: "Update on your connection request",
       headline: message,
-      extra: "Don't be discouraged. There are more people and apartments waiting for you.",
-      buttonText: "Open VerifiedRoomie",
-      url: absoluteLink(n.link, "/requests"),
+      quote: n.detail?.trim() || undefined,
+      extra: "Don't be discouraged. A decline is usually about timing or fit, not about you. There are more people and apartments waiting for you.",
+      buttonText: who.userType === "owner" ? "Browse people seeking" : "Browse apartments",
+      url: absoluteLink(who.userType === "owner" ? "/people" : "/feed", "/feed"),
     };
   }
   if (kind === "refund") {
@@ -386,7 +391,7 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
     return {
       subject: "A seeker wants to connect with you",
       headline: message,
-      extra: "Open it to see their profile. Accepting is free. If you accept, you both see each other's phone number. If you do not answer, the request ends after 3 days.",
+      extra: "Open it to see their profile. Accepting is free. You can accept, or decline and, if you want, tell them why. If you accept, you both see each other's phone number. Then pause your profile or switch off \"Show me to other seekers\" so more people do not send requests while you talk to them. Stay visible only if you want more options. If you do not answer, the request ends after 3 days.",
       buttonText: "See the request",
       url: absoluteLink(n.link, "/requests"),
     };
@@ -404,7 +409,8 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
     return {
       subject: kind === "roommate_request_accepted" ? "Your roommate request was accepted" : "Your roommate request was declined",
       headline: message,
-      extra: kind === "roommate_request_accepted" ? "Open it to see their phone number." : "There are other seekers you can connect with.",
+      quote: kind === "roommate_request_declined" ? n.detail?.trim() || undefined : undefined,
+      extra: kind === "roommate_request_accepted" ? "Open it to see their phone number." : "Don't be discouraged. There are other seekers you can connect with.",
       buttonText: kind === "roommate_request_accepted" ? "See their contact" : "Find other seekers",
       url: absoluteLink(n.link, "/roommates"),
     };
@@ -725,6 +731,7 @@ function html(b: Content) {
     <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px;">
       <p style="margin:0 0 16px;font-size:20px;font-weight:700;color:#1f6bf0;">VerifiedRoomie</p>
       <p style="margin:0 0 12px;font-size:16px;line-height:1.5;white-space:pre-line;">${esc(b.headline)}</p>
+      ${b.quote ? `<div style="margin:0 0 16px;padding:12px 14px;background:#f8fafc;border-left:4px solid #1f6bf0;border-radius:8px;"><p style="margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#64748b;">Their reason</p><p style="margin:0;font-size:15px;line-height:1.5;color:#0f172a;white-space:pre-line;">${esc(b.quote)}</p></div>` : ""}
       ${(b.steps ?? [])
         .map(
           (st) =>
@@ -777,7 +784,7 @@ export async function sendNotificationEmail(
 
   let who: Who = { firstName: "", userType: "" };
   const kindLower = (n.kind ?? "").toLowerCase();
-  if (kindLower === "welcome" || kindLower === "welcome_gift" || kindLower.startsWith("seeker_connect_reminder_") || kindLower === "points_used_reminder") {
+  if (kindLower === "welcome" || kindLower === "welcome_gift" || kindLower.startsWith("seeker_connect_reminder_") || kindLower === "points_used_reminder" || kindLower === "request_declined") {
     const { data: prof } = await admin.from("profiles").select("full_name, user_type").eq("id", n.user_id).maybeSingle();
     const first = (prof?.full_name ?? "").trim().split(/\s+/)[0] ?? "";
     who = { firstName: first.slice(0, 40), userType: prof?.user_type ?? "" };

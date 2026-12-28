@@ -197,6 +197,7 @@ export const terms: LegalDoc = {
         "Payments are handled by our payment provider, Paystack. We add the points to your account only after Paystack confirms the payment. If you paid and the points did not arrive, contact us with your payment details and we will check with Paystack and fix it.",
         "The point is not returned if the owner declines the request, if you cancel it yourself, or if you join a group and your other waiting requests are cancelled.",
         "When a request or invitation is declined, the two people stay hidden from each other and cannot send each other new requests, even if the owner posts a new apartment.",
+        "When you decline a connection request or a roommate request, you may add a short reason, which is optional. Only the person who sent the request sees it, in the app and in the email we send them. Keep it polite and short. Do not put phone numbers, links or contact details in it, and do not use it to insult, threaten or discriminate against anyone. We may remove a reason that breaks these rules, and breaking them can lead to action on your account.",
         "The point is returned if the request is not answered within 3 days and expires, if the apartment is deleted, if the owner deletes their account, or if the owner switches to a seeker account.",
         "When a request is accepted, each person's phone number is shown to the other.",
         "Connect points have no cash value. Points you have bought are not refunded as money, and they cannot be transferred, sold or exchanged.",
@@ -342,7 +343,7 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Activity",
-          text: "connection requests, saved apartments, blocks, a record of who declined whom, reports, notifications, connect points, and when you were last active.",
+          text: "connection requests, saved apartments, blocks, a record of who declined whom, the short reason a person chooses to give when they decline a request (shown only to the person who sent it, in the app and by email), reports, notifications, connect points, and when you were last active.",
         },
         {
           label: "Admin records",
@@ -580,7 +581,7 @@ export const guidelines: LegalDoc = {
         "Be truthful about yourself, your housemates and your property. Use your real name and a clear photo of yourself.",
         "Keep your apartment up to date, and confirm it when we ask you to.",
         "Keep phone numbers out of your bio, apartment and photos. Numbers are shared only after a request is accepted.",
-        "Reply to requests, or decline them politely, so nobody is left waiting.",
+        "Reply to requests, or decline them politely, so nobody is left waiting. A short, kind reason when you decline is welcome but optional.",
         "In a search group, be honest about your budget and plans, be fair when you accept or remove people, and hand over leadership if you can no longer lead.",
         "When you ask another seeker to connect, be honest and respectful, send a request only if you really want a housemate, and accept a no politely.",
         "Agents: post only apartments that are really available and that you may rent out, confirm availability, mark an apartment as rented once it is taken, and reply to groups quickly (within 3 days).",

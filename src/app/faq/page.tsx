@@ -120,7 +120,11 @@ const groups: Group[] = [
       },
       {
         q: "What happens if my request is declined?",
-        a: "You'll get a notification. A declined request is not refunded. You and that person will not see each other again on the app, even if they post a new apartment, and neither of you can send the other a new request. If a Connect Point is returned to you for another reason, you'll get a notification for that too.",
+        a: "You'll get a notification and an email. If the person chose to give a short reason, it is shown to you there, and only you can see it. A declined request is not refunded. You and that person will not see each other again on the app, even if they post a new apartment, and neither of you can send the other a new request. If a Connect Point is returned to you for another reason, you'll get a notification for that too.",
+      },
+      {
+        q: "Someone sent me a request. What should I do?",
+        a: "Open your Requests page. Tap Accept to connect (it is always free), or Decline. When you decline, you can pick a quick reason and add a short note, or leave it blank. Only the person who sent the request sees it. After you accept, we suggest you hide your apartment from the feed (owners) or pause your profile (seekers) so more people do not send requests while you talk to them. You can bring it back any time, or stay visible if you want more options.",
       },
       {
         q: "When do I get my Connect Point back?",

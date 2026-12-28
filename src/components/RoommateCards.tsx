@@ -1,4 +1,5 @@
 import RpcButton from "@/components/RpcButton";
+import RequestAnswer from "@/components/RequestAnswer";
 import ReportBlock from "@/components/ReportBlock";
 import { Avatar, Pill } from "@/components/ui";
 import { lookingText } from "@/lib/locations";
@@ -27,6 +28,8 @@ export type RoommateItem = {
   looking_state: string | null;
   looking_area: string | null;
   phone: string | null;
+  /** Only filled for the person who sent a declined request. */
+  decline_reason?: string | null;
 };
 
 export function roommateExpiryText(iso: string) {
@@ -76,21 +79,7 @@ export function RoommateIncoming({ r }: { r: RoommateItem }) {
         {roommateExpiryText(r.created_at)}. Answer before then, or the request is removed.
       </p>
       <p className="mt-1 text-xs text-slate-500">If you accept, you both see each other&apos;s phone number.</p>
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <RpcButton fn="respond_roommate_request" args={{ p_id: r.id, p_accept: true }} tone="green">
-          Accept
-        </RpcButton>
-        <RpcButton
-          fn="respond_roommate_request"
-          args={{ p_id: r.id, p_accept: false }}
-          tone="soft"
-          confirmTitle="Decline this request?"
-          confirm="You will not see each other in the list again."
-          confirmLabel="Decline"
-        >
-          Decline
-        </RpcButton>
-      </div>
+      <RequestAnswer kind="roommate" id={r.id} isOwner={false} />
     </li>
   );
 }
@@ -142,6 +131,12 @@ export function RoommateSent({ r }: { r: RoommateItem }) {
       {r.box === "declined" ? (
         <div className="mt-4">
           <Pill>Declined</Pill>
+          {r.decline_reason && (
+            <p className="mt-3 rounded-2xl bg-slate-50 p-3 text-sm text-slate-700">
+              <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500">Their reason</span>
+              {r.decline_reason}
+            </p>
+          )}
         </div>
       ) : (
         <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">

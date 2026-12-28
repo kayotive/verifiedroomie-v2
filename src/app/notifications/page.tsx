@@ -16,7 +16,7 @@ export default async function NotificationsPage() {
 
   const { data, error } = await supabase
     .from("notifications")
-    .select("id, kind, message, link, read_at, created_at")
+    .select("id, kind, message, detail, link, read_at, created_at")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(50);
@@ -25,6 +25,7 @@ export default async function NotificationsPage() {
     id: n.id as string,
     kind: n.kind as string,
     message: n.message as string,
+    detail: (n.detail as string | null) ?? null,
     link: (n.link as string | null) ?? null,
     read: !!n.read_at,
     when: timeAgo(n.created_at as string),

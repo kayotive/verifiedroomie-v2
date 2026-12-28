@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
 
   const { data, error } = await admin
     .from("notifications")
-    .select("id, user_id, kind, message, link")
+    .select("id, user_id, kind, message, detail, link")
     .is("emailed_at", null)
     .gt("created_at", oldest)
     .lt("created_at", newest)
