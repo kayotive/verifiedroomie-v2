@@ -9,6 +9,7 @@ import RoommateConnectButton from "@/components/RoommateConnectButton";
 import { Avatar, EmptyState, Pill, ActivityBadge } from "@/components/ui";
 import { UsersIcon } from "@/components/icons";
 import { LOCATIONS, lookingText } from "@/lib/locations";
+import { typesText } from "@/lib/apartmentTypes";
 
 const PAGE_SIZE = 12;
 const occupationLabels: Record<string, string> = {
@@ -31,6 +32,7 @@ type Person = {
   bio: string | null;
   looking_state: string | null;
   looking_area: string | null;
+  looking_types?: string[] | null;
   last_active_at: string | null;
   relation: "sent" | "received" | "connected" | null;
 };
@@ -183,6 +185,9 @@ export default async function RoommatesPage({
                       📍 Looking in: {lookingText(p.looking_state, p.looking_area)}
                     </p>
                   )}
+                  <p className="mt-1 text-xs font-semibold text-slate-700">
+                    🏢 Apartment type: {typesText(p.looking_types)}
+                  </p>
                   <p className="mt-3 line-clamp-4 flex-1 text-sm leading-relaxed text-slate-600">
                     {p.bio || "This member hasn't written a bio yet."}
                   </p>

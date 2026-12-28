@@ -112,7 +112,7 @@ const groups: Group[] = [
       },
       {
         q: "What does the other person see when I send a request?",
-        a: "Your profile card: your photo, name, age and details, who you are looking for (or accepting), and whether you have an apartment. A seeker's card also shows the place they are looking in. An owner's card shows the apartment type, the area and the price. Owners do not see what type of apartment a seeker wants.",
+        a: "Your profile card: your photo, name, age and details, who you are looking for (or accepting), and whether you have an apartment. A seeker's card also shows the place they are looking in. Other seekers can also see the apartment types a seeker chose, but owners never see what type of apartment a seeker wants. An owner's card shows the apartment type, the area and the price.",
       },
       {
         q: "When do I see someone's phone number?",
