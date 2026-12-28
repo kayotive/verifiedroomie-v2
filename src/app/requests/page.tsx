@@ -11,6 +11,7 @@ import { RoommateIncoming, RoommateConnected, RoommateSent, type RoommateItem } 
 import { lookingText } from "@/lib/locations";
 import { SEEKER_NO_APARTMENT } from "@/lib/seekerText";
 import { TYPE_OPTIONS } from "@/lib/apartmentTypes";
+import { MEET_SAFETY_TITLE, meetSafetyLines } from "@/lib/meetSafety";
 
 const genderLabels: Record<string, string> = { male: "Male", female: "Female", other: "Other" };
 const occupationLabels: Record<string, string> = {
@@ -259,6 +260,15 @@ export default async function RequestsPage() {
             Once a request is accepted, you&apos;ll see each other&apos;s phone number here.
           </EmptyState>
         ) : (
+          <>
+          <div className="mb-4 rounded-2xl border-2 border-red-600 bg-orange-50 p-4 text-sm text-red-900">
+            <p className="font-extrabold text-red-700">⚠️ {MEET_SAFETY_TITLE}</p>
+            {meetSafetyLines("general").map((l, i) => (
+              <p key={i} className={`mt-2 ${i === 0 ? "font-semibold" : ""}`}>
+                {l}
+              </p>
+            ))}
+          </div>
           <ul className="grid gap-4 md:grid-cols-2">
             {accepted.map((r) => {
               const other = r.requester_id === user.id ? r.receiver : r.requester;
@@ -303,6 +313,7 @@ export default async function RequestsPage() {
               <RoommateConnected key={r.id} r={r} />
             ))}
           </ul>
+          </>
         )}
       </section>
 

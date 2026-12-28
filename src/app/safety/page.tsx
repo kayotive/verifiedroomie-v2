@@ -57,6 +57,7 @@ const sections = [
     icon: "🤝",
     title: "When you meet",
     tips: [
+      "Do not meet alone for the first time. Take one or two friends or family members as witnesses, whoever you are meeting, man or woman. If you are the owner receiving a seeker, have witnesses at your place too. Two seekers should meet in a public place with friends from both sides.",
       "Meet in daylight, at the apartment or in a public place, for the first meeting.",
       "Tell a friend or family member where you're going, who you're meeting and when you'll be back. If you can, bring someone with you.",
       "Check that the person matches their profile photo, and that the apartment matches the apartment photos and the area and landmarks described.",

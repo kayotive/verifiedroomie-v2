@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { MEET_SAFETY_TITLE, meetSafetyLines } from "@/lib/meetSafety";
 import { SITE_URL } from "@/lib/site";
 import { apartmentWords } from "@/lib/words";
 
@@ -107,6 +108,8 @@ function shouldEmail(kind: string) {
 }
 
 type Content = {
+  // Optional red-bordered safety box shown above the button (used when two people connect)
+  warning?: { title: string; lines: string[] };
   subject: string;
   headline: string;
   extra: string;
@@ -173,9 +176,13 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
   }
   if (kind === "request_accepted") {
     return {
-      subject: "Your connection request was accepted",
+      subject: "Accepted! Please read this safety note before you meet",
       headline: message,
       extra: "Congratulations, you can now contact them. Found your place? You can delete your account any time from your profile.",
+      warning: {
+        title: MEET_SAFETY_TITLE,
+        lines: meetSafetyLines(who.userType === "seeker" ? "seeker_to_owner" : who.userType ? "owner_to_seeker" : "general"),
+      },
       buttonText: "Open my connections",
       url: absoluteLink(n.link, "/requests"),
     };
@@ -407,7 +414,8 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
   }
   if (kind === "roommate_request_accepted" || kind === "roommate_request_declined") {
     return {
-      subject: kind === "roommate_request_accepted" ? "Your roommate request was accepted" : "Your roommate request was declined",
+      subject: kind === "roommate_request_accepted" ? "Accepted! Please read this safety note before you meet" : "Your roommate request was declined",
+      warning: kind === "roommate_request_accepted" ? { title: MEET_SAFETY_TITLE, lines: meetSafetyLines("seeker_to_seeker") } : undefined,
       headline: message,
       quote: kind === "roommate_request_declined" ? n.detail?.trim() || undefined : undefined,
       extra: kind === "roommate_request_accepted" ? "Open it to see their phone number." : "Don't be discouraged. There are other seekers you can connect with.",
@@ -739,6 +747,7 @@ function html(b: Content) {
         )
         .join("")}
       ${b.extra ? `<p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#334155;">${esc(b.extra)}</p>` : ""}
+      ${b.warning ? `<div style="margin:0 0 24px;padding:16px;background:#fff7ed;border:2px solid #dc2626;border-radius:12px;"><p style="margin:0 0 10px;font-size:15px;font-weight:800;color:#b91c1c;">&#9888;&#65039; ${esc(b.warning.title)}</p>${b.warning.lines.map((l, i) => `<p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:#7f1d1d;${i === 0 ? "font-weight:700;" : ""}">${esc(l)}</p>`).join("")}</div>` : ""}
       <p style="margin:0 0 24px;">
         <a href="${esc(b.url)}" style="display:inline-block;background:#1f6bf0;color:#ffffff;padding:12px 24px;border-radius:12px;text-decoration:none;font-weight:600;">${esc(b.buttonText)}</a>
       </p>
@@ -784,7 +793,7 @@ export async function sendNotificationEmail(
 
   let who: Who = { firstName: "", userType: "" };
   const kindLower = (n.kind ?? "").toLowerCase();
-  if (kindLower === "welcome" || kindLower === "welcome_gift" || kindLower.startsWith("seeker_connect_reminder_") || kindLower === "points_used_reminder" || kindLower === "request_declined") {
+  if (kindLower === "welcome" || kindLower === "welcome_gift" || kindLower.startsWith("seeker_connect_reminder_") || kindLower === "points_used_reminder" || kindLower === "request_declined" || kindLower === "request_accepted") {
     const { data: prof } = await admin.from("profiles").select("full_name, user_type").eq("id", n.user_id).maybeSingle();
     const first = (prof?.full_name ?? "").trim().split(/\s+/)[0] ?? "";
     who = { firstName: first.slice(0, 40), userType: prof?.user_type ?? "" };

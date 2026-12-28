@@ -207,7 +207,7 @@ export const terms: LegalDoc = {
     {
       heading: "Your safety and your decisions",
       paragraphs: [
-        "Meeting people and renting a room carry real risk. Never pay anyone before you have seen the place and met the person. Meet in daylight, tell someone where you are going, and read our Safety tips.",
+        "Meeting people and renting a room carry real risk. Never pay anyone before you have seen the place and met the person. For a first meeting, take one or two friends or family members as witnesses (whoever you are meeting), meet in daylight, tell someone where you are going, and read our Safety tips.",
         "You alone decide whether to contact, meet or live with anyone you find here.",
       ],
     },

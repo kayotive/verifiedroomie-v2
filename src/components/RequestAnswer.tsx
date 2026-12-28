@@ -218,6 +218,9 @@ export default function RequestAnswer({
               <p className="mt-2 text-sm text-slate-600">
                 Your phone numbers are now on your Requests page, so you can call or WhatsApp each other.
               </p>
+              <p className="mt-3 rounded-xl border-2 border-red-600 bg-orange-50 p-3 text-sm font-semibold text-red-900">
+                ⚠️ Before you meet: take one or two friends or family members as witnesses{kind === "roommate" ? ", and meet in a public place in daylight" : ""}. Do this whoever you are meeting. Never send money before you have met and seen the apartment.
+              </p>
               <p className="mt-3 rounded-xl bg-brand-50 p-3 text-sm text-brand-900">
                 {isOwner
                   ? "Tip: to stop more people sending you requests while you talk to this person, hide your apartment from the feed. You can bring it back any time. Leave it live only if you want more options."
