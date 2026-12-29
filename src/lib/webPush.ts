@@ -20,6 +20,7 @@ const PUSH_TITLES: Record<string, string> = {
   photo_flagged: "Please change your profile photo",
   points_credited: "Connect Points added",
   listing_proof_requested: "We need proof for your apartment",
+  admin_new_member: "New member to review",
 };
 
 type Notification = { id?: string; user_id: string; kind: string | null; message: string | null; link: string | null };
