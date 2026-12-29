@@ -126,7 +126,7 @@ export default function IdleLogout() {
       // Show as offline straight away, before the session is removed
       await goOffline(supabase);
       try {
-        await supabase.auth.signOut();
+        await supabase.auth.signOut({ scope: "local" });
       } catch {
         // go to login anyway
       }
