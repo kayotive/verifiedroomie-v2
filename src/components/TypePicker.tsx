@@ -46,7 +46,7 @@ export default function TypePicker({
         })}
       </div>
       <p className="mt-1 text-xs text-gray-500">
-        {value.length === 0 ? "Any type. Owners will see you whatever their apartment is." : "Other seekers can see your choice. Owners never do. Tap again to remove."}
+        {value.length === 0 ? "Any type. Owners will see you whatever their apartment is." : "Tap again to remove."}
       </p>
     </div>
   );

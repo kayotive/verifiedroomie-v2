@@ -28,6 +28,7 @@ export type RoommateItem = {
   bio: string | null;
   looking_state: string | null;
   looking_area: string | null;
+  /** Only sent once the request is accepted; null before that. */
   looking_types?: string[] | null;
   phone: string | null;
   /** Only filled for the person who sent a declined request. */
@@ -61,7 +62,9 @@ function Person({ p }: { p: RoommateItem }) {
         {p.looking_state && (
           <p className="text-xs font-semibold text-brand-700">📍 Looking in: {lookingText(p.looking_state, p.looking_area)}</p>
         )}
-        <p className="text-xs font-semibold text-slate-700">🏢 Apartment type: {typesText(p.looking_types)}</p>
+        {Array.isArray(p.looking_types) && (
+          <p className="text-xs font-semibold text-slate-700">🏢 Apartment type: {typesText(p.looking_types)}</p>
+        )}
       </div>
     </div>
   );
