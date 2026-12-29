@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { safeEqual } from "@/lib/safeEqual";
 import { createClient } from "@supabase/supabase-js";
 import { sendNotificationEmail, type Notification } from "@/lib/notifyEmail";
+import { PUSH_KINDS, pushAndStamp } from "@/lib/webPush";
 
 // Safety net. A scheduled job in Supabase calls this every 2 minutes.
 // It sends any notification email from the last 24 hours that was never sent
@@ -23,6 +24,27 @@ export async function POST(request: NextRequest) {
   }
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+
+  // Phone alerts that were lost on the way (the call from the database to the app sometimes fails):
+  // send again any alert from the last 15 minutes that was never marked as pushed.
+  let pushed = 0;
+  try {
+    const { data: lost } = await admin
+      .from("notifications")
+      .select("id, user_id, kind, message, link")
+      .is("pushed_at", null)
+      .in("kind", PUSH_KINDS)
+      .gt("created_at", new Date(Date.now() - 15 * 60 * 1000).toISOString())
+      .lt("created_at", new Date(Date.now() - 90 * 1000).toISOString())
+      .order("created_at", { ascending: true })
+      .limit(30);
+    for (const n of lost ?? []) {
+      await pushAndStamp(admin, n as Notification);
+      pushed++;
+    }
+  } catch (e) {
+    console.error("push retry failed", e instanceof Error ? e.message : e);
+  }
 
   // Give the normal webhook a minute to do its job first
   const newest = new Date(Date.now() - 60 * 1000).toISOString();
@@ -57,5 +79,5 @@ export async function POST(request: NextRequest) {
     await sleep(600); // stay under Resend's speed limit
   }
 
-  return NextResponse.json({ checked: data?.length ?? 0, sent, failed });
+  return NextResponse.json({ checked: data?.length ?? 0, sent, failed, pushed });
 }

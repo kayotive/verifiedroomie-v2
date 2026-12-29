@@ -23,6 +23,9 @@ const PUSH_TITLES: Record<string, string> = {
   admin_new_member: "New member to review",
 };
 
+/** The kinds that become a phone alert (the retry job uses this list to find alerts that were lost). */
+export const PUSH_KINDS = [...Object.keys(PUSH_TITLES), "personal_message"];
+
 type Notification = { id?: string; user_id: string; kind: string | null; message: string | null; link: string | null };
 
 let configured = false;
@@ -41,19 +44,21 @@ function safeLink(link: string | null) {
 }
 
 /** Sends a phone alert for one new notification. Never throws: a failed alert must not break anything else. */
-export async function sendPushForNotification(admin: SupabaseClient, n: Notification): Promise<void> {
+export async function sendPushForNotification(admin: SupabaseClient, n: Notification): Promise<boolean> {
+  // Becomes true if the phone's alert service had a temporary problem, so the alert should be tried again later
+  let transient = false;
   try {
     const kind = (n.kind ?? "").toLowerCase();
     const isPersonal = kind === "personal_message";
-    if (!isPersonal && !PUSH_TITLES[kind]) return;
-    if (!configure()) return;
+    if (!isPersonal && !PUSH_TITLES[kind]) return true;
+    if (!configure()) return true;
 
     const { data: subs } = await admin
       .from("push_subscriptions")
       .select("id, endpoint, p256dh, auth")
       .eq("user_id", n.user_id)
       .limit(5);
-    if (!subs || subs.length === 0) return;
+    if (!subs || subs.length === 0) return true;
 
     let title = PUSH_TITLES[kind] ?? "VerifiedRoomie";
     let body = (n.message ?? "").trim();
@@ -84,11 +89,28 @@ export async function sendPushForNotification(admin: SupabaseClient, n: Notifica
           // The phone says this address no longer exists: forget it
           if (code === 404 || code === 410) {
             await admin.from("push_subscriptions").delete().eq("id", s.id);
+          } else {
+            transient = true;
           }
         }
       })
     );
   } catch (e) {
     console.error("push failed", e instanceof Error ? e.message : e);
+    transient = true;
+  }
+  return !transient;
+}
+
+/**
+ * Sends the phone alert and marks the notification as handled (pushed_at), so the retry job leaves it alone.
+ * If the phone's alert service had a temporary problem, it is not marked and the retry job tries again.
+ */
+export async function pushAndStamp(admin: SupabaseClient, n: Notification): Promise<void> {
+  const kind = (n.kind ?? "").toLowerCase();
+  if (!PUSH_KINDS.includes(kind)) return;
+  const ok = await sendPushForNotification(admin, n);
+  if (ok && n.id) {
+    await admin.from("notifications").update({ pushed_at: new Date().toISOString() }).eq("id", n.id);
   }
 }
