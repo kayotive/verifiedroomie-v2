@@ -295,7 +295,7 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
     return {
       subject: "Seekers are searching now, post your apartment",
       headline: message,
-      extra: "It takes a few minutes: add photos, set your share of the rent and pin your location.",
+      extra: "All you need: a few photos, your share of the rent and your location on the map.",
       buttonText: "Post my apartment",
       url: absoluteLink(n.link, "/listings/new"),
     };
@@ -304,8 +304,18 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
     return {
       subject: "Final notice: your VerifiedRoomie account will be deleted in 4 days",
       headline: message,
+      steps: [
+        {
+          title: "Choose one of these",
+          items: [
+            "Still have an apartment? Post it with the button below. It takes a few minutes.",
+            "No longer an owner? Open your profile and switch to a seeker account.",
+            "Not interested in VerifiedRoomie any more? Open your profile and delete your account yourself.",
+          ],
+        },
+      ],
       extra:
-        "To switch, open your profile and choose seeker. Any points on the account are lost with it, but an account that bought points is never deleted this way.",
+        "If you do none of these, your account is deleted automatically after the 4 days. Any points on the account are lost with it, but an account that bought points is never deleted this way.",
       buttonText: "Post my apartment",
       url: absoluteLink(n.link, "/listings/new"),
     };
