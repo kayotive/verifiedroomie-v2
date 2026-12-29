@@ -165,6 +165,11 @@ export default function OnboardingPage() {
               Your profile and your apartment were saved. Our team will check your profile photo and your apartment
               shortly. You can verify your ID and add more details from your dashboard.
             </p>
+            <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-left text-sm text-emerald-900">
+  <span aria-hidden="true">🔔</span> <b>Please remember:</b> when you get to your dashboard, turn on browser app
+  notifications from the bell icon or from your Profile. That way you are alerted on your phone when someone
+  sends you a request, and you never miss one.
+</p>
           </>
         )}
         {stage === "listingFailed" && (
@@ -174,6 +179,11 @@ export default function OnboardingPage() {
             <p className="text-gray-600">Your profile is saved, but your apartment did not upload.</p>
             <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{failMessage}</p>
             <p className="text-sm text-gray-600">Nothing is lost. You can add the apartment again from your dashboard.</p>
+            <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-left text-sm text-emerald-900">
+  <span aria-hidden="true">🔔</span> <b>Please remember:</b> when you get to your dashboard, turn on browser app
+  notifications from the bell icon or from your Profile. That way you are alerted on your phone when someone
+  sends you a request, and you never miss one.
+</p>
           </>
         )}
         {stage !== "uploading" && (
@@ -296,6 +306,12 @@ export default function OnboardingPage() {
       )}
 
       {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+
+      <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-left text-sm text-emerald-900">
+  <span aria-hidden="true">🔔</span> <b>Please remember:</b> when you get to your dashboard, turn on browser app
+  notifications from the bell icon or from your Profile. That way you are alerted on your phone when someone
+  sends you a request, and you never miss one.
+</p>
 
       <button
         onClick={handleContinue}

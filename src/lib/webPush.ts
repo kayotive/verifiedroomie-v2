@@ -21,6 +21,10 @@ const PUSH_TITLES: Record<string, string> = {
   points_credited: "Connect Points added",
   listing_proof_requested: "We need proof for your apartment",
   admin_new_member: "New member to review",
+  admin_new_apartment: "New apartment to review",
+  admin_new_vacant: "Vacant apartment to approve",
+  admin_id_review: "ID waiting to be checked",
+  admin_payment_review: "Payment needs a look",
 };
 
 /** The kinds that become a phone alert (the retry job uses this list to find alerts that were lost). */

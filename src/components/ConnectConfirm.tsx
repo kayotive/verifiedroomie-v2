@@ -137,9 +137,16 @@ export default function ConnectConfirm({
             <p className="text-4xl" aria-hidden="true">✅</p>
             <h3 className="mt-2 text-xl font-extrabold text-slate-900">Request sent</h3>
             <p className="mt-2 text-sm text-slate-600">
-              {who === "this person" ? "They" : who} will be notified. Their phone number shows under Requests once they accept.
-              If they don&apos;t answer within {days} days, your point comes back.
+              {who === "this person" ? "They" : who} will get an email and an app notification (if they have turned
+              them on), so your request does not go unnoticed. Their phone number shows under Requests once they accept.
             </p>
+            <p className="mt-3 text-left text-xs font-bold uppercase tracking-wide text-slate-500">What happens to your point</p>
+            <ul className="mt-1 space-y-1 text-left text-sm text-slate-600">
+              <li>⏳ <b>No answer in {days} days:</b> your point comes back.</li>
+              <li>✅ <b>They accept:</b> your point is used.</li>
+              <li>🚫 <b>They decline:</b> your point is used, not returned.</li>
+              <li>↩️ <b>You cancel it yourself:</b> your point is not returned.</li>
+            </ul>
             <div className="mt-4">
               <PushToggle compact />
             </div>
