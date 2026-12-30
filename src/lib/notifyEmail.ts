@@ -789,11 +789,13 @@ export async function sendNotificationEmail(
     }
   }
 
-  // A suspended account gets no ordinary emails. The one exception is the warning that the account will be deleted.
+  // A suspended account, or one an admin stopped emails for, gets no ordinary emails.
+  // The exception is the warning that the account will be deleted (and the always-send kinds above).
   // (The suspension email itself and replies to appeals are sent from other places and are not affected.)
   if (kindNow !== "suspended_deletion_warning") {
-    const { data: susp } = await admin.from("profiles").select("is_suspended").eq("id", n.user_id).maybeSingle();
+    const { data: susp } = await admin.from("profiles").select("is_suspended, emails_stopped").eq("id", n.user_id).maybeSingle();
     if (susp?.is_suspended) return "skipped";
+    if (susp?.emails_stopped && !["inactive_warning", "owner_final_notice", "points_credited"].includes(kindNow)) return "skipped";
   }
 
   // Find the person's email address

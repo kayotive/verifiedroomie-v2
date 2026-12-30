@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Avatar, Pill, ActivityBadge, isNew } from "@/components/ui";
 import { HomeIcon, MapPinIcon, ShieldCheckIcon } from "@/components/icons";
 import { lookingText } from "@/lib/locations";
+import { joinedLabel, lastSeenLabel } from "@/lib/ageLabel";
 import { type AdminUser, GENDER, OCCUPATION, SMOKING, PREF, APT_TYPE } from "./types";
 
 const ROLE_BADGE: Record<string, string> = {
@@ -27,6 +28,7 @@ export default function UserCard({
   const first = name.split(" ")[0] || "New member";
   const from = encodeURIComponent(backTo);
   const l = u.listing;
+  const seen = lastSeenLabel(u.last_active_at, u.joined_at);
 
   return (
     <li className="flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white">
@@ -83,7 +85,11 @@ export default function UserCard({
                   .filter(Boolean)
                   .join(" · ")}
               </p>
+              <p className="mt-1 text-xs font-medium text-slate-500">{joinedLabel(u.joined_at)}</p>
               <ActivityBadge iso={u.last_active_at} className="mt-1 text-xs text-slate-500" />
+              {seen && (
+                <p className={`mt-1 text-xs font-semibold ${seen.stale ? "text-amber-700" : "text-slate-500"}`}>{seen.text}</p>
+              )}
             </div>
           </div>
 
@@ -151,6 +157,7 @@ export default function UserCard({
           {u.is_admin && <Pill tone="solid">Admin</Pill>}
           {u.is_suspended && <Pill tone="red">Suspended</Pill>}
           {u.is_paused && <Pill tone="amber">Profile hidden</Pill>}
+          {u.emails_stopped && <Pill tone="amber">Emails stopped</Pill>}
           {u.photo_status === "flagged" && <Pill tone="red">Photo flagged</Pill>}
           {u.photo_status === "unreviewed" && u.photo && <Pill tone="amber">Photo not reviewed</Pill>}
           <Pill>{u.points} point{u.points === 1 ? "" : "s"}</Pill>

@@ -19,6 +19,7 @@ export type AdminUser = {
   is_suspended: boolean;
   is_paused: boolean;
   is_admin: boolean;
+  emails_stopped?: boolean;
   points: number;
   joined_at: string;
   last_active_at: string | null;

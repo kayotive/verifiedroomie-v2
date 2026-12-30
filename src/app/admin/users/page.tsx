@@ -13,6 +13,7 @@ const TABS = [
   { key: "owners-no-listing", role: "owner_unlisted", label: "Owners without apartments" },
   { key: "seekers", role: "seeker", label: "Seekers" },
   { key: "agents", role: "agent", label: "Agents" },
+  { key: "inactive", role: "inactive", label: "Inactive 2+ weeks" },
 ] as const;
 
 export default async function AdminUsersPage({
@@ -109,7 +110,7 @@ export default async function AdminUsersPage({
         <>
           <p className="mt-5 text-sm font-medium text-slate-600">
             {total} {tab.label.toLowerCase()}
-            {q ? ` match “${q}”` : ""} · newest first
+            {q ? ` match “${q}”` : ""} · {tab.key === "inactive" ? "longest away first" : "newest first"}
           </p>
           <ul className="mt-3 grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {rows.map((u) => {

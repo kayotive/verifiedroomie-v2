@@ -5,9 +5,11 @@ import { Avatar, Pill, ActivityBadge } from "@/components/ui";
 import PhotoVerifiedBadge from "@/components/PhotoVerifiedBadge";
 import { lookingText } from "@/lib/locations";
 import { dayTime } from "@/lib/adminHistory";
+import { ageWords, lastSeenLabel } from "@/lib/ageLabel";
 import { PhotoReviewActions } from "@/app/admin/photos/PhotoActions";
 import AdminListingActions from "@/app/admin/duplicates/AdminListingActions";
 import UserActions from "../UserActions";
+import StopEmails from "../StopEmails";
 import { type AdminUser, GENDER, OCCUPATION, SMOKING, PREF, APT_TYPE } from "../types";
 
 function Box({ title, children }: { title: string; children: React.ReactNode }) {
@@ -51,6 +53,7 @@ export default async function AdminUserProfilePage({
   const name = u.name || "New member";
   const l = u.listing;
   const cover = l?.cover ? supabase.storage.from("listing-media").getPublicUrl(l.cover).data.publicUrl : null;
+  const seen = lastSeenLabel(u.last_active_at, u.joined_at);
   const roleName = u.user_type === "owner" ? "Apartment owner" : u.user_type === "agent" ? "Agent" : "Seeker";
 
   return (
@@ -79,6 +82,9 @@ export default async function AdminUserProfilePage({
               {[u.religion, u.smoking ? SMOKING[u.smoking] : null].filter(Boolean).join(" · ")}
             </p>
             <ActivityBadge iso={u.last_active_at} className="mt-2 text-sm text-slate-600" />
+            {seen && (
+              <p className={`mt-2 text-sm font-semibold ${seen.stale ? "text-amber-700" : "text-slate-600"}`}>{seen.text}</p>
+            )}
 
             {u.user_type === "seeker" && (
               <div className="mt-3 text-sm font-medium text-slate-800">
@@ -172,15 +178,29 @@ export default async function AdminUserProfilePage({
               {u.is_admin && <Pill tone="solid">Admin</Pill>}
               {u.is_suspended && <Pill tone="red">Suspended</Pill>}
               {u.is_paused && <Pill tone="amber">Profile hidden</Pill>}
+              {u.emails_stopped && <Pill tone="amber">Emails stopped</Pill>}
               <Pill>{u.points} Connect Point{u.points === 1 ? "" : "s"}</Pill>
               {u.id_verified ? <Pill tone="live">ID verified</Pill> : <Pill>ID not verified</Pill>}
             </div>
-            <p className="mt-2 text-xs text-slate-500">Joined {dayTime(u.joined_at)}</p>
+            <p className="mt-2 text-xs text-slate-500">
+              Joined {dayTime(u.joined_at)} ({ageWords(u.joined_at)})
+            </p>
+            {u.last_active_at && (
+              <p className="text-xs text-slate-500">
+                Last active {dayTime(u.last_active_at)} ({ageWords(u.last_active_at)})
+              </p>
+            )}
             <div className="mt-3 flex flex-col gap-1 font-semibold text-brand-700">
               <Link href={`/admin/people/${u.id}?from=${encodeURIComponent(`/admin/users/${u.id}`)}`}>Full admin file (reports, payments, history) →</Link>
               <Link href={`/admin/audit/person/${u.id}`}>Audit of this person →</Link>
             </div>
           </Box>
+
+          {!u.is_admin && (
+            <Box title="Emails">
+              <StopEmails userId={u.id} stopped={!!u.emails_stopped} />
+            </Box>
+          )}
 
           {u.photo && (
             <Box title="Profile photo">
