@@ -119,3 +119,48 @@ export async function pushAndStamp(admin: SupabaseClient, n: Notification): Prom
     await admin.from("notifications").update({ pushed_at: new Date().toISOString() }).eq("id", n.id);
   }
 }
+
+
+/**
+ * Sends a test alert to every phone saved for this person and reports, per phone, what Google answered.
+ * 201 means the alert service accepted it (it should appear on the phone within moments).
+ * 404 or 410 means that phone address is dead, so it is forgotten and the person must turn alerts on again.
+ */
+export async function sendTestPush(
+  admin: SupabaseClient,
+  userId: string
+): Promise<{ devices: number; results: { status: number | string; removed: boolean }[]; configured: boolean }> {
+  if (!configure()) return { devices: 0, results: [], configured: false };
+  const { data: subs } = await admin
+    .from("push_subscriptions")
+    .select("id, endpoint, p256dh, auth")
+    .eq("user_id", userId)
+    .limit(5);
+  const list = subs ?? [];
+  const payload = JSON.stringify({
+    title: "Test alert",
+    body: "If you can read this, phone alerts work on this phone.",
+    url: "/notifications",
+    tag: "test_alert",
+  });
+  const results = await Promise.all(
+    list.map(async (sub) => {
+      try {
+        const res = await webpush.sendNotification(
+          { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+          payload,
+          { TTL: 60 * 5 }
+        );
+        return { status: res.statusCode as number | string, removed: false };
+      } catch (err) {
+        const code = (err as { statusCode?: number }).statusCode;
+        if (code === 404 || code === 410) {
+          await admin.from("push_subscriptions").delete().eq("id", sub.id);
+          return { status: code, removed: true };
+        }
+        return { status: code ?? "error", removed: false };
+      }
+    })
+  );
+  return { devices: list.length, results, configured: true };
+}
