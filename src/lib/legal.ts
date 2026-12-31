@@ -461,7 +461,7 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Reminders to connect",
-          text: "if you are a seeker, we email you up to 4 short reminders, at least 4 days apart, about meeting other seekers and renting a place together. They stop as soon as you send a roommate request, join a group or buy points, and they never go to anyone who is paused or hidden from other seekers.",
+          text: "if you are a seeker, we email you up to 5 short reminders, 3 to 5 days apart, about meeting other seekers and renting a place together. Your main page may also show a few other seekers who have chosen to be visible to seekers, and only logged-in seekers can see them. They stop as soon as you send a roommate request, join a group or buy points, and they never go to anyone who is paused or hidden from other seekers.",
         },
         {
           label: "Deleting an apartment",

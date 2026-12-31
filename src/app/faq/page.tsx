@@ -306,7 +306,7 @@ const groups: Group[] = [
       },
       {
         q: "Why do I get emails about meeting other seekers?",
-        a: "If you are a seeker, we send up to 4 short reminders, at least 4 days apart, about connecting with other seekers and renting a place together. They stop as soon as you send a roommate request, join a Looking together group or buy points. Pause your profile or hide it from other seekers and they stop too.",
+        a: "If you are a seeker, we send up to 5 short reminders, 3 to 5 days apart, about connecting with other seekers and renting a place together. Your dashboard may also show a few seekers you could connect with. They stop as soon as you send a roommate request, join a Looking together group or buy points. Pause your profile or hide it from other seekers and they stop too.",
       },
       {
         q: "What happens if I stop using my account?",

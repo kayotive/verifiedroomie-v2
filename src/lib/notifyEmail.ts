@@ -344,18 +344,20 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
   if (kind.startsWith("seeker_connect_reminder_")) {
     const step = Number(kind.slice("seeker_connect_reminder_".length)) || 1;
     const hi = who.firstName ? `Hello ${who.firstName},` : "Hello,";
+    const name = who.firstName;
     const subjects: Record<number, string> = {
-      1: who.firstName ? `${who.firstName}, meet a roommate near you` : "Meet a roommate near you",
-      2: "Share an apartment and split the rent",
-      3: "You can be the one to say hello first",
-      4: "Last note: other seekers are waiting to connect",
+      1: name ? `${name}, rent is lighter when two carry it` : "Rent is lighter when two carry it",
+      2: "Who would you want to share with?",
+      3: "Too expensive alone? Not when you share",
+      4: "Be the one to say hello first",
+      5: name ? `Last note from us, ${name}` : "Last note from us",
     };
     return {
       subject: subjects[step] ?? subjects[1],
       headline: `${hi}\n\n${message}`,
       extra:
-        "Find roommates is only for people who are also looking, never for apartment owners. You can filter by your state and by gender, open a profile you like and send a request. A request uses 1 Connect Point. If they accept, you both see each other's phone number. Need points? Starter is ₦1,500 for 3 points and Standard is ₦3,000 for 7, paid by card or bank transfer inside the app.",
-      buttonText: step === 2 ? "Find a roommate" : "Open Find roommates",
+        "A request costs 1 Connect Point. Starter is ₦1,500 for 3 points (about ₦500 a request) and Standard is ₦3,000 for 7, paid by card or bank transfer inside the app. If they accept, you both see each other's phone number. If they do not answer within 3 days, your point comes back. Find roommates is only for people who are also looking, never for apartment owners.",
+      buttonText: "Find a roommate",
       url: absoluteLink(n.link, "/roommates"),
     };
   }

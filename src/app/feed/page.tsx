@@ -7,6 +7,7 @@ import SearchFilters from "@/components/SearchFilters";
 import SaveButton from "@/components/SaveButton";
 import ShowProfileButton from "./ShowProfileButton";
 import GroupsRail from "@/components/GroupsRail";
+import RoommateRail from "@/components/RoommateRail";
 import SeekerTabs from "@/components/SeekerTabs";
 import { HowToBanner } from "@/components/HowToVideo";
 import CardConnect from "@/components/CardConnect";
@@ -357,6 +358,7 @@ export default async function FeedPage({
         </div>
       </section>
 
+      <RoommateRail />
       <GroupsRail />
 
       <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
