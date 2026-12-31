@@ -9,6 +9,7 @@ import { ageWords, lastSeenLabel } from "@/lib/ageLabel";
 import { PhotoReviewActions } from "@/app/admin/photos/PhotoActions";
 import AdminListingActions from "@/app/admin/duplicates/AdminListingActions";
 import UserActions from "../UserActions";
+import EnlargeImage from "@/app/admin/identity/EnlargeImage";
 import StopEmails from "../StopEmails";
 import { type AdminUser, GENDER, OCCUPATION, SMOKING, PREF, APT_TYPE } from "../types";
 
@@ -127,8 +128,7 @@ export default async function AdminUserProfilePage({
                   </p>
                   {l.owner_photo ? (
                     <div className="mt-3 flex items-center gap-3 rounded-2xl bg-emerald-50 p-2">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      <EnlargeImage
                         src={supabase.storage.from("listing-media").getPublicUrl(l.owner_photo).data.publicUrl}
                         alt="Owner in the apartment"
                         className="h-24 w-24 rounded-xl object-cover"

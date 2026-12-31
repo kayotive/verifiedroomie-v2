@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import AvatarZoom from "@/components/AvatarZoom";
+import EnlargeImage from "@/app/admin/identity/EnlargeImage";
 import PhotoVerifiedBadge from "@/components/PhotoVerifiedBadge";
 import { whatsappLink } from "@/lib/phone";
 import ConnectButton from "./ConnectButton";
@@ -216,8 +217,7 @@ export default async function ListingDetailsPage({
             return (<>
               {self ? (
                 <div className="mt-2 flex items-center gap-3 rounded-xl bg-white p-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={url(self.path)} alt="Owner in the apartment" className="h-24 w-24 rounded-xl object-cover" />
+                  <EnlargeImage src={url(self.path)} alt="Owner in the apartment" className="h-24 w-24 rounded-xl object-cover" />
                   <p className="text-sm font-semibold text-emerald-800">
                     🤳 The owner added a photo of themselves in the apartment. Compare the face with the profile photo.
                   </p>

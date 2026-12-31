@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import AdminListingActions from "@/app/admin/duplicates/AdminListingActions";
+import EnlargeImage from "@/app/admin/identity/EnlargeImage";
 
 const typeLabels: Record<string, string> = {
   self_contained: "Self-contained",
@@ -97,12 +98,11 @@ export default async function AdminApartmentsPage({
                 <div className="mt-2 flex items-center gap-3 rounded-xl bg-emerald-50 p-2">
                   <div className="text-center">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {l.profiles.avatar_url ? <img src={l.profiles.avatar_url} alt="Profile photo" className="h-20 w-20 rounded-xl object-cover" /> : <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-slate-200 text-xs text-slate-600">No profile photo</div>}
+                    {l.profiles.avatar_url ? <EnlargeImage src={l.profiles.avatar_url} alt="Profile photo" className="h-20 w-20 rounded-xl object-cover" /> : <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-slate-200 text-xs text-slate-600">No profile photo</div>}
                     <p className="mt-0.5 text-[11px] font-semibold text-slate-600">Profile photo</p>
                   </div>
                   <div className="text-center">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={supabase.storage.from("listing-media").getPublicUrl(selfOf(l)!.path).data.publicUrl} alt="Owner in the apartment" className="h-20 w-20 rounded-xl object-cover" />
+                    <EnlargeImage src={supabase.storage.from("listing-media").getPublicUrl(selfOf(l)!.path).data.publicUrl} alt="Owner in the apartment" className="h-20 w-20 rounded-xl object-cover" />
                     <p className="mt-0.5 text-[11px] font-semibold text-emerald-800">🤳 In the apartment</p>
                   </div>
                 </div>
