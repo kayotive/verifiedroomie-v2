@@ -25,6 +25,7 @@ const PUSH_TITLES: Record<string, string> = {
   admin_new_vacant: "Vacant apartment to approve",
   admin_id_review: "ID waiting to be checked",
   admin_payment_review: "Payment needs a look",
+  admin_payment_paid: "Payment received",
 };
 
 /** The kinds that become a phone alert (the retry job uses this list to find alerts that were lost). */
