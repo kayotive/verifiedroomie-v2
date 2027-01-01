@@ -161,7 +161,7 @@ function welcomeContent(n: Notification, who: Who, gift: boolean): Content {
 }
 
 // Decide the subject, the extra sentence and the button for each kind of notification
-function build(n: Notification, who: Who = { firstName: "", userType: "" }): Content {
+function build(n: Notification, who: Who = { firstName: "", userType: "" }, seekerCount = 0): Content {
   const kind = (n.kind ?? "").toLowerCase();
   const message = apartmentWords(n.message?.trim() || "You have a new notification on VerifiedRoomie.");
 
@@ -293,7 +293,7 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
   }
   if (kind === "owner_apartment_reminder") {
     return {
-      subject: "Seekers are searching now, post your apartment",
+      subject: seekerCount >= 10 ? `${seekerCount} seekers are searching now, post your apartment` : "Seekers are searching now, post your apartment",
       headline: message,
       extra: "All you need: a few photos, your share of the rent and your location on the map.",
       buttonText: "Post my apartment",
@@ -365,7 +365,10 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }): Con
     return {
       subject: "Your VerifiedRoomie apartment is not posted yet",
       headline: message,
-      extra: "It takes a few minutes: add photos, set your share of the rent and pin your location.",
+      extra:
+        (seekerCount >= 10
+          ? `${seekerCount} seekers have been active on VerifiedRoomie in the last month, and they can only find you once your apartment is live. `
+          : "") + "It takes a few minutes: add photos, set your share of the rent and pin your location.",
       buttonText: "Post my apartment",
       url: absoluteLink(n.link, "/listings/new"),
     };
@@ -812,7 +815,22 @@ export async function sendNotificationEmail(
     const first = (prof?.full_name ?? "").trim().split(/\s+/)[0] ?? "";
     who = { firstName: first.slice(0, 40), userType: prof?.user_type ?? "" };
   }
-  const content = build(n, who);
+  // Owner reminders quote the real number of seekers who were active in the last month
+  let seekerCount = 0;
+  if (kindLower === "post_listing_reminder" || kindLower === "owner_apartment_reminder") {
+    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    const { count } = await admin
+      .from("profiles")
+      .select("id", { count: "exact", head: true })
+      .eq("user_type", "seeker")
+      .eq("is_suspended", false)
+      .eq("is_paused", false)
+      .eq("is_admin", false)
+      .neq("photo_status", "flagged")
+      .gte("last_active_at", since);
+    seekerCount = count ?? 0;
+  }
+  const content = build(n, who, seekerCount);
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
