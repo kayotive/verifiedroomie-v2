@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Avatar, Pill, ActivityBadge } from "@/components/ui";
 import RoommateConnectButton from "@/components/RoommateConnectButton";
@@ -57,8 +57,6 @@ export default function RoommateSlides({
   const [paused, setPaused] = useState(false);
   const [still, setStill] = useState(false);
   const [open, setOpen] = useState<SlidePerson | null>(null);
-  const resumed = useRef(false);
-  const resume = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     try {
@@ -70,17 +68,9 @@ export default function RoommateSlides({
 
   useEffect(() => {
     if (paused || still || open || people.length < 2) return;
-    // After a pause the first move comes quickly (1.5 s), then every 4 s as usual
-    let delay = resumed.current ? 1500 : 4000;
-    resumed.current = false;
-    let t: ReturnType<typeof setTimeout>;
-    const tick = () => {
-      setI((n) => (n + 1) % people.length);
-      delay = 4000;
-      t = setTimeout(tick, delay);
-    };
-    t = setTimeout(tick, delay);
-    return () => clearTimeout(t);
+    // A new person every 2 seconds. After any pause the count starts again from 2 seconds.
+    const t = setInterval(() => setI((n) => (n + 1) % people.length), 2000);
+    return () => clearInterval(t);
   }, [paused, still, open, people.length]);
 
   useEffect(() => {
@@ -97,32 +87,16 @@ export default function RoommateSlides({
     };
   }, [open]);
 
-  useEffect(
-    () => () => {
-      if (resume.current) clearTimeout(resume.current);
-    },
-    []
-  );
-
-  // On a phone, pause while a finger is on the card and carry on 4 seconds after it lifts
-  const touchStart = () => {
-    if (resume.current) clearTimeout(resume.current);
-    setPaused(true);
-  };
-  const touchEnd = () => {
-    if (resume.current) clearTimeout(resume.current);
-    resume.current = setTimeout(() => {
-      resumed.current = true;
-      setPaused(false);
-    }, 700);
-  };
+  // Pause while the cursor is on the card or a finger is on it, and carry on the moment it leaves
+  const touchStart = () => setPaused(true);
+  const touchEnd = () => setPaused(false);
 
   return (
     <section className={owner ? "mt-6" : "mx-auto max-w-7xl px-5 pt-6 sm:px-8"}>
       <div
         className="overflow-hidden rounded-3xl border border-brand-100 bg-white shadow-sm"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
+        onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
+        onPointerLeave={(e) => e.pointerType === "mouse" && setPaused(false)}
         onTouchStart={touchStart}
         onTouchEnd={touchEnd}
         onTouchCancel={touchEnd}
@@ -200,7 +174,7 @@ export default function RoommateSlides({
                     aria-label={`Open ${p.first_name}'s card`}
                     aria-hidden={idx !== i}
                     tabIndex={idx === i ? 0 : -1}
-                    className={`absolute inset-0 flex w-full items-center gap-4 text-left transition-all duration-700 ease-out ${
+                    className={`absolute inset-0 flex w-full items-center gap-4 text-left transition-all duration-500 ease-out ${
                       idx === i
                         ? "pointer-events-auto translate-x-0 opacity-100"
                         : `pointer-events-none ${idx < i ? "-translate-x-8" : "translate-x-8"} opacity-0`
