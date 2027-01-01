@@ -14,7 +14,7 @@ export default async function RoommateRail() {
   if (!user) return null;
 
   const [{ data: me }, { count: sent }, { data: myGroupId }] = await Promise.all([
-    supabase.from("profiles").select("user_type, roomie_gender_preference").eq("id", user.id).single(),
+    supabase.from("profiles").select("user_type, roomie_gender_preference, connect_points").eq("id", user.id).single(),
     supabase.from("roommate_requests").select("id", { count: "exact", head: true }).eq("requester_id", user.id),
     supabase.rpc("my_group_id"),
   ]);
@@ -34,5 +34,5 @@ export default async function RoommateRail() {
   );
   if (people.length === 0) return null;
 
-  return <RoommateSlides people={people.slice(0, 8)} />;
+  return <RoommateSlides people={people.slice(0, 8)} points={Number(me.connect_points ?? 0)} />;
 }
