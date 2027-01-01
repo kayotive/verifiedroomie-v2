@@ -30,6 +30,7 @@ export default function RoommateSlides({ people }: { people: SlidePerson[] }) {
   const [paused, setPaused] = useState(false);
   const [still, setStill] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const resume = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     try {
@@ -47,13 +48,32 @@ export default function RoommateSlides({ people }: { people: SlidePerson[] }) {
     };
   }, [paused, still, people.length]);
 
+  useEffect(
+    () => () => {
+      if (resume.current) clearTimeout(resume.current);
+    },
+    []
+  );
+
+  // On a phone, pause while a finger is on the card and carry on a few seconds after it lifts
+  const touchStart = () => {
+    if (resume.current) clearTimeout(resume.current);
+    setPaused(true);
+  };
+  const touchEnd = () => {
+    if (resume.current) clearTimeout(resume.current);
+    resume.current = setTimeout(() => setPaused(false), 6000);
+  };
+
   return (
     <section className="mx-auto max-w-7xl px-5 pt-6 sm:px-8">
       <div
         className="overflow-hidden rounded-3xl border border-brand-100 bg-white shadow-sm"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
-        onTouchStart={() => setPaused(true)}
+        onTouchStart={touchStart}
+        onTouchEnd={touchEnd}
+        onTouchCancel={touchEnd}
       >
         <div className="grid gap-0 sm:grid-cols-[1.1fr_1fr]">
           <div className="bg-brand-50/70 p-5 sm:p-6">
