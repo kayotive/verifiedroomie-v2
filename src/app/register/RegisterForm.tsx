@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import PasswordInput from "@/components/PasswordInput";
 import TurnstileBox, { TURNSTILE_ENABLED } from "@/components/TurnstileBox";
 import { checkBio } from "@/lib/bioCheck";
+import { HEARD_FROM } from "@/lib/heardFrom";
 import { checkFullName, checkEmail, tidyName, NAME_MAX } from "@/lib/validators";
 import { checkPhone } from "@/lib/phoneCheck";
 import { LEGAL_VERSION } from "@/lib/legal";
@@ -34,6 +35,7 @@ export default function RegisterForm({ agent }: { agent: boolean }) {
     occupation: "",
     religion: "",
     smoking: "",
+    heardFrom: "",
     roomiePreference: "",
     bio: "",
   });
@@ -152,6 +154,7 @@ export default function RegisterForm({ agent }: { agent: boolean }) {
                 roomie_gender_preference: form.roomiePreference,
               }),
           bio: form.bio.trim(),
+          ...(form.heardFrom ? { heard_from: form.heardFrom } : {}),
           // A record of what they agreed to, and when
           accepted_terms_at: new Date().toISOString(),
           accepted_terms_version: LEGAL_VERSION,
@@ -342,6 +345,18 @@ export default function RegisterForm({ agent }: { agent: boolean }) {
             <span>{agent ? "Groups read this before they contact you." : "People read this before accepting your request."}</span>
             <span>{form.bio.length}/300</span>
           </p>
+        </div>
+
+        <div>
+          <label className={labelClass}>How did you hear about VerifiedRoomie? (optional)</label>
+          <select name="heardFrom" value={form.heardFrom} onChange={update} className={inputClass}>
+            <option value="">Select...</option>
+            {HEARD_FROM.map((h) => (
+              <option key={h.value} value={h.value}>
+                {h.label}
+              </option>
+            ))}
+          </select>
         </div>
 
         <label className="flex items-start gap-3 text-sm text-gray-700">

@@ -11,6 +11,7 @@ import AdminListingActions from "@/app/admin/duplicates/AdminListingActions";
 import UserActions from "../UserActions";
 import EnlargeImage from "@/app/admin/identity/EnlargeImage";
 import StopEmails from "../StopEmails";
+import { heardFromLabel } from "@/lib/heardFrom";
 import { type AdminUser, GENDER, OCCUPATION, SMOKING, PREF, APT_TYPE } from "../types";
 
 function Box({ title, children }: { title: string; children: React.ReactNode }) {
@@ -49,6 +50,8 @@ export default async function AdminUserProfilePage({
   const u = ((data as { rows?: AdminUser[] } | null)?.rows ?? [])[0];
   if (!u) notFound();
 
+  const { data: src } = await supabase.rpc("admin_signup_source", { p_user: id });
+  const heard = heardFromLabel(typeof src === "string" ? src : null);
   const year = new Date().getFullYear();
   const age = u.birth_year ? year - u.birth_year : null;
   const name = u.name || "New member";
@@ -185,6 +188,7 @@ export default async function AdminUserProfilePage({
             <p className="mt-2 text-xs text-slate-500">
               Joined {dayTime(u.joined_at)} ({ageWords(u.joined_at)})
             </p>
+            <p className="text-xs text-slate-500">Heard about us: {heard}</p>
             {u.last_active_at && (
               <p className="text-xs text-slate-500">
                 Last active {dayTime(u.last_active_at)} ({ageWords(u.last_active_at)})

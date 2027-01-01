@@ -319,7 +319,7 @@ export const privacy: LegalDoc = {
         },
         {
           label: "Profile",
-          text: "your full name, gender, date of birth, occupation, smoking preference, optional religion, bio, profile photo, preferred roommate gender, and where and which apartment types you are looking for.",
+          text: "your full name, gender, date of birth, occupation, smoking preference, optional religion, bio, profile photo, preferred roommate gender, and where and which apartment types you are looking for. If you choose to answer, we also keep how you heard about VerifiedRoomie. Only our team sees that answer.",
         },
         {
           label: "Apartments",
