@@ -36,7 +36,7 @@ export default function RoommateSlides({ people, points }: { people: SlidePerson
   const [paused, setPaused] = useState(false);
   const [still, setStill] = useState(false);
   const [open, setOpen] = useState<SlidePerson | null>(null);
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const resumed = useRef(false);
   const resume = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -49,10 +49,17 @@ export default function RoommateSlides({ people, points }: { people: SlidePerson
 
   useEffect(() => {
     if (paused || still || open || people.length < 2) return;
-    timer.current = setInterval(() => setI((n) => (n + 1) % people.length), 4000);
-    return () => {
-      if (timer.current) clearInterval(timer.current);
+    // After a pause the first move comes quickly (1.5 s), then every 4 s as usual
+    let delay = resumed.current ? 1500 : 4000;
+    resumed.current = false;
+    let t: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      setI((n) => (n + 1) % people.length);
+      delay = 4000;
+      t = setTimeout(tick, delay);
     };
+    t = setTimeout(tick, delay);
+    return () => clearTimeout(t);
   }, [paused, still, open, people.length]);
 
   useEffect(() => {
@@ -83,7 +90,10 @@ export default function RoommateSlides({ people, points }: { people: SlidePerson
   };
   const touchEnd = () => {
     if (resume.current) clearTimeout(resume.current);
-    resume.current = setTimeout(() => setPaused(false), 4000);
+    resume.current = setTimeout(() => {
+      resumed.current = true;
+      setPaused(false);
+    }, 700);
   };
 
   return (
