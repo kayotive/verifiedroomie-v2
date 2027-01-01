@@ -76,14 +76,14 @@ export default function RoommateSlides({ people, points }: { people: SlidePerson
     []
   );
 
-  // On a phone, pause while a finger is on the card and carry on a few seconds after it lifts
+  // On a phone, pause while a finger is on the card and carry on 4 seconds after it lifts
   const touchStart = () => {
     if (resume.current) clearTimeout(resume.current);
     setPaused(true);
   };
   const touchEnd = () => {
     if (resume.current) clearTimeout(resume.current);
-    resume.current = setTimeout(() => setPaused(false), 6000);
+    resume.current = setTimeout(() => setPaused(false), 4000);
   };
 
   return (
@@ -133,7 +133,9 @@ export default function RoommateSlides({ people, points }: { people: SlidePerson
                     aria-hidden={idx !== i}
                     tabIndex={idx === i ? 0 : -1}
                     className={`absolute inset-0 flex w-full items-center gap-4 text-left transition-all duration-700 ease-out ${
-                      idx === i ? "translate-x-0 opacity-100" : idx < i ? "-translate-x-8 opacity-0" : "translate-x-8 opacity-0"
+                      idx === i
+                        ? "pointer-events-auto translate-x-0 opacity-100"
+                        : `pointer-events-none ${idx < i ? "-translate-x-8" : "translate-x-8"} opacity-0`
                     }`}
                   >
                     <Avatar src={p.avatar_url} name={p.first_name} size={96} zoom={false} />
