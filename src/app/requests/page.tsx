@@ -7,6 +7,7 @@ import { SearchIcon, UsersIcon } from "@/components/icons";
 import RequestActions from "./RequestActions";
 import CancelRequest from "./CancelRequest";
 import RemoveConnection from "./RemoveConnection";
+import CancelledNotes, { type CancelNote } from "./CancelledNotes";
 import { RoommateIncoming, RoommateConnected, RoommateSent, type RoommateItem } from "@/components/RoommateCards";
 import { lookingText } from "@/lib/locations";
 import { SEEKER_NO_APARTMENT } from "@/lib/seekerText";
@@ -175,6 +176,15 @@ export default async function RequestsPage() {
   }
   const listingOf = (r: Row) => (r.listing_id ? listingMap.get(r.listing_id) ?? null : null);
 
+  // Small notes that a sender cancelled a request (no details about the sender are stored)
+  const { data: cancelData } = await supabase
+    .from("request_cancel_notes")
+    .select("id, created_at")
+    .gte("created_at", new Date(Date.now() - 7 * 86400000).toISOString())
+    .order("created_at", { ascending: false })
+    .limit(5);
+  const cancelNotes = (cancelData ?? []) as CancelNote[];
+
   // Seeker to seeker roommate requests (only seekers have them)
   let roommate: RoommateItem[] = [];
   if (me?.user_type === "seeker") {
@@ -204,6 +214,7 @@ export default async function RequestsPage() {
       {/* Waiting for you */}
       <section className="mt-8">
         <SectionTitle count={incoming.length + rmIncoming.length}>Waiting for you</SectionTitle>
+        <CancelledNotes notes={cancelNotes} />
         {incoming.length + rmIncoming.length === 0 ? (
           <EmptyState icon={UsersIcon} title="No new requests">
             When someone wants to connect, they&apos;ll show up here.
