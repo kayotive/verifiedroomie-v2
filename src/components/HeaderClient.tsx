@@ -332,7 +332,7 @@ export default function HeaderClient({ viewer }: { viewer: Viewer | null }) {
                       {viewer.name || "Your account"}
                     </p>
                     <p className="text-xs text-slate-500">
-                      {viewer.role === "owner" ? "Apartment owner" : viewer.role === "agent" ? "Agent" : "Looking for a room"}
+                      {viewer.role === "owner" ? "Apartment owner" : viewer.role === "agent" ? "Agent" : "Looking to share or rent an apartment"}
                     </p>
                   </div>
                   <div className="py-1.5">
