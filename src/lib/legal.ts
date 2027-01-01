@@ -464,6 +464,10 @@ export const privacy: LegalDoc = {
           text: "if you are a seeker, we email you up to 5 short reminders, 3 to 5 days apart, about meeting other seekers and renting a place together. Your main page may also show a few other seekers who have chosen to be visible to seekers, and only logged-in seekers can see them. They stop as soon as you send a roommate request, join a group or buy points, and they never go to anyone who is paused or hidden from other seekers.",
         },
         {
+          label: "Other helpful emails",
+          text: "if you are an owner with a live apartment, we email you at most once a week when new seekers join in your state. Four days after a connection is accepted, seekers get one email asking if they met.",
+        },
+        {
           label: "Deleting an apartment",
           text: "removes the apartment and its photos straight away. Connections made through it end, and requests still waiting return the connect point to the seeker.",
         },

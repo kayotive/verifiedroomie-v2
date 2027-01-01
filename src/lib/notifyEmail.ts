@@ -361,6 +361,31 @@ function build(n: Notification, who: Who = { firstName: "", userType: "" }, seek
       url: absoluteLink(n.link, "/roommates"),
     };
   }
+  if (kind === "owner_seeker_digest_reminder") {
+    const m = /^(\d+) new seeker/.exec(message);
+    const count = m ? Number(m[1]) : 0;
+    const hi = who.firstName ? `Hello ${who.firstName},` : "Hello,";
+    return {
+      subject: count === 1 ? "1 new seeker is looking in your state" : count > 1 ? `${count} new seekers are looking in your state` : "New seekers are looking in your state",
+      headline: `${hi}\n\n${message}`,
+      extra:
+        "Every seeker has a profile photo our team has checked. Sending a request costs you a Connect Point, and the point comes back if they do not answer within 3 days. Accepting a request sent to you is always free. We send this note at most once a week.",
+      buttonText: "See new seekers",
+      url: absoluteLink(n.link, "/people"),
+    };
+  }
+  if (kind === "connection_followup_reminder") {
+    const hi = who.firstName ? `Hello ${who.firstName},` : "Hello,";
+    return {
+      subject: "Did you get to meet?",
+      headline: `${hi}\n\n${message}`,
+      extra:
+        "If you have not met yet, please keep it safe: meet in a public place first, take a friend along, and never send money before you have seen the place and the person. If it did not work out, you can send another request any time. If you found your place, you can delete your account from your profile.",
+      warning: { title: MEET_SAFETY_TITLE, lines: meetSafetyLines("general") },
+      buttonText: "Open my requests",
+      url: absoluteLink(n.link, "/requests"),
+    };
+  }
   if (kind === "post_listing_reminder") {
     return {
       subject: "Your VerifiedRoomie apartment is not posted yet",
@@ -810,7 +835,7 @@ export async function sendNotificationEmail(
 
   let who: Who = { firstName: "", userType: "" };
   const kindLower = (n.kind ?? "").toLowerCase();
-  if (kindLower === "welcome" || kindLower === "welcome_gift" || kindLower.startsWith("seeker_connect_reminder_") || kindLower === "points_used_reminder" || kindLower === "request_declined" || kindLower === "request_accepted") {
+  if (kindLower === "welcome" || kindLower === "welcome_gift" || kindLower.startsWith("seeker_connect_reminder_") || kindLower === "owner_seeker_digest_reminder" || kindLower === "connection_followup_reminder" || kindLower === "points_used_reminder" || kindLower === "request_declined" || kindLower === "request_accepted") {
     const { data: prof } = await admin.from("profiles").select("full_name, user_type").eq("id", n.user_id).maybeSingle();
     const first = (prof?.full_name ?? "").trim().split(/\s+/)[0] ?? "";
     who = { firstName: first.slice(0, 40), userType: prof?.user_type ?? "" };

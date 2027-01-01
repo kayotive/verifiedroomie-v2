@@ -309,6 +309,10 @@ const groups: Group[] = [
         a: "If you are a seeker, we send up to 5 short reminders, 3 to 5 days apart, about connecting with other seekers and renting a place together. Your dashboard may also show a few seekers you could connect with. They stop as soon as you send a roommate request, join a Looking together group or buy points. Pause your profile or hide it from other seekers and they stop too.",
       },
       {
+        q: "What other helpful emails will I get?",
+        a: "Owners with a live apartment get at most one email a week when new seekers join in their state. Seekers get one email 4 days after a connection is accepted, asking if they got to meet. We never include names or personal details in these emails,.",
+      },
+      {
         q: "What happens if I stop using my account?",
         a: "If you have not been active for 90 days, your profile and apartment are hidden from other members. Log in again and they come back. If you do not log in for 12 months, we email you and delete your account 30 days later unless you log in. Accounts that hold Connect Points or have a purchase record are not deleted this way.",
       },
