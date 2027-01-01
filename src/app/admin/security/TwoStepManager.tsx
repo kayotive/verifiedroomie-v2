@@ -1,5 +1,6 @@
 "use client";
 
+import { useConfirm } from "@/components/ConfirmDialog";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -16,6 +17,7 @@ export default function TwoStepManager({ devices, required }: { devices: Device[
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const { ask, dialog } = useConfirm();
 
   async function start() {
     setError("");
@@ -71,12 +73,13 @@ export default function TwoStepManager({ devices, required }: { devices: Device[
 
   async function remove(d: Device) {
     const last = devices.length === 1;
-    const ok = window.confirm(
+    const ok = await ask(
       last
-        ? `Remove "${d.name}"? It is your only device. ${
+        ? `It is your only device. ${
             required ? "You will be asked to set up again straight away." : "Your account will go back to password only."
           }`
-        : `Remove "${d.name}"?`
+        : "You can add it again later.",
+      { title: `Remove "${d.name}"?`, confirmLabel: "Yes, remove", tone: "danger" }
     );
     if (!ok) return;
     setError("");
@@ -192,6 +195,7 @@ export default function TwoStepManager({ devices, required }: { devices: Device[
         </section>
       )}
 
+      {dialog}
       {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {notice && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
     </div>

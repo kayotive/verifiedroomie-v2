@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { compressApartmentPhoto } from "@/lib/compressImage";
 
 type Item = { table: "listing_media" | "vacant_media"; id: string; url: string; owner: string };
@@ -26,6 +27,7 @@ export default function WatermarkRunner() {
   const [failed, setFailed] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const [sample, setSample] = useState("");
+  const { ask, dialog } = useConfirm();
   const stopRef = useRef(false);
 
   const load = useCallback(async () => {
@@ -103,7 +105,7 @@ export default function WatermarkRunner() {
 
   async function restoreAll() {
     if (busy) return;
-    if (!confirm("Put back the ORIGINAL (unmarked) photos for everything that was marked by this tool?")) return;
+    if (!(await ask("The original (unmarked) photos will be put back for everything this tool marked.", { title: "Put back the originals?", confirmLabel: "Yes, put them back" }))) return;
     setBusy("restore");
     setMessage("");
     stopRef.current = false;
@@ -139,9 +141,11 @@ export default function WatermarkRunner() {
   async function deleteBackups() {
     if (busy) return;
     if (
-      !confirm(
-        "Delete the backed-up originals? After this, the unmarked photos are gone for good and cannot be restored."
-      )
+      !(await ask("After this, the unmarked photos are gone for good and cannot be restored.", {
+        title: "Delete the backed-up originals?",
+        confirmLabel: "Yes, delete them",
+        tone: "danger",
+      }))
     )
       return;
     setBusy("cleanup");
@@ -164,6 +168,7 @@ export default function WatermarkRunner() {
 
   return (
     <div className="mt-6 space-y-5">
+      {dialog}
       <div className="rounded-2xl bg-white p-5 ring-1 ring-slate-200">
         <p className="text-sm text-slate-600">Photos still waiting for the mark</p>
         <p className="mt-1 text-4xl font-extrabold text-slate-900">{waiting === null ? "…" : waiting}</p>

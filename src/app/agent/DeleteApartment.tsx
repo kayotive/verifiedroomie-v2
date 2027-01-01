@@ -1,5 +1,6 @@
 "use client";
 
+import { useConfirm } from "@/components/ConfirmDialog";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -9,9 +10,10 @@ export default function DeleteApartment({ id }: { id: string }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const { ask, dialog } = useConfirm();
 
   async function onClick() {
-    if (!window.confirm("Delete this apartment and its photos for good?")) return;
+    if (!(await ask("This apartment and its photos will be deleted for good.", { title: "Delete this apartment?", confirmLabel: "Yes, delete", tone: "danger" }))) return;
     setLoading(true);
     setError("");
     const supabase = createClient();
@@ -48,6 +50,7 @@ export default function DeleteApartment({ id }: { id: string }) {
         {loading ? "Deleting…" : "Delete"}
       </button>
       {error && <p className="text-xs text-red-600">{error}</p>}
+      {dialog}
     </div>
   );
 }

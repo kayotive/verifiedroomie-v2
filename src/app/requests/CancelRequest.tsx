@@ -1,6 +1,7 @@
 "use client";
 
 import { friendlyError } from "@/lib/friendlyError";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -9,12 +10,14 @@ export default function CancelRequest({ id }: { id: string }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const { ask, dialog } = useConfirm();
 
   async function cancel() {
     if (
-      !window.confirm(
-        "Cancel this request? The other person will not be told. Your Connect Point is not refunded, but you can send a new request later."
-      )
+      !(await ask(
+        "The other person will not be told. Your Connect Point is not refunded, but you can send a new request later.",
+        { title: "Cancel this request?", confirmLabel: "Yes, cancel it", tone: "danger" }
+      ))
     )
       return;
     setLoading(true);
@@ -39,6 +42,7 @@ export default function CancelRequest({ id }: { id: string }) {
         {loading ? "..." : "Cancel request"}
       </button>
       {error && <p className="mt-1 text-xs text-red-700">{error}</p>}
+      {dialog}
     </div>
   );
 }

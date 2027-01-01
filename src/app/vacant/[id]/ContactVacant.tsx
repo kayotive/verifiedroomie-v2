@@ -1,6 +1,7 @@
 "use client";
 
 import { friendlyError } from "@/lib/friendlyError";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -11,13 +12,14 @@ export default function ContactVacant({ apartmentId, points }: { apartmentId: st
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showPlans, setShowPlans] = useState(false);
+  const { ask, dialog } = useConfirm();
 
   async function contact() {
     if (points < 1) {
       setShowPlans(true);
       return;
     }
-    if (!window.confirm("Contact this agent for 1 Connect Point? Their WhatsApp number will be shown to you.")) {
+    if (!(await ask("Their WhatsApp number will be shown to you.", { title: "Contact this agent for 1 Connect Point?", confirmLabel: "Yes, contact them" }))) {
       return;
     }
     setLoading(true);
@@ -50,6 +52,7 @@ export default function ContactVacant({ apartmentId, points }: { apartmentId: st
           : `Uses 1 Connect Point. You have ${points} left.`}
       </p>
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {dialog}
       <BuyPointsModal open={showPlans} onClose={() => setShowPlans(false)} />
     </div>
   );

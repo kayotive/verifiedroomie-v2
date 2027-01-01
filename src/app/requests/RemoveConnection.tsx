@@ -1,6 +1,7 @@
 "use client";
 
 import { friendlyError } from "@/lib/friendlyError";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -15,13 +16,14 @@ export default function RemoveConnection({
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const { ask, dialog } = useConfirm();
 
   async function remove() {
     const message =
       kind === "connection"
-        ? "Remove this connection from your list? Their phone number will no longer show here, so save it first if you still need it. The other person's list is not affected. No Connect Points are refunded."
-        : "Remove this declined request from your list?";
-    if (!window.confirm(message)) return;
+        ? "Their phone number will no longer show here, so save it first if you still need it. The other person's list is not affected. No Connect Points are refunded."
+        : "It will be removed from your list.";
+    if (!(await ask(message, { title: kind === "connection" ? "Remove this connection?" : "Remove this request?", confirmLabel: "Yes, remove", tone: "danger" }))) return;
     setLoading(true);
     setError("");
     const { error } = await createClient().rpc("remove_connection", { p_id: id });
@@ -57,6 +59,7 @@ export default function RemoveConnection({
         <span>{loading ? "Removing..." : "Remove"}</span>
       </button>
       {error && <p className="mt-1 max-w-[12rem] text-xs text-red-700">{error}</p>}
+      {dialog}
     </div>
   );
 }
