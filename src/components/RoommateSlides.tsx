@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Avatar, Pill, ActivityBadge } from "@/components/ui";
 import RoommateConnectButton from "@/components/RoommateConnectButton";
+import CardConnect from "@/components/CardConnect";
 import { lookingText } from "@/lib/locations";
 
 export type SlidePerson = {
@@ -16,6 +17,8 @@ export type SlidePerson = {
   smoking?: string | null;
   bio?: string | null;
   last_active_at?: string | null;
+  /** When the person joined (owner view only): used for the "New" tag */
+  created_at?: string | null;
   avatar_url: string | null;
   looking_state: string | null;
   looking_area: string | null;
@@ -31,7 +34,25 @@ const occupationLabels: Record<string, string> = {
 };
 
 /** Other seekers, one after another. Slides every 4 seconds; stops while you touch or hover it, and for people who prefer less motion. */
-export default function RoommateSlides({ people, points }: { people: SlidePerson[]; points: number }) {
+export default function RoommateSlides({
+  people,
+  points,
+  variant = "seeker",
+  total = 0,
+  needsListing = false,
+}: {
+  people: SlidePerson[];
+  points: number;
+  /** "seeker": a seeker looking at other seekers. "owner": an owner looking at seekers. */
+  variant?: "seeker" | "owner";
+  /** How many people are looking in all; shown only when it is 10 or more */
+  total?: number;
+  /** Owner without an apartment yet: the Connect button sends them to add one first */
+  needsListing?: boolean;
+}) {
+  const owner = variant === "owner";
+  const isNewPerson = (p: SlidePerson) =>
+    !!p.created_at && Date.now() - new Date(p.created_at).getTime() < 3 * 24 * 60 * 60 * 1000;
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const [still, setStill] = useState(false);
@@ -97,7 +118,7 @@ export default function RoommateSlides({ people, points }: { people: SlidePerson
   };
 
   return (
-    <section className="mx-auto max-w-7xl px-5 pt-6 sm:px-8">
+    <section className={owner ? "mt-6" : "mx-auto max-w-7xl px-5 pt-6 sm:px-8"}>
       <div
         className="overflow-hidden rounded-3xl border border-brand-100 bg-white shadow-sm"
         onMouseEnter={() => setPaused(true)}
@@ -108,21 +129,58 @@ export default function RoommateSlides({ people, points }: { people: SlidePerson
       >
         <div className="grid gap-0 sm:grid-cols-[1.1fr_1fr]">
           <div className="bg-brand-50/70 p-5 sm:p-6">
-            <h2 className="text-lg font-extrabold text-slate-900">🤝 Rent is lighter when two carry it</h2>
-            <p className="mt-1 text-sm text-slate-600">
-              These seekers are looking for someone to share with. Good housemates often become close friends, and sometimes
-              business partners.
-            </p>
-            <p className="mt-2 text-sm text-slate-600">
-              A request costs 1 Connect Point, about ₦500 on the Starter pack. If they don&apos;t answer in 3 days, your point
-              comes back.
-            </p>
-            <Link
-              href="/roommates"
-              className="mt-3 inline-flex rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700"
-            >
-              See everyone and say hello →
-            </Link>
+            {owner ? (
+              <>
+                <h2 className="text-lg font-extrabold text-slate-900">
+                  {total >= 10 ? `🔎 ${total} seekers are looking for a room` : "🔎 Seekers are looking for a room"}
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  {needsListing
+                    ? "Add your apartment so they can find you, then send a request to someone you would be comfortable living with."
+                    : "Choose someone you would be comfortable sharing with and send a request. Your rent is lighter when the room is shared."}
+                </p>
+                <p className="mt-2 text-sm text-slate-600">
+                  A request costs 1 Connect Point, about ₦500 on the Starter pack. If they don&apos;t answer in 3 days, your
+                  point comes back.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {needsListing && (
+                    <Link
+                      href="/listings/new"
+                      className="inline-flex rounded-full bg-amber-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-amber-600"
+                    >
+                      Add my apartment
+                    </Link>
+                  )}
+                  <Link
+                    href="/people"
+                    className="inline-flex rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700"
+                  >
+                    See everyone →
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <>
+                <h2 className="text-lg font-extrabold text-slate-900">
+                  {total >= 10 ? `🤝 ${total} seekers want someone to share with` : "🤝 Rent is lighter when two carry it"}
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  These seekers are looking for someone to share with. Good housemates often become close friends, and sometimes
+                  business partners.
+                </p>
+                <p className="mt-2 text-sm text-slate-600">
+                  A request costs 1 Connect Point, about ₦500 on the Starter pack. If they don&apos;t answer in 3 days, your point
+                  comes back.
+                </p>
+                <Link
+                  href="/roommates"
+                  className="mt-3 inline-flex rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700"
+                >
+                  See everyone and say hello →
+                </Link>
+              </>
+            )}
           </div>
 
           <div className="relative p-5 sm:p-6">
@@ -150,7 +208,10 @@ export default function RoommateSlides({ people, points }: { people: SlidePerson
                   >
                     <Avatar src={p.avatar_url} name={p.first_name} size={96} zoom={false} />
                     <div className="min-w-0">
-                      <p className="truncate text-xl font-extrabold text-slate-900">{p.first_name}</p>
+                      <p className="truncate text-xl font-extrabold text-slate-900">
+                        {p.first_name}
+                        {isNewPerson(p) && <span className="ml-2 rounded-full bg-brand-600 px-2 py-0.5 align-middle text-[11px] font-bold text-white">New</span>}
+                      </p>
                       {bits.length > 0 && <p className="mt-0.5 text-sm text-slate-600">{bits.join(" · ")}</p>}
                       {place && <p className="mt-1 text-sm font-medium text-brand-700">📍 Looking in {place}</p>}
                     </div>
@@ -202,7 +263,10 @@ export default function RoommateSlides({ people, points }: { people: SlidePerson
                   {open.last_active_at && <ActivityBadge iso={open.last_active_at} stacked className="text-sm text-slate-500" />}
                 </div>
                 <div className="min-w-0">
-                  <p className="break-words text-lg font-bold leading-tight text-slate-900">{open.first_name || "Member"}</p>
+                  <p className="break-words text-lg font-bold leading-tight text-slate-900">
+                    {open.first_name || "Member"}
+                    {isNewPerson(open) && <span className="ml-2 rounded-full bg-brand-600 px-2 py-0.5 align-middle text-[11px] font-bold text-white">New</span>}
+                  </p>
                   <p className="mt-1 text-sm text-slate-600">
                     {[
                       open.age ? `${open.age} yrs` : null,
@@ -228,15 +292,28 @@ export default function RoommateSlides({ people, points }: { people: SlidePerson
                 {open.bio || "This member hasn't written a bio yet."}
               </p>
               <div className="mt-5">
-                <RoommateConnectButton
-                  receiverId={open.user_id}
-                  points={points}
-                  name={open.first_name || "this person"}
-                  summary={[open.age ? `${open.age} yrs` : null, open.occupation ? occupationLabels[open.occupation] ?? null : null]
-                    .filter(Boolean)
-                    .join(" · ")}
-                  avatarUrl={open.avatar_url}
-                />
+                {owner ? (
+                  <CardConnect
+                    receiverId={open.user_id}
+                    points={points}
+                    name={open.first_name || "this person"}
+                    avatarUrl={open.avatar_url}
+                    summary={[open.age ? `${open.age} years old` : null, open.occupation ? occupationLabels[open.occupation] ?? null : null]
+                      .filter(Boolean)
+                      .join(" · ") || undefined}
+                    needsListing={needsListing}
+                  />
+                ) : (
+                  <RoommateConnectButton
+                    receiverId={open.user_id}
+                    points={points}
+                    name={open.first_name || "this person"}
+                    summary={[open.age ? `${open.age} yrs` : null, open.occupation ? occupationLabels[open.occupation] ?? null : null]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    avatarUrl={open.avatar_url}
+                  />
+                )}
               </div>
               <button
                 type="button"

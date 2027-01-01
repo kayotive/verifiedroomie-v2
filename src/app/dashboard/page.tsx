@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Avatar, EmptyState, Pill } from "@/components/ui";
 import StillAvailableButton from "./StillAvailableButton";
 import AdminTools from "@/components/AdminTools";
+import OwnerSeekerRail from "@/components/OwnerSeekerRail";
 import {
   HomeIcon,
   MapPinIcon,
@@ -175,6 +176,8 @@ export default async function DashboardPage() {
           )}
         </div>
       </section>
+
+      <OwnerSeekerRail />
 
       {/* Quick actions */}
       <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

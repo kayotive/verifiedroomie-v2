@@ -34,5 +34,5 @@ export default async function RoommateRail() {
   );
   if (people.length === 0) return null;
 
-  return <RoommateSlides people={people.slice(0, 8)} points={Number(me.connect_points ?? 0)} />;
+  return <RoommateSlides people={people.slice(0, 8)} points={Number(me.connect_points ?? 0)} total={Number((res as { total?: number } | null)?.total ?? 0)} />;
 }
