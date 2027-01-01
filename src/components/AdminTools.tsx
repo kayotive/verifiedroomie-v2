@@ -242,6 +242,14 @@ export default async function AdminTools() {
     },
     {
       group: "People and trust",
+      href: "/admin/connections",
+      icon: UsersIcon,
+      title: "Admin: connections",
+      job: "See who is reaching out to whom.",
+      how: "Requests per day and per kind (seeker to owner, owner to seeker, seeker to seeker, groups), how many were accepted, and the latest ones.",
+    },
+    {
+      group: "People and trust",
       href: "/admin/people",
       icon: SearchIcon,
       title: "Admin: find a person",
